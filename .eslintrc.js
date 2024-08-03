@@ -8,6 +8,7 @@ module.exports = {
   ],
   plugins: ['prettier', 'react', 'react-native'],
   rules: {
+    'react/react-in-jsx-scope': 'off',
     'prettier/prettier': ['error', { endOfLine: 'auto' }],
   },
 };
