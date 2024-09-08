@@ -2,8 +2,9 @@ import createStorage from '@/utils/storage';
 
 const STORAGE_KEY = '@openSplit:MainList';
 
-interface IItem {
+export interface IItem {
   id: number;
+  name: string;
 }
 
 const mainStorage = createStorage<IItem[]>(STORAGE_KEY);
