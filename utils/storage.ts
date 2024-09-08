@@ -13,7 +13,7 @@ const createStorage = <T>(key: string) => {
     try {
       return JSON.parse((await AsyncStorage.getItem(key)) ?? '');
     } catch {
-      return {} as T;
+      return [] as T;
     }
   };
 
