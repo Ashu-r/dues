@@ -3,7 +3,6 @@ import { addItem, clearAll, IItemPayload } from '@/utils/data/main';
 import { router, Stack } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Button, TextInput } from 'react-native';
-import * as Contacts from 'expo-contacts';
 import { useForm } from 'react-hook-form';
 import InputController from '@/components/ui/controllers/InputController';
 
