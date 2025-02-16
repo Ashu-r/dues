@@ -16,6 +16,9 @@ import migrations from '../drizzle/migrations';
 import { useColorScheme } from '@/components/useColorScheme';
 import db from '@/drizzle/db';
 
+import logger from '@/utils/logger';
+import SpaceMono from '../assets/fonts/SpaceMono-Regular.ttf';
+
 export {
   // Catch any errors thrown by the Layout component.
   ErrorBoundary,
@@ -31,7 +34,7 @@ SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const [loaded, error] = useFonts({
-    SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf'),
+    SpaceMono,
     ...FontAwesome.font,
   });
 
@@ -56,12 +59,12 @@ export default function RootLayout() {
   }
 
   if (!migrationSuccess) {
-    console.error(migrationError);
+    logger.error(migrationError);
     return null;
   }
 
   if (migrationError) {
-    console.error(migrationError);
+    logger.error(migrationError);
     return null;
   }
 
