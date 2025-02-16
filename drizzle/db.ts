@@ -1,12 +1,8 @@
-import * as SQLite from 'expo-sqlite';
 import { drizzle } from 'drizzle-orm/expo-sqlite';
-import { useMigrations } from 'drizzle-orm/expo-sqlite/migrator';
-
-import migrations from '../drizzle/migrations';
+import * as SQLite from 'expo-sqlite';
+import * as schema from '../db/schema';
 
 const expo = SQLite.openDatabaseSync('db.db');
-
-const db = drizzle(expo);
-useMigrations(db, migrations);
+const db = drizzle(expo, { schema });
 
 export default db;

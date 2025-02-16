@@ -1,10 +1,10 @@
-import { Text, View } from '@/components/Themed';
-import { addItem, clearAll, IItemPayload } from '@/utils/data/main';
-import { router, Stack } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { Button, TextInput } from 'react-native';
-import { useForm } from 'react-hook-form';
+import { View } from '@/components/Themed';
 import InputController from '@/components/ui/controllers/InputController';
+import { usersTable } from '@/db/schema';
+import { addUser } from '@/utils/data/user';
+import { Stack, router } from 'expo-router';
+import { useForm } from 'react-hook-form';
+import { Button } from 'react-native';
 
 export default function Add() {
   const { control, handleSubmit } = useForm({
@@ -13,8 +13,8 @@ export default function Add() {
     },
   });
 
-  const onSubmit = (data: IItemPayload) => {
-    addItem(data).then(() => router.back());
+  const onSubmit = (data: typeof usersTable.$inferInsert) => {
+    addUser(data).then(() => router.back());
   };
 
   return (

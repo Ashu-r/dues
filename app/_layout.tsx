@@ -4,13 +4,17 @@ import {
   DefaultTheme,
   ThemeProvider,
 } from '@react-navigation/native';
+import { useMigrations } from 'drizzle-orm/expo-sqlite/migrator';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import 'react-native-reanimated';
 
+import migrations from '../drizzle/migrations';
+
 import { useColorScheme } from '@/components/useColorScheme';
+import db from '@/drizzle/db';
 
 export {
   // Catch any errors thrown by the Layout component.
@@ -42,7 +46,22 @@ export default function RootLayout() {
     }
   }, [loaded]);
 
+  const { success: migrationSuccess, error: migrationError } = useMigrations(
+    db,
+    migrations,
+  );
+
   if (!loaded) {
+    return null;
+  }
+
+  if (!migrationSuccess) {
+    console.error(migrationError);
+    return null;
+  }
+
+  if (migrationError) {
+    console.error(migrationError);
     return null;
   }
 

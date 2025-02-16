@@ -1,21 +1,26 @@
 import { Text, View } from '@/components/Themed';
 import FloatingButton from '@/components/ui/FloatingButton';
-import { getList, IItem } from '@/utils/data/main';
+import { usersTable } from '@/db/schema';
+import { getAllUsers } from '@/utils/data/user';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { FlatList, Pressable } from 'react-native';
 
 export default function Tab() {
-  const [items, setItems] = useState<IItem[]>([]);
+  const [users, setUsers] = useState<(typeof usersTable.$inferSelect)[] | null>(
+    null,
+  );
 
-  useFocusEffect(() => {
-    getList().then((items) => setItems(items));
-  });
+  useFocusEffect(
+    useCallback(() => {
+      getAllUsers().then((users) => setUsers(users));
+    }, []),
+  );
 
   return (
     <View className="h-full">
       <FlatList
-        data={items}
+        data={users}
         renderItem={({ item }) => (
           <Pressable onPress={() => router.push(`/details/${item.id}`)}>
             <View>
@@ -23,7 +28,7 @@ export default function Tab() {
             </View>
           </Pressable>
         )}
-        keyExtractor={(item) => item?.id}
+        keyExtractor={(item) => item?.id.toString()}
         ListEmptyComponent={<Text>No items</Text>}
       />
       <FloatingButton onPress={() => router.push('/add')} />
