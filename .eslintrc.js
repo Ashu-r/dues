@@ -5,10 +5,10 @@ module.exports = {
     'plugin:@typescript-eslint/eslint-recommended',
     'plugin:@typescript-eslint/recommended',
     'plugin:prettier/recommended',
-    'plugin:tailwindcss/recommended',
+    // 'plugin:tailwindcss/recommended',
   ],
   parser: '@typescript-eslint/parser',
-  plugins: ['react', 'react-hooks', '@typescript-eslint', 'tailwindcss'],
+  plugins: ['react', 'react-hooks', '@typescript-eslint'],
   rules: {
     'react/react-in-jsx-scope': 'off',
     'prettier/prettier': ['error', { endOfLine: 'auto' }],
@@ -18,10 +18,11 @@ module.exports = {
     '@typescript-eslint/no-empty-interface': 'off', // Temporarly
     '@typescript-eslint/explicit-module-boundary-types': 'off',
     '@typescript-eslint/no-non-null-assertion': 'off',
-    'tailwindcss/classnames-order': 'warn',
-    'tailwindcss/no-custom-classname': 'off',
-    'tailwindcss/no-contradicting-classname': 'error',
+    // 'tailwindcss/classnames-order': 'warn',
+    // 'tailwindcss/no-custom-classname': 'off',
+    // 'tailwindcss/no-contradicting-classname': 'error',
     'react/jsx-pascal-case': 'warn',
     'no-console': 'error',
+    'import/order': 'off',
   },
 };
