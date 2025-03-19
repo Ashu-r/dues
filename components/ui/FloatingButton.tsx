@@ -1,7 +1,7 @@
-import { Pressable, PressableProps } from 'react-native';
 import AntDesign from '@expo/vector-icons/AntDesign';
+import { Pressable, PressableProps } from 'react-native';
 
-interface FloatingButtonProps extends PressableProps {}
+type FloatingButtonProps = PressableProps;
 export default function FloatingButton(props: FloatingButtonProps) {
   return (
     <Pressable

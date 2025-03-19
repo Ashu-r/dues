@@ -1,11 +1,11 @@
-import React from 'react';
-import { View, Text, TextInput, TextInputProps } from 'react-native';
-import {
-  useController,
-  UseControllerProps,
-  FieldValues,
-} from 'react-hook-form';
 import { styled } from 'nativewind';
+import React from 'react';
+import {
+  FieldValues,
+  UseControllerProps,
+  useController,
+} from 'react-hook-form';
+import { Text, TextInput, TextInputProps, View } from 'react-native';
 
 const StyledView = styled(View);
 const StyledText = styled(Text);
@@ -38,10 +38,10 @@ function InputController<T extends FieldValues>({
   return (
     <StyledView className="mb-4">
       {label && (
-        <StyledText className="text-base font-bold mb-1">{label}</StyledText>
+        <StyledText className="mb-1 text-base font-bold">{label}</StyledText>
       )}
       <StyledTextInput
-        className={`border rounded-md p-2 text-base ${
+        className={`rounded-md border p-2 text-base ${
           error ? 'border-red-500' : 'border-gray-300'
         }`}
         onChangeText={field.onChange}
@@ -50,7 +50,7 @@ function InputController<T extends FieldValues>({
         {...props}
       />
       {error && (
-        <StyledText className="text-red-500 text-sm mt-1">
+        <StyledText className="mt-1 text-sm text-red-500">
           {error.message}
         </StyledText>
       )}

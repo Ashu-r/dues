@@ -9,7 +9,8 @@
     "web": "expo start --web",
     "test": "jest --watchAll",
     "lint": "eslint .",
-    "prepare": "husky"
+    "prepare": "husky",
+    "pretty": "prettier --write \"**/*.{js,jsx,ts,tsx}\""
   },
   "jest": {
     "preset": "jest-expo"

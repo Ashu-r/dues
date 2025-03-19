@@ -27,7 +27,7 @@ export default function Tab() {
             android_ripple={{ color: 'rgba(0, 0, 0, 0.1)' }}
             onPress={() => router.push(`/details/${item.id}`)}
           >
-            <View className="bg-transparent my-auto">
+            <View className="my-auto bg-transparent">
               <Text>{item.name}</Text>
             </View>
           </Pressable>

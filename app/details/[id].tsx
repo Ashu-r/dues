@@ -1,5 +1,5 @@
-import { View, Text } from '@/components/Themed';
-import { useLocalSearchParams, Stack } from 'expo-router';
+import { Text, View } from '@/components/Themed';
+import { Stack, useLocalSearchParams } from 'expo-router';
 
 export default function DetailsScreen() {
   const { id } = useLocalSearchParams();
