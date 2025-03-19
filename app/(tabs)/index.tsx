@@ -22,8 +22,12 @@ export default function Tab() {
       <FlatList
         data={users}
         renderItem={({ item }) => (
-          <Pressable onPress={() => router.push(`/details/${item.id}`)}>
-            <View>
+          <Pressable
+            className="h-12 px-4"
+            android_ripple={{ color: 'rgba(0, 0, 0, 0.1)' }}
+            onPress={() => router.push(`/details/${item.id}`)}
+          >
+            <View className="bg-transparent my-auto">
               <Text>{item.name}</Text>
             </View>
           </Pressable>
