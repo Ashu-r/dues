@@ -6,6 +6,7 @@ import {
   DueItem,
   LoadingState,
 } from '@/components/ui';
+import { useThemeColors } from '@/components/useThemeColor';
 import { usersTable } from '@/db/schema';
 import {
   Transaction,
@@ -29,6 +30,7 @@ const CURRENT_USER_ID = 1;
 export default function DetailsScreen() {
   const { id } = useLocalSearchParams();
   const userId = parseInt(id as string);
+  const colors = useThemeColors();
 
   const [user, setUser] = useState<typeof usersTable.$inferSelect | null>(null);
   const [relationship, setRelationship] = useState<UserDueRelationship | null>(
@@ -117,8 +119,8 @@ export default function DetailsScreen() {
         <Stack.Screen
           options={{
             title: 'Loading...',
-            headerStyle: { backgroundColor: '#f4511e' },
-            headerTintColor: '#fff',
+            headerStyle: { backgroundColor: colors.headerBackground },
+            headerTintColor: colors.headerTint,
           }}
         />
         <LoadingState message="Loading user details..." size="large" />
@@ -132,8 +134,8 @@ export default function DetailsScreen() {
         <Stack.Screen
           options={{
             title: 'User Not Found',
-            headerStyle: { backgroundColor: '#f4511e' },
-            headerTintColor: '#fff',
+            headerStyle: { backgroundColor: colors.headerBackground },
+            headerTintColor: colors.headerTint,
           }}
         />
         <LoadingState message="User not found" size="large" />
@@ -146,8 +148,8 @@ export default function DetailsScreen() {
       <Stack.Screen
         options={{
           title: user.name,
-          headerStyle: { backgroundColor: '#f4511e' },
-          headerTintColor: '#fff',
+          headerStyle: { backgroundColor: colors.headerBackground },
+          headerTintColor: colors.headerTint,
         }}
       />
 

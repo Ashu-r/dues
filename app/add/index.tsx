@@ -1,11 +1,13 @@
 import { View } from '@/components/Themed';
 import { Button, InputController } from '@/components/ui';
+import { useThemeColors } from '@/components/useThemeColor';
 import { usersTable } from '@/db/schema';
 import { addUser } from '@/utils/data/user';
 import { Stack, router } from 'expo-router';
 import { useForm } from 'react-hook-form';
 
 export default function Add() {
+  const colors = useThemeColors();
   const { control, handleSubmit } = useForm({
     defaultValues: {
       name: '',
@@ -21,8 +23,8 @@ export default function Add() {
       <Stack.Screen
         options={{
           title: 'Add',
-          headerStyle: { backgroundColor: '#f4511e' },
-          headerTintColor: '#fff',
+          headerStyle: { backgroundColor: colors.headerBackground },
+          headerTintColor: colors.headerTint,
           headerTitleStyle: {
             fontWeight: 'bold',
           },

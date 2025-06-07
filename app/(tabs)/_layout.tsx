@@ -1,14 +1,18 @@
+import { useThemeColors } from '@/components/useThemeColor';
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 import { Tabs } from 'expo-router';
 
 export default function TabLayout() {
+  const colors = useThemeColors();
+
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: 'white',
-        tabBarActiveBackgroundColor: 'skyblue',
-        headerStyle: { backgroundColor: '#f4511e' },
-        headerTintColor: '#fff',
+        tabBarActiveTintColor: colors.headerTint,
+        tabBarActiveBackgroundColor: colors.headerBackground,
+        tabBarInactiveTintColor: colors.tabIconDefault,
+        headerStyle: { backgroundColor: colors.headerBackground },
+        headerTintColor: colors.headerTint,
         headerTitleStyle: {
           fontWeight: 'bold',
         },
