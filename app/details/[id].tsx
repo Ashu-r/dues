@@ -6,7 +6,7 @@ import {
   DueItem,
   LoadingState,
 } from '@/components/ui';
-import { useThemeColors } from '@/components/useThemeColor';
+import { useThemeHeader } from '@/components/useThemeHeader';
 import { usersTable } from '@/db/schema';
 import {
   Transaction,
@@ -15,13 +15,8 @@ import {
   getNetBalance,
 } from '@/utils/data/dues';
 import { getUser } from '@/utils/data/user';
-import {
-  Stack,
-  router,
-  useFocusEffect,
-  useLocalSearchParams,
-} from 'expo-router';
-import { useCallback, useState } from 'react';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useCallback, useLayoutEffect, useState } from 'react';
 import { Alert, Pressable, RefreshControl, ScrollView } from 'react-native';
 
 // For now, using a mock current user ID - in real app this would come from auth
@@ -30,7 +25,7 @@ const CURRENT_USER_ID = 1;
 export default function DetailsScreen() {
   const { id } = useLocalSearchParams();
   const userId = parseInt(id as string);
-  const colors = useThemeColors();
+  const { setTitle } = useThemeHeader();
 
   const [user, setUser] = useState<typeof usersTable.$inferSelect | null>(null);
   const [relationship, setRelationship] = useState<UserDueRelationship | null>(
@@ -39,6 +34,17 @@ export default function DetailsScreen() {
   const [dues, setDues] = useState<Transaction[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+
+  // Update title when user data changes
+  useLayoutEffect(() => {
+    if (user) {
+      setTitle(user.name);
+    } else if (isLoading) {
+      setTitle('Loading...');
+    } else {
+      setTitle('User Not Found');
+    }
+  }, [user, isLoading, setTitle]);
 
   const loadData = useCallback(async () => {
     try {
@@ -116,13 +122,6 @@ export default function DetailsScreen() {
   if (isLoading) {
     return (
       <View className="flex-1">
-        <Stack.Screen
-          options={{
-            title: 'Loading...',
-            headerStyle: { backgroundColor: colors.headerBackground },
-            headerTintColor: colors.headerTint,
-          }}
-        />
         <LoadingState message="Loading user details..." size="large" />
       </View>
     );
@@ -131,13 +130,6 @@ export default function DetailsScreen() {
   if (!user) {
     return (
       <View className="flex-1">
-        <Stack.Screen
-          options={{
-            title: 'User Not Found',
-            headerStyle: { backgroundColor: colors.headerBackground },
-            headerTintColor: colors.headerTint,
-          }}
-        />
         <LoadingState message="User not found" size="large" />
       </View>
     );
@@ -145,14 +137,6 @@ export default function DetailsScreen() {
 
   return (
     <View className="flex-1">
-      <Stack.Screen
-        options={{
-          title: user.name,
-          headerStyle: { backgroundColor: colors.headerBackground },
-          headerTintColor: colors.headerTint,
-        }}
-      />
-
       <ScrollView
         className="flex-1 px-4"
         refreshControl={

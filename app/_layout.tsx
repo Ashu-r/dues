@@ -14,6 +14,7 @@ import 'react-native-reanimated';
 import migrations from '../drizzle/migrations';
 
 import { useColorScheme } from '@/components/useColorScheme';
+import { useThemeColors } from '@/components/useThemeColor';
 import db from '@/drizzle/db';
 
 import logger from '@/utils/logger';
@@ -73,12 +74,23 @@ export default function RootLayout() {
 
 function RootLayoutNav() {
   const colorScheme = useColorScheme();
+  const colors = useThemeColors();
 
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
+      <Stack
+        screenOptions={{
+          headerStyle: { backgroundColor: colors.headerBackground },
+          headerTintColor: colors.headerTint,
+          headerTitleStyle: {
+            fontWeight: 'bold',
+          },
+        }}
+      >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="add/index" options={{ title: 'Add User' }} />
+        <Stack.Screen name="details/[id]" options={{ title: 'Details' }} />
       </Stack>
     </ThemeProvider>
   );
