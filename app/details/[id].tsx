@@ -1,24 +1,258 @@
 import { Text, View } from '@/components/Themed';
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { Button, Card, DueItem, LoadingState } from '@/components/ui';
+import { usersTable } from '@/db/schema';
+import {
+  Transaction,
+  UserDueRelationship,
+  formatAmount,
+  getDuesBetweenUsers,
+  getNetBalance,
+} from '@/utils/data/dues';
+import { getUser } from '@/utils/data/user';
+import {
+  Stack,
+  router,
+  useFocusEffect,
+  useLocalSearchParams,
+} from 'expo-router';
+import { useCallback, useState } from 'react';
+import { Alert, Pressable, RefreshControl, ScrollView } from 'react-native';
+
+// For now, using a mock current user ID - in real app this would come from auth
+const CURRENT_USER_ID = 1;
 
 export default function DetailsScreen() {
   const { id } = useLocalSearchParams();
+  const userId = parseInt(id as string);
+
+  const [user, setUser] = useState<typeof usersTable.$inferSelect | null>(null);
+  const [relationship, setRelationship] = useState<UserDueRelationship | null>(
+    null,
+  );
+  const [dues, setDues] = useState<Transaction[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+
+  const loadData = useCallback(async () => {
+    try {
+      setIsLoading(true);
+
+      // Load user info
+      const userData = await getUser(userId);
+      setUser(userData);
+
+      // Load relationship data
+      const relationshipData = await getNetBalance(CURRENT_USER_ID, userId);
+      setRelationship(relationshipData);
+
+      // Load dues between users
+      const duesData = await getDuesBetweenUsers(CURRENT_USER_ID, userId);
+      setDues(duesData);
+    } catch {
+      // Alert.alert('Error', 'Failed to load user details');
+    } finally {
+      setIsLoading(false);
+    }
+  }, [userId]);
+
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    await loadData();
+    setRefreshing(false);
+  }, [loadData]);
+
+  useFocusEffect(
+    useCallback(() => {
+      loadData();
+    }, [loadData]),
+  );
+
+  const handleAddDue = () => {
+    router.push(`/add?userId=${userId}`);
+  };
+
+  const handleSettleUp = () => {
+    if (relationship?.netBalance === 0) {
+      Alert.alert('Info', 'No dues to settle');
+      return;
+    }
+
+    Alert.alert(
+      'Settle Up',
+      `Are you sure you want to settle all dues with ${user?.name}?`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Settle',
+          onPress: async () => {
+            // TODO: Implement settlement logic
+            Alert.alert('Success', 'Dues settled successfully');
+            await loadData();
+          },
+        },
+      ],
+    );
+  };
+
+  const getBalanceText = () => {
+    if (!relationship) return 'No dues';
+
+    if (relationship.netBalance > 0) {
+      return `${user?.name} owes you ₹${formatAmount(relationship.netBalance)}`;
+    } else if (relationship.netBalance < 0) {
+      return `You owe ${user?.name} ₹${formatAmount(Math.abs(relationship.netBalance))}`;
+    } else {
+      return 'All settled up! 🎉';
+    }
+  };
+
+  const getBalanceColor = () => {
+    if (!relationship) return '#666';
+
+    if (relationship.netBalance > 0) {
+      return '#10B981'; // Green - they owe you
+    } else if (relationship.netBalance < 0) {
+      return '#EF4444'; // Red - you owe them
+    } else {
+      return '#6B7280'; // Gray - settled
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <View className="flex-1">
+        <Stack.Screen
+          options={{
+            title: 'Loading...',
+            headerStyle: { backgroundColor: '#f4511e' },
+            headerTintColor: '#fff',
+          }}
+        />
+        <LoadingState message="Loading user details..." size="large" />
+      </View>
+    );
+  }
+
+  if (!user) {
+    return (
+      <View className="flex-1">
+        <Stack.Screen
+          options={{
+            title: 'User Not Found',
+            headerStyle: { backgroundColor: '#f4511e' },
+            headerTintColor: '#fff',
+          }}
+        />
+        <LoadingState message="User not found" size="large" />
+      </View>
+    );
+  }
 
   return (
-    <View>
+    <View className="flex-1">
       <Stack.Screen
         options={{
-          title: 'Details',
-          headerStyle: {
-            backgroundColor: '#f4511e',
-          },
+          title: user.name,
+          headerStyle: { backgroundColor: '#f4511e' },
           headerTintColor: '#fff',
         }}
       />
 
-      <Text>Details for item {id}</Text>
+      <ScrollView
+        className="flex-1 px-4"
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        }
+      >
+        {/* User Info Card */}
+        <Card>
+          <Text className="mb-2 text-center text-2xl font-bold">
+            {user.name}
+          </Text>
+          {user.email && (
+            <Text className="text-center text-gray-600">{user.email}</Text>
+          )}
+          {user.mobile && (
+            <Text className="text-center text-gray-600">{user.mobile}</Text>
+          )}
+        </Card>
 
-      {/* Add more details about your item here */}
+        {/* Balance Summary Card */}
+        <Card>
+          <Text className="mb-3 text-center text-lg font-semibold">
+            Balance Summary
+          </Text>
+          <Text
+            className="mb-4 text-center text-xl font-bold"
+            style={{ color: getBalanceColor() }}
+          >
+            {getBalanceText()}
+          </Text>
+
+          {relationship && (
+            <View>
+              <View className="mb-2 flex-row justify-between">
+                <Text className="text-gray-600">You owe {user.name}:</Text>
+                <Text className="font-medium text-red-600">
+                  ₹{formatAmount(relationship.youOwe)}
+                </Text>
+              </View>
+              <View className="flex-row justify-between">
+                <Text className="text-gray-600">{user.name} owes you:</Text>
+                <Text className="font-medium text-green-600">
+                  ₹{formatAmount(relationship.theyOwe)}
+                </Text>
+              </View>
+            </View>
+          )}
+        </Card>
+
+        {/* Action Buttons */}
+        <View className="my-4">
+          <View className="flex-row gap-3">
+            <Button
+              title="Add Due"
+              variant="primary"
+              fullWidth
+              onPress={handleAddDue}
+            />
+
+            <Button
+              title="Settle Up"
+              variant="success"
+              fullWidth
+              onPress={handleSettleUp}
+            />
+          </View>
+        </View>
+
+        {/* Recent Dues */}
+        <Card>
+          <Text className="mb-3 text-lg font-semibold">Recent Dues</Text>
+          {dues.length === 0 ? (
+            <Text className="py-4 text-center text-gray-500">
+              No dues between you and {user.name}
+            </Text>
+          ) : (
+            dues
+              .slice(0, 5)
+              .map((due) => (
+                <DueItem
+                  key={due.id}
+                  due={due}
+                  currentUserId={CURRENT_USER_ID}
+                  otherUserName={user.name}
+                />
+              ))
+          )}
+
+          {dues.length > 5 && (
+            <Pressable className="mt-3">
+              <Text className="text-center text-blue-500">View All Dues</Text>
+            </Pressable>
+          )}
+        </Card>
+      </ScrollView>
     </View>
   );
 }
