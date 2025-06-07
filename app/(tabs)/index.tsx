@@ -1,10 +1,10 @@
-import { Text, View } from '@/components/Themed';
-import FloatingButton from '@/components/ui/FloatingButton';
+import { View } from '@/components/Themed';
+import { EmptyState, FloatingButton, ListItem } from '@/components/ui';
 import { usersTable } from '@/db/schema';
 import { getAllUsers } from '@/utils/data/user';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { FlatList, Pressable } from 'react-native';
+import { FlatList } from 'react-native';
 
 export default function Tab() {
   const [users, setUsers] = useState<(typeof usersTable.$inferSelect)[] | null>(
@@ -22,18 +22,19 @@ export default function Tab() {
       <FlatList
         data={users}
         renderItem={({ item }) => (
-          <Pressable
-            className="h-12 px-4"
-            android_ripple={{ color: 'rgba(0, 0, 0, 0.1)' }}
+          <ListItem
+            title={item.name}
+            showChevron
             onPress={() => router.push(`/details/${item.id}`)}
-          >
-            <View className="my-auto bg-transparent">
-              <Text>{item.name}</Text>
-            </View>
-          </Pressable>
+          />
         )}
         keyExtractor={(item) => item?.id.toString()}
-        ListEmptyComponent={<Text>No items</Text>}
+        ListEmptyComponent={
+          <EmptyState
+            title="No users yet"
+            message="Add your first user to start tracking expenses"
+          />
+        }
       />
       <FloatingButton onPress={() => router.push('/add')} />
     </View>
