@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, ViewProps } from 'react-native';
+import { useThemeColors } from '../useThemeColor';
 
 interface CardProps extends ViewProps {
   children: React.ReactNode;
@@ -14,8 +15,11 @@ const Card = ({
   margin = 'medium',
   shadow = true,
   className,
+  style,
   ...props
 }: CardProps) => {
+  const colors = useThemeColors();
+
   const getPaddingStyles = () => {
     switch (padding) {
       case 'none':
@@ -46,7 +50,7 @@ const Card = ({
     }
   };
 
-  const baseStyles = 'bg-white rounded-lg';
+  const baseStyles = 'rounded-lg';
   const paddingStyles = getPaddingStyles();
   const marginStyles = getMarginStyles();
   const shadowStyles = shadow ? 'shadow-sm' : '';
@@ -54,8 +58,17 @@ const Card = ({
   const combinedClassName =
     `${baseStyles} ${paddingStyles} ${marginStyles} ${shadowStyles} ${className || ''}`.trim();
 
+  const cardStyle = [
+    {
+      backgroundColor: colors.cardBackground,
+      borderWidth: 1,
+      borderColor: colors.cardBorder,
+    },
+    style,
+  ];
+
   return (
-    <View className={combinedClassName} {...props}>
+    <View className={combinedClassName} style={cardStyle} {...props}>
       {children}
     </View>
   );

@@ -1,4 +1,5 @@
 import { Text, View } from '@/components/Themed';
+import { useThemeColors } from '@/components/useThemeColor';
 import { formatAmount } from '@/utils/data/dues';
 import React from 'react';
 
@@ -19,9 +20,11 @@ const BalanceDisplay = ({
   currency = '₹',
   size = 'medium',
 }: BalanceDisplayProps) => {
+  const colors = useThemeColors();
+
   const getColor = () => {
-    if (isPositive === undefined) return '#6B7280'; // Gray for neutral
-    return isPositive ? '#10B981' : '#EF4444'; // Green for positive, red for negative
+    if (isPositive === undefined) return colors.balanceNeutral;
+    return isPositive ? colors.balancePositive : colors.balanceNegative;
   };
 
   const getTextSize = () => {
@@ -43,7 +46,11 @@ const BalanceDisplay = ({
 
   return (
     <View className="bg-transparent">
-      {label && <Text className="mb-1 text-sm text-gray-600">{label}</Text>}
+      {label && (
+        <Text style={{ color: colors.textSecondary }} className="mb-1 text-sm">
+          {label}
+        </Text>
+      )}
       <Text
         className={`font-bold ${getTextSize()}`}
         style={{ color: getColor() }}

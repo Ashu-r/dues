@@ -25,6 +25,23 @@ export default {
     dueItemDate: '#9ca3af',
     statusSettled: '#059669',
     statusPending: '#d97706',
+    // Card colors
+    cardBackground: '#ffffff',
+    cardBorder: '#e5e7eb',
+    // Text colors
+    textPrimary: '#111827',
+    textSecondary: '#6b7280',
+    textMuted: '#9ca3af',
+    textLink: '#2563eb',
+    // Balance colors
+    balancePositive: '#10b981',
+    balanceNegative: '#ef4444',
+    balanceNeutral: '#6b7280',
+    // Success/Info states
+    successBackground: '#f0fdf4',
+    successText: '#15803d',
+    infoBackground: '#eff6ff',
+    infoText: '#1d4ed8',
   },
   dark: {
     text: '#fff',
@@ -49,5 +66,22 @@ export default {
     dueItemDate: '#9ca3af',
     statusSettled: '#10b981',
     statusPending: '#f59e0b',
+    // Card colors
+    cardBackground: '#1f2937',
+    cardBorder: '#374151',
+    // Text colors
+    textPrimary: '#f9fafb',
+    textSecondary: '#d1d5db',
+    textMuted: '#9ca3af',
+    textLink: '#60a5fa',
+    // Balance colors
+    balancePositive: '#34d399',
+    balanceNegative: '#f87171',
+    balanceNeutral: '#9ca3af',
+    // Success/Info states
+    successBackground: '#1f2937',
+    successText: '#34d399',
+    infoBackground: '#1e3a8a',
+    infoText: '#93c5fd',
   },
 };

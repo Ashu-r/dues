@@ -117,7 +117,7 @@ export default function DetailsScreen() {
     } else if (relationship.netBalance < 0) {
       return `You owe ${user?.name}`;
     } else {
-      return 'All settled up! 🎉';
+      return '🎉 All settled up!';
     }
   };
 
@@ -156,28 +156,62 @@ export default function DetailsScreen() {
       >
         {/* User Info Card */}
         <Card>
-          <Text className="mb-2 text-center text-2xl font-bold">
-            {user.name}
-          </Text>
-          {user.email && (
-            <Text className="text-center text-gray-600">{user.email}</Text>
-          )}
-          {user.mobile && (
-            <Text className="text-center text-gray-600">{user.mobile}</Text>
-          )}
+          <View
+            className="items-center"
+            style={{ backgroundColor: 'transparent' }}
+          >
+            <Text
+              className="mb-2 text-2xl font-bold"
+              style={{ color: colors.textPrimary }}
+            >
+              {user.name}
+            </Text>
+            <View
+              className="items-center space-y-1"
+              style={{ backgroundColor: 'transparent' }}
+            >
+              {user.email && (
+                <Text
+                  className="text-sm"
+                  style={{ color: colors.textSecondary }}
+                >
+                  {user.email}
+                </Text>
+              )}
+              {user.mobile && (
+                <Text
+                  className="text-sm"
+                  style={{ color: colors.textSecondary }}
+                >
+                  {user.mobile}
+                </Text>
+              )}
+            </View>
+          </View>
         </Card>
 
         {/* Balance Summary Card */}
         <Card>
-          <Text className="mb-3 text-center text-lg font-semibold">
+          <Text
+            className="mb-3 text-center text-lg font-semibold"
+            style={{ color: colors.textPrimary }}
+          >
             Balance Summary
           </Text>
 
           {relationship && (
-            <View>
+            <View style={{ backgroundColor: 'transparent' }}>
               {/* Net Balance Display */}
               <View className="mb-4 items-center">
-                <Text className="mb-1 text-sm text-gray-600">
+                <Text
+                  className="mb-2 text-base font-medium"
+                  style={{
+                    color:
+                      relationship.netBalance === 0
+                        ? colors.balancePositive
+                        : colors.textSecondary,
+                  }}
+                >
                   {getBalanceText()}
                 </Text>
                 {relationship.netBalance !== 0 && (
@@ -190,30 +224,37 @@ export default function DetailsScreen() {
               </View>
 
               {/* Detailed Breakdown */}
-              <View className="flex-row justify-between">
-                <View className="flex-1">
-                  <BalanceDisplay
-                    amount={relationship.youOwe}
-                    label={`You owe ${user.name}`}
-                    isPositive={false}
-                    size="small"
-                  />
+              {relationship.netBalance !== 0 && (
+                <View style={{ backgroundColor: 'transparent' }}>
+                  <View className="flex-row justify-between">
+                    <View className="flex-1">
+                      <BalanceDisplay
+                        amount={relationship.youOwe}
+                        label={`You owe ${user.name}`}
+                        isPositive={false}
+                        size="small"
+                      />
+                    </View>
+                    <View className="flex-1 items-end">
+                      <BalanceDisplay
+                        amount={relationship.theyOwe}
+                        label={`${user.name} owes you`}
+                        isPositive={true}
+                        size="small"
+                      />
+                    </View>
+                  </View>
                 </View>
-                <View className="flex-1 items-end">
-                  <BalanceDisplay
-                    amount={relationship.theyOwe}
-                    label={`${user.name} owes you`}
-                    isPositive={true}
-                    size="small"
-                  />
-                </View>
-              </View>
+              )}
             </View>
           )}
         </Card>
 
         {/* Action Buttons */}
-        <View className="my-4">
+        <View
+          className="my-4 px-1"
+          style={{ backgroundColor: colors.screenBackground }}
+        >
           <View className="flex-row gap-3">
             <Button
               title="Add Due"
@@ -233,9 +274,17 @@ export default function DetailsScreen() {
 
         {/* Recent Dues */}
         <Card>
-          <Text className="mb-3 text-lg font-semibold">Recent Dues</Text>
+          <Text
+            className="mb-3 text-lg font-semibold"
+            style={{ color: colors.textPrimary }}
+          >
+            Recent Dues
+          </Text>
           {dues.length === 0 ? (
-            <Text className="py-4 text-center text-gray-500">
+            <Text
+              className="py-4 text-center"
+              style={{ color: colors.textMuted }}
+            >
               No dues between you and {user.name}
             </Text>
           ) : (
@@ -253,7 +302,9 @@ export default function DetailsScreen() {
 
           {dues.length > 5 && (
             <Pressable className="mt-3">
-              <Text className="text-center text-blue-500">View All Dues</Text>
+              <Text className="text-center" style={{ color: colors.textLink }}>
+                View All Dues
+              </Text>
             </Pressable>
           )}
         </Card>
