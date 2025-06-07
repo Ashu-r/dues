@@ -180,18 +180,16 @@ export default function DetailsScreen() {
             <View>
               {/* Net Balance Display */}
               <View className="mb-4 items-center">
-                <BalanceDisplay
-                  amount={relationship.netBalance}
-                  label={getBalanceText()}
-                  isPositive={
-                    relationship.netBalance > 0
-                      ? true
-                      : relationship.netBalance < 0
-                        ? false
-                        : undefined
-                  }
-                  size="large"
-                />
+                <Text className="mb-1 text-sm text-gray-600">
+                  {getBalanceText()}
+                </Text>
+                {relationship.netBalance !== 0 && (
+                  <BalanceDisplay
+                    amount={relationship.netBalance}
+                    isPositive={relationship.netBalance > 0}
+                    size="large"
+                  />
+                )}
               </View>
 
               {/* Detailed Breakdown */}
