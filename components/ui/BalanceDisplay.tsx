@@ -4,7 +4,7 @@ import React from 'react';
 
 interface BalanceDisplayProps {
   amount: number;
-  label: string;
+  label?: string;
   isPositive?: boolean;
   showCurrency?: boolean;
   currency?: string;
@@ -43,7 +43,7 @@ const BalanceDisplay = ({
 
   return (
     <View className="bg-transparent">
-      <Text className="mb-1 text-sm text-gray-600">{label}</Text>
+      {label && <Text className="mb-1 text-sm text-gray-600">{label}</Text>}
       <Text
         className={`font-bold ${getTextSize()}`}
         style={{ color: getColor() }}
