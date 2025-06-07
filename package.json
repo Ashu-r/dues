@@ -7,10 +7,27 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
+    "build": "expo export",
+    "build:android": "expo build:android",
+    "build:ios": "expo build:ios",
+    "build:web": "expo export --platform web",
     "test": "jest --watchAll",
+    "test:ci": "jest --coverage --watchAll=false",
+    "test:coverage": "jest --coverage",
     "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "type-check": "tsc --noEmit",
     "prepare": "husky",
-    "pretty": "prettier --write \"**/*.{js,jsx,ts,tsx}\""
+    "pretty": "prettier --write \"**/*.{js,jsx,ts,tsx}\"",
+    "pretty:check": "prettier --check \"**/*.{js,jsx,ts,tsx}\"",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:studio": "drizzle-kit studio",
+    "clean": "expo r -c",
+    "reset": "expo r -c && npm install",
+    "audit": "npm audit --audit-level moderate",
+    "precommit": "lint-staged",
+    "validate": "npm run type-check && npm run lint && npm run test:ci"
   },
   "jest": {
     "preset": "jest-expo"
