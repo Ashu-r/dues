@@ -8,6 +8,13 @@
       "when": 1739641179314,
       "tag": "0000_married_famine",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1742410021948,
+      "tag": "0001_glorious_anthem",
+      "breakpoints": true
     }
   ]
 }
