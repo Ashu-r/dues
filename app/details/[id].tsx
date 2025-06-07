@@ -1,10 +1,15 @@
 import { Text, View } from '@/components/Themed';
-import { Button, Card, DueItem, LoadingState } from '@/components/ui';
+import {
+  BalanceDisplay,
+  Button,
+  Card,
+  DueItem,
+  LoadingState,
+} from '@/components/ui';
 import { usersTable } from '@/db/schema';
 import {
   Transaction,
   UserDueRelationship,
-  formatAmount,
   getDuesBetweenUsers,
   getNetBalance,
 } from '@/utils/data/dues';
@@ -98,23 +103,11 @@ export default function DetailsScreen() {
     if (!relationship) return 'No dues';
 
     if (relationship.netBalance > 0) {
-      return `${user?.name} owes you ₹${formatAmount(relationship.netBalance)}`;
+      return `${user?.name} owes you`;
     } else if (relationship.netBalance < 0) {
-      return `You owe ${user?.name} ₹${formatAmount(Math.abs(relationship.netBalance))}`;
+      return `You owe ${user?.name}`;
     } else {
       return 'All settled up! 🎉';
-    }
-  };
-
-  const getBalanceColor = () => {
-    if (!relationship) return '#666';
-
-    if (relationship.netBalance > 0) {
-      return '#10B981'; // Green - they owe you
-    } else if (relationship.netBalance < 0) {
-      return '#EF4444'; // Red - you owe them
-    } else {
-      return '#6B7280'; // Gray - settled
     }
   };
 
@@ -182,26 +175,43 @@ export default function DetailsScreen() {
           <Text className="mb-3 text-center text-lg font-semibold">
             Balance Summary
           </Text>
-          <Text
-            className="mb-4 text-center text-xl font-bold"
-            style={{ color: getBalanceColor() }}
-          >
-            {getBalanceText()}
-          </Text>
 
           {relationship && (
             <View>
-              <View className="mb-2 flex-row justify-between">
-                <Text className="text-gray-600">You owe {user.name}:</Text>
-                <Text className="font-medium text-red-600">
-                  ₹{formatAmount(relationship.youOwe)}
-                </Text>
+              {/* Net Balance Display */}
+              <View className="mb-4 items-center">
+                <BalanceDisplay
+                  amount={relationship.netBalance}
+                  label={getBalanceText()}
+                  isPositive={
+                    relationship.netBalance > 0
+                      ? true
+                      : relationship.netBalance < 0
+                        ? false
+                        : undefined
+                  }
+                  size="large"
+                />
               </View>
+
+              {/* Detailed Breakdown */}
               <View className="flex-row justify-between">
-                <Text className="text-gray-600">{user.name} owes you:</Text>
-                <Text className="font-medium text-green-600">
-                  ₹{formatAmount(relationship.theyOwe)}
-                </Text>
+                <View className="flex-1">
+                  <BalanceDisplay
+                    amount={relationship.youOwe}
+                    label={`You owe ${user.name}`}
+                    isPositive={false}
+                    size="small"
+                  />
+                </View>
+                <View className="flex-1 items-end">
+                  <BalanceDisplay
+                    amount={relationship.theyOwe}
+                    label={`${user.name} owes you`}
+                    isPositive={true}
+                    size="small"
+                  />
+                </View>
               </View>
             </View>
           )}

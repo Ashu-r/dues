@@ -1,4 +1,5 @@
 import { Text, View } from '@/components/Themed';
+import { formatAmount } from '@/utils/data/dues';
 import React from 'react';
 
 interface BalanceDisplayProps {
@@ -36,11 +37,8 @@ const BalanceDisplay = ({
     }
   };
 
-  const formatAmount = (amount: number) => {
-    return new Intl.NumberFormat('en-IN', {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }).format(Math.abs(amount));
+  const formatCurrencyAmount = (amount: number) => {
+    return formatAmount(Math.abs(amount));
   };
 
   return (
@@ -51,7 +49,7 @@ const BalanceDisplay = ({
         style={{ color: getColor() }}
       >
         {showCurrency && currency}
-        {formatAmount(amount)}
+        {formatCurrencyAmount(amount)}
       </Text>
     </View>
   );

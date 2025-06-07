@@ -1,6 +1,7 @@
 import { Text, View } from '@/components/Themed';
-import { Transaction, formatAmount } from '@/utils/data/dues';
+import { Transaction } from '@/utils/data/dues';
 import React from 'react';
+import BalanceDisplay from './BalanceDisplay';
 
 interface DueItemProps {
   due: Transaction;
@@ -31,14 +32,12 @@ const DueItem = ({
           </Text>
         </View>
         <View className="items-end bg-transparent">
-          <Text
-            className="font-bold"
-            style={{
-              color: due.payer === currentUserId ? '#EF4444' : '#10B981',
-            }}
-          >
-            ₹{formatAmount(due.amount)}
-          </Text>
+          <BalanceDisplay
+            amount={due.amount}
+            label=""
+            isPositive={due.payer !== currentUserId}
+            size="small"
+          />
           <Text
             className={`text-xs ${due.settled ? 'text-green-600' : 'text-orange-600'}`}
           >
