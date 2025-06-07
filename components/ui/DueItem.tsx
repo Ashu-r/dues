@@ -1,4 +1,5 @@
 import { Text, View } from '@/components/Themed';
+import { useThemeColors } from '@/components/useThemeColor';
 import { Transaction } from '@/utils/data/dues';
 import React from 'react';
 import BalanceDisplay from './BalanceDisplay';
@@ -16,18 +17,26 @@ const DueItem = ({
   otherUserName,
   onPress,
 }: DueItemProps) => {
+  const colors = useThemeColors();
+
   return (
-    <View className="border-b border-gray-100 bg-transparent py-3">
+    <View
+      className="bg-transparent py-3"
+      style={{ borderBottomWidth: 1, borderBottomColor: colors.dueItemBorder }}
+    >
       <View className="flex-row items-start justify-between bg-transparent">
         <View className="flex-1 bg-transparent">
-          <Text className="font-medium">
+          <Text className="font-medium" style={{ color: colors.listItemText }}>
             {due.payer === currentUserId ? 'You' : otherUserName} →{' '}
             {due.receiver === currentUserId ? 'You' : otherUserName}
           </Text>
-          <Text className="mt-1 text-sm text-gray-600">
+          <Text
+            className="mt-1 text-sm"
+            style={{ color: colors.dueItemDescription }}
+          >
             {due.description || 'No description'}
           </Text>
-          <Text className="mt-1 text-xs text-gray-500">
+          <Text className="mt-1 text-xs" style={{ color: colors.dueItemDate }}>
             {new Date(due.createdAt).toLocaleDateString()}
           </Text>
         </View>
@@ -39,7 +48,10 @@ const DueItem = ({
             size="small"
           />
           <Text
-            className={`text-xs ${due.settled ? 'text-green-600' : 'text-orange-600'}`}
+            className="text-xs"
+            style={{
+              color: due.settled ? colors.statusSettled : colors.statusPending,
+            }}
           >
             {due.settled ? 'Settled' : 'Pending'}
           </Text>

@@ -1,4 +1,5 @@
 import { Text, View } from '@/components/Themed';
+import { useThemeColors } from '@/components/useThemeColor';
 import React from 'react';
 import { Pressable, PressableProps } from 'react-native';
 
@@ -19,10 +20,17 @@ const ListItem = ({
   className,
   ...props
 }: ListItemProps) => {
+  const colors = useThemeColors();
+
   return (
     <Pressable
-      className={`border-b border-gray-100 px-4 py-3 ${className || ''}`}
-      android_ripple={{ color: 'rgba(0, 0, 0, 0.1)' }}
+      className={`mx-2 my-1 rounded-lg px-4 py-3 ${className || ''}`}
+      style={{
+        backgroundColor: colors.listItemBackground,
+        borderWidth: 1,
+        borderColor: colors.listItemBorder,
+      }}
+      android_ripple={{ color: colors.listItemRipple }}
       {...props}
     >
       <View className="flex-row items-center bg-transparent">
@@ -31,9 +39,19 @@ const ListItem = ({
         )}
 
         <View className="flex-1 bg-transparent">
-          <Text className="text-base font-medium">{title}</Text>
+          <Text
+            className="text-base font-medium"
+            style={{ color: colors.listItemText }}
+          >
+            {title}
+          </Text>
           {subtitle && (
-            <Text className="mt-1 text-sm text-gray-600">{subtitle}</Text>
+            <Text
+              className="mt-1 text-sm"
+              style={{ color: colors.listItemSubtext }}
+            >
+              {subtitle}
+            </Text>
           )}
         </View>
 
@@ -43,7 +61,12 @@ const ListItem = ({
 
         {showChevron && (
           <View className="ml-2 bg-transparent">
-            <Text className="text-gray-400">›</Text>
+            <Text
+              className="text-lg font-light"
+              style={{ color: colors.listItemChevron }}
+            >
+              ›
+            </Text>
           </View>
         )}
       </View>

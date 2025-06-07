@@ -6,6 +6,7 @@ import {
   DueItem,
   LoadingState,
 } from '@/components/ui';
+import { useThemeColors } from '@/components/useThemeColor';
 import { useThemeHeader } from '@/components/useThemeHeader';
 import { usersTable } from '@/db/schema';
 import {
@@ -26,6 +27,7 @@ export default function DetailsScreen() {
   const { id } = useLocalSearchParams();
   const userId = parseInt(id as string);
   const { setTitle } = useThemeHeader();
+  const colors = useThemeColors();
 
   const [user, setUser] = useState<typeof usersTable.$inferSelect | null>(null);
   const [relationship, setRelationship] = useState<UserDueRelationship | null>(
@@ -121,7 +123,10 @@ export default function DetailsScreen() {
 
   if (isLoading) {
     return (
-      <View className="flex-1">
+      <View
+        className="flex-1"
+        style={{ backgroundColor: colors.screenBackground }}
+      >
         <LoadingState message="Loading user details..." size="large" />
       </View>
     );
@@ -129,14 +134,20 @@ export default function DetailsScreen() {
 
   if (!user) {
     return (
-      <View className="flex-1">
+      <View
+        className="flex-1"
+        style={{ backgroundColor: colors.screenBackground }}
+      >
         <LoadingState message="User not found" size="large" />
       </View>
     );
   }
 
   return (
-    <View className="flex-1">
+    <View
+      className="flex-1"
+      style={{ backgroundColor: colors.screenBackground }}
+    >
       <ScrollView
         className="flex-1 px-4"
         refreshControl={
