@@ -1,3 +1,5 @@
+import { Text, View } from '@/components/Themed';
+import { useThemeColors } from '@/components/useThemeColor';
 import { styled } from 'nativewind';
 import React from 'react';
 import {
@@ -5,7 +7,7 @@ import {
   UseControllerProps,
   useController,
 } from 'react-hook-form';
-import { Text, TextInput, TextInputProps, View } from 'react-native';
+import { TextInput, TextInputProps } from 'react-native';
 
 const StyledView = styled(View);
 const StyledText = styled(Text);
@@ -25,6 +27,7 @@ function InputController<T extends FieldValues>({
   label,
   ...props
 }: InputControllerProps<T>): React.ReactElement {
+  const colors = useThemeColors();
   const {
     field,
     fieldState: { error },
@@ -41,16 +44,23 @@ function InputController<T extends FieldValues>({
         <StyledText className="mb-1 text-base font-bold">{label}</StyledText>
       )}
       <StyledTextInput
-        className={`rounded-md border p-2 text-base ${
-          error ? 'border-red-500' : 'border-gray-300'
-        }`}
+        className="rounded-md border p-2 text-base"
+        style={{
+          borderColor: error ? colors.balanceNegative : colors.listItemBorder,
+          backgroundColor: colors.listItemBackground,
+          color: colors.textPrimary,
+        }}
+        placeholderTextColor={colors.textMuted}
         onChangeText={field.onChange}
         onBlur={field.onBlur}
         value={field.value as string}
         {...props}
       />
       {error && (
-        <StyledText className="mt-1 text-sm text-red-500">
+        <StyledText
+          className="mt-1 text-sm"
+          style={{ color: colors.balanceNegative }}
+        >
           {error.message}
         </StyledText>
       )}

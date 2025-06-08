@@ -140,7 +140,7 @@ export default function DetailsScreen() {
   return (
     <ScreenView className="flex-1">
       <ScrollView
-        className="flex-1 px-4"
+        className="flex-1 p-4"
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }
@@ -236,23 +236,21 @@ export default function DetailsScreen() {
         </Card>
 
         {/* Action Buttons */}
-        <ScreenView className="my-4 px-1">
-          <View className="flex-row gap-3">
-            <Button
-              title="Add Due"
-              variant="primary"
-              fullWidth
-              onPress={handleAddDue}
-            />
+        <View className="my-4 space-y-4">
+          <Button
+            title="Add Due"
+            variant="primary"
+            fullWidth
+            onPress={handleAddDue}
+          />
 
-            <Button
-              title="Settle Up"
-              variant="success"
-              fullWidth
-              onPress={handleSettleUp}
-            />
-          </View>
-        </ScreenView>
+          <Button
+            title="Settle Up"
+            variant="success"
+            fullWidth
+            onPress={handleSettleUp}
+          />
+        </View>
 
         {/* Recent Dues */}
         <Card>
