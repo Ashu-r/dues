@@ -1,4 +1,4 @@
-import { Text, View } from '@/components/Themed';
+import { ScreenView, Text, View } from '@/components/Themed';
 import {
   BalanceDisplay,
   Button,
@@ -123,31 +123,22 @@ export default function DetailsScreen() {
 
   if (isLoading) {
     return (
-      <View
-        className="flex-1"
-        style={{ backgroundColor: colors.screenBackground }}
-      >
+      <ScreenView className="flex-1">
         <LoadingState message="Loading user details..." size="large" />
-      </View>
+      </ScreenView>
     );
   }
 
   if (!user) {
     return (
-      <View
-        className="flex-1"
-        style={{ backgroundColor: colors.screenBackground }}
-      >
+      <ScreenView className="flex-1">
         <LoadingState message="User not found" size="large" />
-      </View>
+      </ScreenView>
     );
   }
 
   return (
-    <View
-      className="flex-1"
-      style={{ backgroundColor: colors.screenBackground }}
-    >
+    <ScreenView className="flex-1">
       <ScrollView
         className="flex-1 px-4"
         refreshControl={
@@ -156,20 +147,14 @@ export default function DetailsScreen() {
       >
         {/* User Info Card */}
         <Card>
-          <View
-            className="items-center"
-            style={{ backgroundColor: 'transparent' }}
-          >
+          <View className="items-center">
             <Text
               className="mb-2 text-2xl font-bold"
               style={{ color: colors.textPrimary }}
             >
               {user.name}
             </Text>
-            <View
-              className="items-center space-y-1"
-              style={{ backgroundColor: 'transparent' }}
-            >
+            <View className="items-center space-y-1">
               {user.email && (
                 <Text
                   className="text-sm"
@@ -200,7 +185,7 @@ export default function DetailsScreen() {
           </Text>
 
           {relationship && (
-            <View style={{ backgroundColor: 'transparent' }}>
+            <View>
               {/* Net Balance Display */}
               <View className="mb-4 items-center">
                 <Text
@@ -225,7 +210,7 @@ export default function DetailsScreen() {
 
               {/* Detailed Breakdown */}
               {relationship.netBalance !== 0 && (
-                <View style={{ backgroundColor: 'transparent' }}>
+                <View>
                   <View className="flex-row justify-between">
                     <View className="flex-1">
                       <BalanceDisplay
@@ -251,10 +236,7 @@ export default function DetailsScreen() {
         </Card>
 
         {/* Action Buttons */}
-        <View
-          className="my-4 px-1"
-          style={{ backgroundColor: colors.screenBackground }}
-        >
+        <ScreenView className="my-4 px-1">
           <View className="flex-row gap-3">
             <Button
               title="Add Due"
@@ -270,7 +252,7 @@ export default function DetailsScreen() {
               onPress={handleSettleUp}
             />
           </View>
-        </View>
+        </ScreenView>
 
         {/* Recent Dues */}
         <Card>
@@ -309,6 +291,6 @@ export default function DetailsScreen() {
           )}
         </Card>
       </ScrollView>
-    </View>
+    </ScreenView>
   );
 }

@@ -39,10 +39,26 @@ export function Text(props: TextProps) {
 
 export function View(props: ViewProps) {
   const { style, lightColor, darkColor, ...otherProps } = props;
-  const backgroundColor = useThemeColor(
+
+  const themeBackgroundColor = useThemeColor(
     { light: lightColor, dark: darkColor },
     'background',
   );
+
+  const shouldApplyBackground =
+    lightColor !== undefined || darkColor !== undefined;
+
+  const backgroundColor = shouldApplyBackground
+    ? themeBackgroundColor
+    : 'transparent';
+
+  return <DefaultView style={[{ backgroundColor }, style]} {...otherProps} />;
+}
+
+// ScreenView uses screenBackground color by default - useful for main containers
+export function ScreenView(props: Omit<ViewProps, 'lightColor' | 'darkColor'>) {
+  const { style, ...otherProps } = props;
+  const backgroundColor = useThemeColor({}, 'screenBackground');
 
   return <DefaultView style={[{ backgroundColor }, style]} {...otherProps} />;
 }
