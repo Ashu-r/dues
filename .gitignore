@@ -65,6 +65,7 @@ pids
 # IDE and Editor files
 .vscode/settings.json
 .idea/
+.roo/
 *.swp
 *.swo
 *~
