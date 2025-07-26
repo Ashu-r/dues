@@ -15,7 +15,8 @@ import {
   getDuesBetweenUsers,
   getNetBalance,
 } from '@/utils/data/dues';
-import { getUser } from '@/utils/data/user';
+import { deleteUser, getUser } from '@/utils/data/user';
+import AntDesign from '@expo/vector-icons/AntDesign';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useLayoutEffect, useState } from 'react';
 import { Alert, Pressable, RefreshControl, ScrollView } from 'react-native';
@@ -109,6 +110,29 @@ export default function DetailsScreen() {
     );
   };
 
+  const handleDeleteUser = () => {
+    Alert.alert(
+      'Delete User',
+      `Are you sure you want to delete ${user?.name}? This action cannot be undone.`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await deleteUser(userId);
+              Alert.alert('Success', 'User deleted successfully');
+              router.replace('/'); // Redirect to user list or home
+            } catch {
+              Alert.alert('Error', 'Failed to delete user');
+            }
+          },
+        },
+      ],
+    );
+  };
+
   const getBalanceText = () => {
     if (!relationship) return 'No dues';
 
@@ -147,31 +171,36 @@ export default function DetailsScreen() {
       >
         {/* User Info Card */}
         <Card>
-          <View className="items-center">
-            <Text
-              className="mb-2 text-2xl font-bold"
-              style={{ color: colors.textPrimary }}
-            >
-              {user.name}
-            </Text>
-            <View className="items-center space-y-1">
-              {user.email && (
-                <Text
-                  className="text-sm"
-                  style={{ color: colors.textSecondary }}
-                >
-                  {user.email}
-                </Text>
-              )}
-              {user.mobile && (
-                <Text
-                  className="text-sm"
-                  style={{ color: colors.textSecondary }}
-                >
-                  {user.mobile}
-                </Text>
-              )}
+          <View className="flex-row items-center justify-between">
+            <View className="flex-1">
+              <Text
+                className="mb-2 text-2xl font-bold"
+                style={{ color: colors.textPrimary }}
+              >
+                {user.name}
+              </Text>
             </View>
+            <Pressable onPress={handleDeleteUser} hitSlop={8}>
+              <AntDesign
+                name="delete"
+                size={20}
+                color={colors.textSecondary}
+                style={{ marginLeft: 8 }}
+                accessibilityLabel="Delete user"
+              />
+            </Pressable>
+          </View>
+          <View className="mt-1 items-center space-y-1">
+            {user.email && (
+              <Text className="text-sm" style={{ color: colors.textSecondary }}>
+                {user.email}
+              </Text>
+            )}
+            {user.mobile && (
+              <Text className="text-sm" style={{ color: colors.textSecondary }}>
+                {user.mobile}
+              </Text>
+            )}
           </View>
         </Card>
 
