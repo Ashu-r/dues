@@ -89,7 +89,16 @@ function RootLayoutNav() {
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
-        <Stack.Screen name="add/index" options={{ title: 'Add User' }} />
+        <Stack.Screen
+          name="add/index"
+          options={({ route }) => {
+            const params = route.params as { type?: string } | undefined;
+            const type = params?.type;
+            return {
+              title: type === 'due' ? 'Create Due' : 'Add User',
+            };
+          }}
+        />
         <Stack.Screen name="details/[id]" options={{ title: 'Details' }} />
       </Stack>
     </ThemeProvider>
