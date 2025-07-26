@@ -83,7 +83,7 @@ export default function DetailsScreen() {
   );
 
   const handleAddDue = () => {
-    router.push(`/add?userId=${userId}`);
+    router.push(`/add?type=due&userId=${userId}`);
   };
 
   const handleSettleUp = () => {
