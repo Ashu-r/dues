@@ -113,7 +113,7 @@ export default function DetailsScreen() {
   const handleDeleteUser = () => {
     Alert.alert(
       'Delete User',
-      `Are you sure you want to delete ${user?.name}? This action cannot be undone.`,
+      `Are you sure you want to delete ${user?.name}?`,
       [
         { text: 'Cancel', style: 'cancel' },
         {

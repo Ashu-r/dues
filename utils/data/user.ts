@@ -79,3 +79,18 @@ export const deleteUser = async (id: number): Promise<User | null> => {
     return null;
   }
 };
+
+export const restoreUser = async (id: number): Promise<User | null> => {
+  try {
+    const result = await db
+      .update(usersTable)
+      .set({ isDeleted: 0 })
+      .where(eq(usersTable.id, id))
+      .returning();
+
+    return result[0] || null;
+  } catch (error) {
+    logger.error('Error restoring user:', error);
+    return null;
+  }
+};

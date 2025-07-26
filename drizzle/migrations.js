@@ -2,6 +2,7 @@
 
 import m0000 from './0000_married_famine.sql';
 import m0001 from './0001_glorious_anthem.sql';
+import m0002 from './0002_charming_scalphunter.sql';
 import journal from './meta/_journal.json';
 
 export default {
@@ -9,5 +10,6 @@ export default {
   migrations: {
     m0000,
     m0001,
+    m0002,
   },
 };
