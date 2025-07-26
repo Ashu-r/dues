@@ -5,6 +5,7 @@ export const usersTable = sqliteTable('users', {
   name: text().notNull(),
   email: text().unique(),
   mobile: text(),
+  isDeleted: int().notNull().default(0), // 0 = false, 1 = true
 });
 
 export const transactionsTable = sqliteTable('transactions', {
