@@ -7,6 +7,7 @@ interface ButtonProps extends PressableProps {
   variant?: 'primary' | 'secondary' | 'success' | 'danger' | 'warning';
   size?: 'small' | 'medium' | 'large';
   fullWidth?: boolean;
+  textColor?: string;
 }
 
 const Button = ({
@@ -14,6 +15,7 @@ const Button = ({
   variant = 'primary',
   size = 'medium',
   fullWidth = false,
+  textColor = '#fff',
   className,
   ...props
 }: ButtonProps) => {
@@ -75,7 +77,8 @@ const Button = ({
       {...props}
     >
       <Text
-        className={`text-center font-semibold text-white ${getTextSizeStyles()}`}
+        className={`text-center font-semibold ${getTextSizeStyles()}`}
+        style={{ color: textColor }}
       >
         {title}
       </Text>
