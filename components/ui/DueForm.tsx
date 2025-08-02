@@ -1,14 +1,15 @@
 import { View } from '@/components/Themed';
 import { addDueWithValidation } from '@/utils/data/dues';
+import { getUser, User } from '@/utils/data/user';
 import logger from '@/utils/logger';
-import { router } from 'expo-router';
-import React, { useState } from 'react';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import React, { useCallback, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Alert } from 'react-native';
+import { Alert, Text } from 'react-native';
 import Button from './Button';
 import CurrencyInputController from './controllers/CurrencyInputController';
 import InputController from './controllers/InputController';
-import UserPickerController from './controllers/UserPickerController';
+import UserAvatar from './UserAvatar';
 
 type TransactionType = 'paid' | 'received';
 
@@ -29,6 +30,9 @@ export default function DueForm({
   preFilledOtherUserId,
 }: DueFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [paidToUser, setPaidToUser] = useState<User | null>(null);
+
+  const { userId } = useLocalSearchParams();
 
   const { control, handleSubmit, watch, setValue } = useForm<DueFormData>({
     defaultValues: {
@@ -38,6 +42,17 @@ export default function DueForm({
       description: '',
     },
   });
+
+  const loadData = useCallback(async () => {
+    const userData = await getUser(parseInt(userId as string));
+    setPaidToUser(userData);
+  }, [userId]);
+
+  useFocusEffect(
+    useCallback(() => {
+      loadData();
+    }, [loadData]),
+  );
 
   const transactionType = watch('transactionType');
 
@@ -80,15 +95,28 @@ export default function DueForm({
 
   return (
     <View className="h-full p-4">
-      <UserPickerController
-        label="User"
-        name="otherUserId"
-        control={control}
-        rules={{ required: 'Please select the other party' }}
-        placeholder="Select user"
-        excludeUserId={appUserId}
-        preSelectedUserId={preFilledOtherUserId}
-      />
+      <View
+        className="mb-4 flex-row items-center rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
+        style={{ minHeight: 64 }}
+      >
+        {/* Avatar/Icon */}
+        <UserAvatar
+          name={paidToUser?.name}
+          size={48}
+          style={{ marginRight: 16, overflow: 'hidden' }}
+        />
+        {/* User Info */}
+        <View className="flex-1">
+          <Text className="mb-1 text-base text-gray-500">Paying to:</Text>
+          {paidToUser ? (
+            <Text className="text-lg font-semibold text-gray-900">
+              {paidToUser.name}
+            </Text>
+          ) : (
+            <Text className="text-lg text-gray-400">Loading user...</Text>
+          )}
+        </View>
+      </View>
 
       <View className="mb-4 mt-2 flex-row">
         <Button
