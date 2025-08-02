@@ -48,7 +48,7 @@ export default function Add() {
   const content = useMemo(() => {
     switch (type) {
       case 'due': {
-        const CURRENT_USER_ID = 1;
+        const CURRENT_USER_ID = 0;
         return (
           <DueForm appUserId={CURRENT_USER_ID} preFilledOtherUserId={userId} />
         );
