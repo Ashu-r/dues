@@ -22,7 +22,9 @@ export const getAllUsers = async (limit = 10, offset = 0): Promise<User[]> => {
   }
 };
 
-export const getUser = async (id: number): Promise<User | null> => {
+export const getUser: (id: number) => Promise<User | null> = async (
+  id: number,
+): Promise<User | null> => {
   try {
     const users = await db
       .select()
