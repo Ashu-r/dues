@@ -140,6 +140,91 @@ A specialized component for displaying individual due/transaction items.
 />
 ```
 
+### 10. TransactionList (`components/ui/TransactionList.tsx`)
+
+A component that displays a scrollable list of transactions using [`TransactionListItem`](./TransactionListItem.tsx).
+
+**Props:**
+
+- `transactions: Transaction[]` – Array of transaction objects to display.
+
+**Usage:**
+
+```tsx
+<TransactionList transactions={transactions} />
+```
+
+### 11. TransactionListItem (`components/ui/TransactionListItem.tsx`)
+
+Displays a single transaction's details in a list row.
+
+**Props:**
+
+- `transaction: Transaction` – The transaction object to display.
+
+**Usage:**
+
+```tsx
+<TransactionListItem transaction={transaction} />
+```
+
+### 12. SearchBar (`components/ui/SearchBar.tsx`)
+
+A controlled search input for filtering transactions.
+
+**Props:**
+
+- `value: string` – Current search value.
+- `onChange: (value: string) => void` – Callback when the input changes.
+- `placeholder?: string` – Optional placeholder text.
+
+**Usage:**
+
+```tsx
+<SearchBar value={search} onChange={setSearch} placeholder="Search..." />
+```
+
+### 13. DateFilter (`components/ui/DateFilter.tsx`)
+
+A UI for selecting a start and end date to filter transactions.
+
+**Props:**
+
+- `startDate: Date | null` – Selected start date.
+- `endDate: Date | null` – Selected end date.
+- `onStartDateChange: () => void` – Callback to change start date.
+- `onEndDateChange: () => void` – Callback to change end date.
+
+**Usage:**
+
+```tsx
+<DateFilter
+  startDate={startDate}
+  endDate={endDate}
+  onStartDateChange={handleStart}
+  onEndDateChange={handleEnd}
+/>
+```
+
+---
+
+## All Transactions Section
+
+The "All Transactions" section provides a searchable and filterable list of all transactions. It combines the `SearchBar`, `DateFilter`, and `TransactionList` components to allow users to quickly find and review transactions by keyword or date range.
+
+**Typical usage:**
+
+```tsx
+<SearchBar value={search} onChange={setSearch} />
+<DateFilter
+  startDate={startDate}
+  endDate={endDate}
+  onStartDateChange={handleStart}
+  onEndDateChange={handleEnd}
+/>
+<TransactionList transactions={filteredTransactions} />
+```
+
 ### 8. FloatingButton (`components/ui/FloatingButton.tsx`)
 
 A floating action button component (existing component).
