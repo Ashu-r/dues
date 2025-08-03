@@ -47,14 +47,14 @@ const DueItem = ({
             isPositive={due.payer !== currentUserId}
             size="small"
           />
-          <Text
+          {/* <Text
             className="text-xs"
             style={{
               color: due.settled ? colors.statusSettled : colors.statusPending,
             }}
           >
             {due.settled ? 'Settled' : 'Pending'}
-          </Text>
+          </Text> */}
         </View>
       </View>
     </View>

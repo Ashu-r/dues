@@ -375,7 +375,7 @@ export const addDueWithValidation = async (
       payer: payerUserId,
       receiver: receiverUserId,
       amount,
-      description: description || 'Due payment',
+      description: description,
       type: 'due',
       settled: 0,
       createdAt: new Date().toISOString(),

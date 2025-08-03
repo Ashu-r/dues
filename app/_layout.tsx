@@ -95,7 +95,7 @@ function RootLayoutNav() {
             const params = route.params as { type?: string } | undefined;
             const type = params?.type;
             return {
-              title: type === 'due' ? 'Create Due' : 'Add User',
+              title: type === 'due' ? 'Create Transaction' : 'Add User',
             };
           }}
         />

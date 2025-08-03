@@ -80,31 +80,8 @@ export default function DetailsScreen() {
     }, [loadData]),
   );
 
-  const handleAddDue = () => {
+  const handleAddTransaction = () => {
     router.push(`/add?type=due&userId=${userId}`);
-  };
-
-  const handleSettleUp = () => {
-    if (relationship?.netBalance === 0) {
-      Alert.alert('Info', 'No dues to settle');
-      return;
-    }
-
-    Alert.alert(
-      'Settle Up',
-      `Are you sure you want to settle all dues with ${user?.name}?`,
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Settle',
-          onPress: async () => {
-            // TODO: Implement settlement logic
-            Alert.alert('Success', 'Dues settled successfully');
-            await loadData();
-          },
-        },
-      ],
-    );
   };
 
   const handleDeleteUser = () => {
@@ -233,30 +210,6 @@ export default function DetailsScreen() {
                   />
                 )}
               </View>
-
-              {/* Detailed Breakdown */}
-              {relationship.netBalance !== 0 && (
-                <View>
-                  <View className="flex-row justify-between">
-                    <View className="flex-1">
-                      <BalanceDisplay
-                        amount={relationship.youOwe}
-                        label={`You owe ${user.name}`}
-                        isPositive={false}
-                        size="small"
-                      />
-                    </View>
-                    <View className="flex-1 items-end">
-                      <BalanceDisplay
-                        amount={relationship.theyOwe}
-                        label={`${user.name} owes you`}
-                        isPositive={true}
-                        size="small"
-                      />
-                    </View>
-                  </View>
-                </View>
-              )}
             </View>
           )}
         </Card>
@@ -264,17 +217,10 @@ export default function DetailsScreen() {
         {/* Action Buttons */}
         <View className="my-4 space-y-4">
           <Button
-            title="Add Due"
+            title="Add Transaction"
             variant="primary"
             fullWidth
-            onPress={handleAddDue}
-          />
-
-          <Button
-            title="Settle Up"
-            variant="success"
-            fullWidth
-            onPress={handleSettleUp}
+            onPress={handleAddTransaction}
           />
         </View>
 

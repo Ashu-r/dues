@@ -73,20 +73,20 @@ export default function DueForm({
       );
 
       if (result) {
-        Alert.alert('Success', 'Due created successfully!', [
+        Alert.alert('Success', 'Transaction created successfully!', [
           {
             text: 'OK',
             onPress: () => router.back(),
           },
         ]);
       } else {
-        Alert.alert('Error', 'Failed to create due. Please try again.');
+        Alert.alert('Error', 'Failed to create transaction. Please try again.');
       }
     } catch (error) {
-      logger.error('Error creating due:', error);
+      logger.error('Error creating transaction:', error);
       Alert.alert(
         'Error',
-        error instanceof Error ? error.message : 'Failed to create due',
+        error instanceof Error ? error.message : 'Failed to create transaction',
       );
     } finally {
       setIsSubmitting(false);
@@ -163,13 +163,13 @@ export default function DueForm({
         label="Description (Optional)"
         name="description"
         control={control}
-        placeholder="What is this due for?"
+        placeholder="What is this Transaction for?"
         multiline
         numberOfLines={3}
       />
 
       <Button
-        title={isSubmitting ? 'Creating Due...' : 'Create Due'}
+        title={isSubmitting ? 'Creating Transaction...' : 'Create Transaction'}
         variant="primary"
         fullWidth
         onPress={handleSubmit(onSubmit)}
