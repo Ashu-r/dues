@@ -224,13 +224,13 @@ export default function DetailsScreen() {
           />
         </View>
 
-        {/* Recent Dues */}
-        <Card>
+        {/* Recent Transactions */}
+        <Card className="p-0">
           <Text
-            className="mb-3 text-lg font-semibold"
+            className="p-4 text-lg font-semibold"
             style={{ color: colors.textPrimary }}
           >
-            Recent Dues
+            Recent Transactions
           </Text>
           {dues.length === 0 ? (
             <Text
@@ -242,7 +242,7 @@ export default function DetailsScreen() {
           ) : (
             dues
               .slice(0, 5)
-              .map((due) => (
+              .map((due, idx, arr) => (
                 <DueItem
                   key={due.id}
                   due={due}
