@@ -1,5 +1,5 @@
 import { Transaction } from '@/utils/data/dues';
-import { getUser } from '@/utils/data/user';
+import { CURRENT_USER_ID, getUser } from '@/utils/data/user';
 import React, { useEffect, useState } from 'react';
 import { Text } from 'react-native';
 import ListItem from './ListItem';
@@ -21,7 +21,7 @@ const TransactionListItem: React.FC<TransactionListItemProps> = ({
   useEffect(() => {
     let isMounted = true;
     async function fetchNames() {
-      if (typeof payer === 'number' && payer === 0) {
+      if (typeof payer === 'number' && payer === CURRENT_USER_ID) {
         if (isMounted) setPayerName('You');
       } else if (typeof payer === 'number') {
         const user = await getUser(payer);
@@ -29,7 +29,7 @@ const TransactionListItem: React.FC<TransactionListItemProps> = ({
       } else {
         if (isMounted) setPayerName('Unknown');
       }
-      if (typeof receiver === 'number' && receiver === 0) {
+      if (typeof receiver === 'number' && receiver === CURRENT_USER_ID) {
         if (isMounted) setReceiverName('You');
       } else if (typeof receiver === 'number') {
         const user = await getUser(receiver);

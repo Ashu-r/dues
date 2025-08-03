@@ -15,14 +15,11 @@ import {
   getDuesBetweenUsers,
   getNetBalance,
 } from '@/utils/data/dues';
-import { deleteUser, getUser } from '@/utils/data/user';
+import { CURRENT_USER_ID, deleteUser, getUser } from '@/utils/data/user';
 import AntDesign from '@expo/vector-icons/AntDesign';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useLayoutEffect, useState } from 'react';
 import { Alert, Pressable, RefreshControl, ScrollView } from 'react-native';
-
-// For now, using a mock current user ID - in real app this would come from auth
-const CURRENT_USER_ID = 1;
 
 export default function DetailsScreen() {
   const { id } = useLocalSearchParams();

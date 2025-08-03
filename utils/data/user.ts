@@ -7,6 +7,7 @@ export type User = typeof usersTable.$inferSelect;
 export type UserInsert = typeof usersTable.$inferInsert;
 export type UserUpdate = Partial<UserInsert>;
 
+export const CURRENT_USER_ID = 0;
 export const getAllUsers = async (limit = 10, offset = 0): Promise<User[]> => {
   try {
     const users = await db

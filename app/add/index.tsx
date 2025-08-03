@@ -1,7 +1,7 @@
 import { View } from '@/components/Themed';
 import { Button, DueForm, InputController } from '@/components/ui';
 import { usersTable } from '@/db/schema';
-import { addUser } from '@/utils/data/user';
+import { addUser, CURRENT_USER_ID } from '@/utils/data/user';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useMemo } from 'react';
 import { useForm } from 'react-hook-form';
@@ -48,7 +48,6 @@ export default function Add() {
   const content = useMemo(() => {
     switch (type) {
       case 'due': {
-        const CURRENT_USER_ID = 0;
         return (
           <DueForm appUserId={CURRENT_USER_ID} preFilledOtherUserId={userId} />
         );
