@@ -12,7 +12,9 @@ const TransactionList: React.FC<TransactionListProps> = ({ transactions }) => (
     data={transactions}
     keyExtractor={(item) => item.id?.toString() ?? Math.random().toString()}
     renderItem={({ item }) => <TransactionListItem transaction={item} />}
-    ItemSeparatorComponent={() => <View className="h-1 bg-gray-50" />}
+    ItemSeparatorComponent={() => (
+      <View className="h-1 bg-gray-50 dark:bg-gray-900" />
+    )}
     ListEmptyComponent={null}
     contentContainerStyle={{ paddingBottom: 16 }}
   />

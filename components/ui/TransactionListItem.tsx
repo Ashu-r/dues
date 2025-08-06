@@ -56,11 +56,11 @@ const TransactionListItem: React.FC<TransactionListItemProps> = ({
       title={description || 'No description'}
       subtitle={subtitle}
       rightElement={
-        <Text className="text-base font-semibold text-green-700">
+        <Text className="text-base font-semibold text-green-700 dark:text-green-400">
           {formattedAmount}
         </Text>
       }
-      className="border-b border-gray-100 bg-white"
+      className="border-b border-gray-100 bg-white dark:border-gray-700 dark:bg-gray-900"
     />
   );
 };

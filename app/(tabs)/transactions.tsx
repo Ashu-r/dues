@@ -1,11 +1,14 @@
 import EmptyState from '@/components/ui/EmptyState';
 import SearchBar from '@/components/ui/SearchBar';
 import TransactionList from '@/components/ui/TransactionList';
+import { useThemeColor } from '@/components/useThemeColor';
 import { Transaction, getPendingDues } from '@/utils/data/dues';
 import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 
 const TransactionsScreen: React.FC = () => {
+  const backgroundColor = useThemeColor({}, 'screenBackground');
+  const mutedColor = useThemeColor({}, 'textMuted');
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [filtered, setFiltered] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
@@ -60,7 +63,7 @@ const TransactionsScreen: React.FC = () => {
   }, [transactions, search]);
 
   return (
-    <View className="flex-1 bg-gray-50">
+    <View style={{ flex: 1, backgroundColor }}>
       <SearchBar
         value={search}
         onChange={setSearch}
@@ -73,7 +76,11 @@ const TransactionsScreen: React.FC = () => {
         onEndDateChange={handleEndDate}
       /> */}
       {loading ? (
-        <ActivityIndicator className="mt-8" size="large" color="#888" />
+        <ActivityIndicator
+          style={{ marginTop: 32 }}
+          size="large"
+          color={mutedColor}
+        />
       ) : filtered.length === 0 ? (
         <EmptyState
           title="No Transactions"
