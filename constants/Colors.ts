@@ -37,6 +37,8 @@ export default {
     balancePositive: '#10b981',
     balanceNegative: '#ef4444',
     balanceNeutral: '#6b7280',
+    // Status bar color
+    statusBarBackground: '#2563eb',
     // Success/Info states
     successBackground: '#f0fdf4',
     successText: '#15803d',
@@ -78,6 +80,8 @@ export default {
     balancePositive: '#34d399',
     balanceNegative: '#f87171',
     balanceNeutral: '#9ca3af',
+    // Status bar color
+    statusBarBackground: '#0D47A1',
     // Success/Info states
     successBackground: '#1f2937',
     successText: '#34d399',

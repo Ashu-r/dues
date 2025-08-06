@@ -8,7 +8,7 @@ export default function TabLayout() {
 
   return (
     <>
-      <StatusBar backgroundColor="#2563eb" style="light" />
+      <StatusBar backgroundColor={colors.statusBarBackground} style="light" />
       <Tabs
         screenOptions={{
           tabBarActiveTintColor: colors.headerTint,

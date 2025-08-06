@@ -1,4 +1,5 @@
 import { View } from '@/components/Themed';
+import Colors from '@/constants/Colors';
 import { addDueWithValidation } from '@/utils/data/dues';
 import { getUser, User } from '@/utils/data/user';
 import logger from '@/utils/logger';
@@ -138,7 +139,9 @@ export default function DueForm({
             flex: 1,
             marginLeft: 8,
             backgroundColor:
-              transactionType === 'received' ? '#2563eb' : '#e5e7eb', // blue or light gray
+              transactionType === 'received'
+                ? Colors.light.statusBarBackground
+                : '#e5e7eb', // blue or light gray
           }}
           textColor={transactionType === 'received' ? '#fff' : '#111827'}
         />
