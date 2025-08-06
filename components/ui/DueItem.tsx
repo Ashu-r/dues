@@ -17,7 +17,7 @@ const DueItem = ({
   onPress,
 }: DueItemProps) => {
   const title = `${due.payer === currentUserId ? 'You' : otherUserName} → ${due.receiver === currentUserId ? 'You' : otherUserName}`;
-  const subtitle = `${due.description || 'No description'}\n${new Date(due.createdAt).toLocaleDateString()}`;
+  const subtitle = `${due.description || '-'}\n${new Date(due.createdAt).toLocaleDateString()}`;
   return (
     <ListItem
       title={title}

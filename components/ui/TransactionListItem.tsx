@@ -1,7 +1,7 @@
 import { Transaction } from '@/utils/data/dues';
 import { CURRENT_USER_ID, getUser } from '@/utils/data/user';
 import React, { useEffect, useState } from 'react';
-import { Text } from 'react-native';
+import BalanceDisplay from './BalanceDisplay';
 import ListItem from './ListItem';
 
 interface TransactionListItemProps {
@@ -13,7 +13,6 @@ const TransactionListItem: React.FC<TransactionListItemProps> = ({
 }) => {
   const { amount, description, createdAt, payer, receiver, type } = transaction;
   const date = createdAt ? new Date(createdAt).toLocaleDateString() : '';
-  const formattedAmount = `₹${(amount / 100).toFixed(2)}`;
 
   const [payerName, setPayerName] = useState<string>('');
   const [receiverName, setReceiverName] = useState<string>('');
@@ -51,14 +50,20 @@ const TransactionListItem: React.FC<TransactionListItemProps> = ({
     .filter(Boolean)
     .join(' \u2022 ');
 
+  // Determine if the transaction is positive (money received) or negative (money paid)
+  // For the current user, if they are the receiver, it's positive; if payer, negative
+  let isPositive: boolean | undefined = undefined;
+  if (typeof receiver === 'number' && typeof payer === 'number') {
+    if (receiver === CURRENT_USER_ID) isPositive = true;
+    else if (payer === CURRENT_USER_ID) isPositive = false;
+  }
+
   return (
     <ListItem
-      title={description || 'No description'}
+      title={description || '-'}
       subtitle={subtitle}
       rightElement={
-        <Text className="text-base font-semibold text-green-700 dark:text-green-400">
-          {formattedAmount}
-        </Text>
+        <BalanceDisplay amount={amount} isPositive={isPositive} size="medium" />
       }
       className="border-b border-gray-100 bg-white dark:border-gray-700 dark:bg-gray-900"
     />

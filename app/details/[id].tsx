@@ -225,7 +225,7 @@ export default function DetailsScreen() {
         </View>
 
         {/* Recent Transactions */}
-        <Card className="p-0">
+        <Card className="mb-8 p-0">
           <Text
             className="p-4 text-lg font-semibold"
             style={{ color: colors.textPrimary }}
@@ -253,7 +253,10 @@ export default function DetailsScreen() {
           )}
 
           {dues.length > 5 && (
-            <Pressable className="mt-3">
+            <Pressable
+              className="my-3"
+              onPress={() => router.push(`/details/all-dues?id=${userId}`)}
+            >
               <Text className="text-center" style={{ color: colors.textLink }}>
                 View All Dues
               </Text>
