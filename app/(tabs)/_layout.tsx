@@ -1,12 +1,14 @@
 import { useThemeColors } from '@/components/useThemeColor';
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 import { Tabs } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 
 export default function TabLayout() {
   const colors = useThemeColors();
 
   return (
     <>
+      <StatusBar style="light" />
       <Tabs
         screenOptions={{
           tabBarActiveTintColor: colors.headerTint,
