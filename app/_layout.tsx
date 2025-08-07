@@ -8,7 +8,6 @@ import { useMigrations } from 'drizzle-orm/expo-sqlite/migrator';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import 'react-native-reanimated';
 
@@ -70,12 +69,7 @@ export default function RootLayout() {
     return null;
   }
 
-  return (
-    <>
-      <StatusBar backgroundColor="#2563eb" style="light" />
-      <RootLayoutNav />
-    </>
-  );
+  return <RootLayoutNav />;
 }
 
 function RootLayoutNav() {
