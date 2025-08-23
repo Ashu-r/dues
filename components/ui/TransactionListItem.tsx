@@ -1,5 +1,6 @@
 import { Transaction } from '@/utils/data/dues';
 import { CURRENT_USER_ID, getUser } from '@/utils/data/user';
+import { formatTransactionDate } from '@/utils/formatDate';
 import React, { useEffect, useState } from 'react';
 import BalanceDisplay from './BalanceDisplay';
 import ListItem from './ListItem';
@@ -12,7 +13,7 @@ const TransactionListItem: React.FC<TransactionListItemProps> = ({
   transaction,
 }) => {
   const { amount, description, createdAt, payer, receiver, type } = transaction;
-  const date = createdAt ? new Date(createdAt).toLocaleDateString() : '';
+  const dateTime = createdAt ? formatTransactionDate(createdAt) : '';
 
   const [payerName, setPayerName] = useState<string>('');
   const [receiverName, setReceiverName] = useState<string>('');
@@ -44,7 +45,7 @@ const TransactionListItem: React.FC<TransactionListItemProps> = ({
   }, [payer, receiver]);
 
   const subtitle = [
-    date,
+    dateTime,
     type === 'due' ? `Payer: ${payerName} → Receiver: ${receiverName}` : type,
   ]
     .filter(Boolean)

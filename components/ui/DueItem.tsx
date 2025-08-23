@@ -1,4 +1,5 @@
 import { Transaction } from '@/utils/data/dues';
+import { formatTransactionDate } from '@/utils/formatDate';
 import React from 'react';
 import BalanceDisplay from './BalanceDisplay';
 import ListItem from './ListItem';
@@ -17,7 +18,9 @@ const DueItem = ({
   onPress,
 }: DueItemProps) => {
   const title = `${due.payer === currentUserId ? 'You' : otherUserName} → ${due.receiver === currentUserId ? 'You' : otherUserName}`;
-  const subtitle = `${due.description || '-'}\n${new Date(due.createdAt).toLocaleDateString()}`;
+
+  const subtitle = `${due.description || '-'}\n${formatTransactionDate(due.createdAt)}`;
+
   return (
     <ListItem
       title={title}
