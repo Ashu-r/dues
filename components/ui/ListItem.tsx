@@ -4,8 +4,8 @@ import React from 'react';
 import { Pressable, PressableProps } from 'react-native';
 
 interface ListItemProps extends PressableProps {
-  title: string;
-  subtitle?: string;
+  title: React.ReactNode;
+  subtitle?: React.ReactNode;
   rightElement?: React.ReactNode;
   leftElement?: React.ReactNode;
   showChevron?: boolean;
