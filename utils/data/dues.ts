@@ -387,3 +387,20 @@ export const addDueWithValidation = async (
     return null;
   }
 };
+
+// Get due by Id for editing support
+export const getDueById = async (id: number): Promise<Transaction | null> => {
+  try {
+    const result = await db
+      .select()
+      .from(transactionsTable)
+      .where(
+        and(eq(transactionsTable.id, id), eq(transactionsTable.type, 'due')),
+      );
+
+    return result[0] || null;
+  } catch (error) {
+    logger.error('Error fetching due by id:', error);
+    return null;
+  }
+};

@@ -1,6 +1,7 @@
 import { Transaction } from '@/utils/data/dues';
 import { CURRENT_USER_ID, getUser } from '@/utils/data/user';
 import { formatTransactionDate } from '@/utils/formatDate';
+import { router } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import BalanceDisplay from './BalanceDisplay';
 import ListItem from './ListItem';
@@ -67,6 +68,7 @@ const TransactionListItem: React.FC<TransactionListItemProps> = ({
         <BalanceDisplay amount={amount} isPositive={isPositive} size="medium" />
       }
       className="border-b border-gray-100 bg-white dark:border-gray-700 dark:bg-gray-900"
+      onPress={() => router.push(`/add?type=due&editId=${transaction.id}`)}
     />
   );
 };

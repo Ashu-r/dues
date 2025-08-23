@@ -9,6 +9,7 @@ interface ListItemProps extends PressableProps {
   rightElement?: React.ReactNode;
   leftElement?: React.ReactNode;
   showChevron?: boolean;
+  onPress?: () => void;
 }
 
 const ListItem = ({
@@ -18,6 +19,7 @@ const ListItem = ({
   leftElement,
   showChevron = false,
   className,
+  onPress,
   ...props
 }: ListItemProps) => {
   const colors = useThemeColors();
@@ -31,6 +33,7 @@ const ListItem = ({
         borderColor: colors.listItemBorder,
       }}
       android_ripple={{ color: colors.listItemRipple }}
+      onPress={onPress}
       {...props}
     >
       <View className="flex-row items-center bg-transparent">

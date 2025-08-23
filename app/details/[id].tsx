@@ -248,6 +248,7 @@ export default function DetailsScreen() {
                   due={due}
                   currentUserId={CURRENT_USER_ID}
                   otherUserName={user.name}
+                  onPress={() => router.push(`/add?type=due&editId=${due.id}`)}
                 />
               ))
           )}

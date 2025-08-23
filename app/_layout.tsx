@@ -92,11 +92,24 @@ function RootLayoutNav() {
         <Stack.Screen
           name="add/index"
           options={({ route }) => {
-            const params = route.params as { type?: string } | undefined;
-            const type = params?.type;
-            return {
-              title: type === 'due' ? 'Create Transaction' : 'Add User',
+            const params = (route.params ?? {}) as {
+              type?: string;
+              editId?: string;
             };
+            const type = params.type;
+            const editId = params.editId;
+
+            if (type === 'due') {
+              return {
+                title: editId ? 'Update Transaction' : 'Create Transaction',
+              };
+            }
+
+            if (type === 'user') {
+              return { title: editId ? 'Edit User' : 'Add User' };
+            }
+
+            return { title: editId ? 'Edit' : 'Add' };
           }}
         />
         <Stack.Screen name="details/[id]" options={{ title: 'Details' }} />

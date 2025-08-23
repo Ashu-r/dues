@@ -1,6 +1,6 @@
 import { View } from '@/components/Themed';
 import Colors from '@/constants/Colors';
-import { addDueWithValidation } from '@/utils/data/dues';
+import { addDueWithValidation, getDueById, updateDue } from '@/utils/data/dues';
 import { getUser, User } from '@/utils/data/user';
 import logger from '@/utils/logger';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
@@ -33,7 +33,7 @@ export default function DueForm({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [paidToUser, setPaidToUser] = useState<User | null>(null);
 
-  const { userId } = useLocalSearchParams();
+  const { userId, editId } = useLocalSearchParams();
 
   const { control, handleSubmit, watch, setValue } = useForm<DueFormData>({
     defaultValues: {
@@ -45,9 +45,35 @@ export default function DueForm({
   });
 
   const loadData = useCallback(async () => {
-    const userData = await getUser(parseInt(userId as string));
-    setPaidToUser(userData);
-  }, [userId]);
+    if (userId) {
+      const userData = await getUser(parseInt(userId as string));
+      setPaidToUser(userData);
+    }
+
+    // If editId provided, load existing due and prefill form
+    if (editId) {
+      const due = await getDueById(parseInt(editId as string));
+      if (due) {
+        // Determine transaction type relative to appUserId
+        const transactionType: TransactionType =
+          due.payer === appUserId ? 'paid' : 'received';
+
+        setValue(
+          'otherUserId',
+          due.payer === appUserId ? due.receiver! : due.payer!,
+        );
+        setValue('transactionType', transactionType);
+        setValue('amount', due.amount);
+        setValue('description', due.description || '');
+
+        // Also set paidToUser for avatar header
+        const otherUserId =
+          due.payer === appUserId ? due.receiver! : due.payer!;
+        const otherUser = await getUser(otherUserId);
+        setPaidToUser(otherUser);
+      }
+    }
+  }, [userId, editId, appUserId, setValue]);
 
   useFocusEffect(
     useCallback(() => {
@@ -66,22 +92,49 @@ export default function DueForm({
       const receiver =
         data.transactionType === 'paid' ? data.otherUserId : appUserId;
 
-      const result = await addDueWithValidation(
-        payer,
-        receiver,
-        data.amount,
-        data.description || undefined,
-      );
+      if (editId) {
+        // Update existing due
+        const updated = await updateDue(parseInt(editId as string), {
+          payer,
+          receiver,
+          amount: data.amount,
+          description: data.description || undefined,
+        });
 
-      if (result) {
-        Alert.alert('Success', 'Transaction created successfully!', [
-          {
-            text: 'OK',
-            onPress: () => router.back(),
-          },
-        ]);
+        if (updated) {
+          Alert.alert('Success', 'Transaction updated successfully!', [
+            {
+              text: 'OK',
+              onPress: () => router.back(),
+            },
+          ]);
+        } else {
+          Alert.alert(
+            'Error',
+            'Failed to update transaction. Please try again.',
+          );
+        }
       } else {
-        Alert.alert('Error', 'Failed to create transaction. Please try again.');
+        const result = await addDueWithValidation(
+          payer,
+          receiver,
+          data.amount,
+          data.description || undefined,
+        );
+
+        if (result) {
+          Alert.alert('Success', 'Transaction created successfully!', [
+            {
+              text: 'OK',
+              onPress: () => router.back(),
+            },
+          ]);
+        } else {
+          Alert.alert(
+            'Error',
+            'Failed to create transaction. Please try again.',
+          );
+        }
       }
     } catch (error) {
       logger.error('Error creating transaction:', error);
@@ -172,7 +225,15 @@ export default function DueForm({
       />
 
       <Button
-        title={isSubmitting ? 'Creating Transaction...' : 'Create Transaction'}
+        title={
+          isSubmitting
+            ? editId
+              ? 'Updating Transaction...'
+              : 'Creating Transaction...'
+            : editId
+              ? 'Update Transaction'
+              : 'Create Transaction'
+        }
         variant="primary"
         fullWidth
         onPress={handleSubmit(onSubmit)}
