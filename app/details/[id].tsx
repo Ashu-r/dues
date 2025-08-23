@@ -110,9 +110,9 @@ export default function DetailsScreen() {
   const getBalanceText = () => {
     if (!relationship) return 'No dues';
 
-    if (relationship.netBalance > 0) {
+    if (relationship.netBalance < 0) {
       return `${user?.name} owes you`;
-    } else if (relationship.netBalance < 0) {
+    } else if (relationship.netBalance > 0) {
       return `You owe ${user?.name}`;
     } else {
       return '🎉 All settled up!';
