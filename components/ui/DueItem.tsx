@@ -1,8 +1,10 @@
 import { Text, View } from '@/components/Themed';
 import { Transaction } from '@/utils/data/dues';
 import { formatTransactionDate } from '@/utils/formatDate';
+import AntDesign from '@expo/vector-icons/AntDesign';
 import FontAwesome5 from '@expo/vector-icons/FontAwesome5';
 import React from 'react';
+import { Pressable } from 'react-native';
 import BalanceDisplay from './BalanceDisplay';
 import ListItem from './ListItem';
 
@@ -11,6 +13,8 @@ interface DueItemProps {
   currentUserId: number;
   otherUserName: string;
   onPress?: () => void;
+  onLongPress?: () => void; // kept for backward compatibility
+  onDelete?: () => void; // new explicit delete handler
 }
 
 const DueItem = ({
@@ -18,6 +22,8 @@ const DueItem = ({
   currentUserId,
   otherUserName,
   onPress,
+  onLongPress,
+  onDelete,
 }: DueItemProps) => {
   const title = (
     <View className="flex-row items-center">
@@ -43,14 +49,29 @@ const DueItem = ({
       title={title}
       subtitle={subtitle}
       rightElement={
-        <BalanceDisplay
-          amount={due.amount}
-          label=""
-          isPositive={due.payer !== currentUserId}
-          size="small"
-        />
+        <View className="flex-row items-center">
+          <BalanceDisplay
+            amount={due.amount}
+            label=""
+            isPositive={due.payer !== currentUserId}
+            size="small"
+          />
+
+          {/* Visible delete button so users don't need to know about long-press */}
+          {onDelete && (
+            <Pressable
+              onPress={onDelete}
+              hitSlop={8}
+              className="ml-3"
+              accessibilityLabel="Delete transaction"
+            >
+              <AntDesign name="delete" size={18} color="#9CA3AF" />
+            </Pressable>
+          )}
+        </View>
       }
       onPress={onPress}
+      onLongPress={onLongPress} // still forwarded
     />
   );
 };

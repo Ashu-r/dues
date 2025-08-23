@@ -12,6 +12,7 @@ import { usersTable } from '@/db/schema';
 import {
   Transaction,
   UserDueRelationship,
+  deleteDue,
   getDuesBetweenUsers,
   getNetBalance,
 } from '@/utils/data/dues';
@@ -82,6 +83,35 @@ export default function DetailsScreen() {
 
   const handleAddTransaction = () => {
     router.push(`/add?type=due&userId=${userId}`);
+  };
+
+  // New: delete a single due transaction with confirmation
+  const handleDeleteDue = (dueId: number) => {
+    Alert.alert(
+      'Delete Transaction',
+      'Are you sure you want to delete this transaction? This cannot be undone.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              const deleted = await deleteDue(dueId);
+              if (deleted) {
+                // Refresh data
+                await loadData();
+                Alert.alert('Success', 'Transaction deleted');
+              } else {
+                Alert.alert('Error', 'Failed to delete transaction');
+              }
+            } catch {
+              Alert.alert('Error', 'Failed to delete transaction');
+            }
+          },
+        },
+      ],
+    );
   };
 
   const handleDeleteUser = () => {
@@ -249,6 +279,7 @@ export default function DetailsScreen() {
                   currentUserId={CURRENT_USER_ID}
                   otherUserName={user.name}
                   onPress={() => router.push(`/add?type=due&editId=${due.id}`)}
+                  onDelete={() => handleDeleteDue(due.id)}
                 />
               ))
           )}
