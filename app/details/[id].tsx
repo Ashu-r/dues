@@ -5,6 +5,7 @@ import {
   Card,
   DueItem,
   LoadingState,
+  useToast,
 } from '@/components/ui';
 import { useThemeColors } from '@/components/useThemeColor';
 import { useThemeHeader } from '@/components/useThemeHeader';
@@ -27,6 +28,7 @@ export default function DetailsScreen() {
   const userId = parseInt(id as string);
   const { setTitle } = useThemeHeader();
   const colors = useThemeColors();
+  const { showToast } = useToast();
 
   const [user, setUser] = useState<typeof usersTable.$inferSelect | null>(null);
   const [relationship, setRelationship] = useState<UserDueRelationship | null>(
@@ -63,11 +65,11 @@ export default function DetailsScreen() {
       const duesData = await getDuesBetweenUsers(CURRENT_USER_ID, userId);
       setDues(duesData);
     } catch {
-      // Alert.alert('Error', 'Failed to load user details');
+      showToast('Failed to load user details', 'error');
     } finally {
       setIsLoading(false);
     }
-  }, [userId]);
+  }, [userId, showToast]);
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
@@ -101,12 +103,12 @@ export default function DetailsScreen() {
               if (deleted) {
                 // Refresh data
                 await loadData();
-                Alert.alert('Success', 'Transaction deleted');
+                showToast('Transaction deleted', 'success');
               } else {
-                Alert.alert('Error', 'Failed to delete transaction');
+                showToast('Failed to delete transaction', 'error');
               }
             } catch {
-              Alert.alert('Error', 'Failed to delete transaction');
+              showToast('Failed to delete transaction', 'error');
             }
           },
         },
@@ -126,10 +128,10 @@ export default function DetailsScreen() {
           onPress: async () => {
             try {
               await deleteUser(userId);
-              Alert.alert('Success', 'User deleted successfully');
+              showToast('User deleted successfully', 'success');
               router.replace('/'); // Redirect to user list or home
             } catch {
-              Alert.alert('Error', 'Failed to delete user');
+              showToast('Failed to delete user', 'error');
             }
           },
         },

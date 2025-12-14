@@ -13,6 +13,7 @@ import 'react-native-reanimated';
 
 import migrations from '../drizzle/migrations';
 
+import { ToastProvider } from '@/components/ui';
 import { useColorScheme } from '@/components/useColorScheme';
 import { useThemeColors } from '@/components/useThemeColor';
 import db from '@/drizzle/db';
@@ -69,7 +70,11 @@ export default function RootLayout() {
     return null;
   }
 
-  return <RootLayoutNav />;
+  return (
+    <ToastProvider>
+      <RootLayoutNav />
+    </ToastProvider>
+  );
 }
 
 function RootLayoutNav() {

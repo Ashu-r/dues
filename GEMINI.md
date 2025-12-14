@@ -1,5 +1,10 @@
 # openSplit
 
+### Instructions
+
+- Before each decision, ask user first what to do, give some options.
+- For implementations, give user options on what to do
+
 ## Project Overview
 
 **openSplit** is a React Native/Expo application designed for splitting expenses and managing shared costs among multiple people. It leverages a modern tech stack to provide a cross-platform experience (iOS, Android, Web).
@@ -24,7 +29,7 @@
 
 ## User Preferences
 
-- **Explanations:** Always explain *why* a fix was needed and *what* the fix specifically did. Do not just silently apply changes.
+- **Explanations:** Always explain _why_ a fix was needed and _what_ the fix specifically did. Do not just silently apply changes.
 
 ## Coding Standards
 

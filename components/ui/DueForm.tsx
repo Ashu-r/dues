@@ -6,10 +6,11 @@ import logger from '@/utils/logger';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import React, { useCallback, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Alert, Text } from 'react-native';
+import { Text } from 'react-native';
 import Button from './Button';
 import CurrencyInputController from './controllers/CurrencyInputController';
 import InputController from './controllers/InputController';
+import { useToast } from './Toast';
 import UserAvatar from './UserAvatar';
 
 type TransactionType = 'paid' | 'received';
@@ -34,6 +35,7 @@ export default function DueForm({
   const [paidToUser, setPaidToUser] = useState<User | null>(null);
 
   const { userId, editId } = useLocalSearchParams();
+  const { showToast } = useToast();
 
   const { control, handleSubmit, watch, setValue } = useForm<DueFormData>({
     defaultValues: {
@@ -102,17 +104,10 @@ export default function DueForm({
         });
 
         if (updated) {
-          Alert.alert('Success', 'Transaction updated successfully!', [
-            {
-              text: 'OK',
-              onPress: () => router.back(),
-            },
-          ]);
+          showToast('Transaction updated successfully!', 'success');
+          router.back();
         } else {
-          Alert.alert(
-            'Error',
-            'Failed to update transaction. Please try again.',
-          );
+          showToast('Failed to update transaction. Please try again.', 'error');
         }
       } else {
         const result = await addDueWithValidation(
@@ -123,24 +118,17 @@ export default function DueForm({
         );
 
         if (result) {
-          Alert.alert('Success', 'Transaction created successfully!', [
-            {
-              text: 'OK',
-              onPress: () => router.back(),
-            },
-          ]);
+          showToast('Transaction created successfully!', 'success');
+          router.back();
         } else {
-          Alert.alert(
-            'Error',
-            'Failed to create transaction. Please try again.',
-          );
+          showToast('Failed to create transaction. Please try again.', 'error');
         }
       }
     } catch (error) {
       logger.error('Error creating transaction:', error);
-      Alert.alert(
-        'Error',
+      showToast(
         error instanceof Error ? error.message : 'Failed to create transaction',
+        'error',
       );
     } finally {
       setIsSubmitting(false);

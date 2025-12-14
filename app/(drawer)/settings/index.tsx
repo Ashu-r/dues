@@ -1,12 +1,13 @@
 import { Text, View } from '@/components/Themed';
-import { Button } from '@/components/ui';
+import { Button, useToast } from '@/components/ui';
 import { useColorScheme } from '@/components/useColorScheme';
 import { useEffect, useState } from 'react';
-import { Alert, Appearance } from 'react-native';
+import { Appearance } from 'react-native';
 
 export default function Tab() {
   const currentScheme = useColorScheme();
   const [isDark, setIsDark] = useState(currentScheme === 'dark');
+  const { showToast } = useToast();
 
   useEffect(() => {
     setIsDark(currentScheme === 'dark');
@@ -17,10 +18,9 @@ export default function Tab() {
     Appearance.setColorScheme(newScheme);
     setIsDark(!isDark);
 
-    Alert.alert(
-      'Theme Changed',
+    showToast(
       `Switched to ${newScheme} mode. Note: Some changes might require an app restart to take full effect.`,
-      [{ text: 'OK' }],
+      'info',
     );
   };
 
