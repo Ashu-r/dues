@@ -1,16 +1,16 @@
 import { View } from '@/components/Themed';
-import Colors from '@/constants/Colors';
 import { addDueWithValidation, getDueById, updateDue } from '@/utils/data/dues';
 import { getUser, User } from '@/utils/data/user';
 import logger from '@/utils/logger';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import React, { useCallback, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Text } from 'react-native';
+import { useColorScheme } from 'react-native';
 import Button from './Button';
 import CurrencyInputController from './controllers/CurrencyInputController';
 import InputController from './controllers/InputController';
 import { useToast } from './Toast';
+import { TextMuted, TextPrimary, TextSecondary } from './Typography';
 import UserAvatar from './UserAvatar';
 
 type TransactionType = 'paid' | 'received';
@@ -33,6 +33,8 @@ export default function DueForm({
 }: DueFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [paidToUser, setPaidToUser] = useState<User | null>(null);
+  const colorScheme = useColorScheme();
+  const isDark = colorScheme === 'dark';
 
   const { userId, editId } = useLocalSearchParams();
   const { showToast } = useToast();
@@ -138,7 +140,7 @@ export default function DueForm({
   return (
     <View className="h-full p-4">
       <View
-        className="mb-4 flex-row items-center rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
+        className="mb-4 flex-row items-center rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800"
         style={{ minHeight: 64 }}
       >
         {/* Avatar/Icon */}
@@ -149,13 +151,13 @@ export default function DueForm({
         />
         {/* User Info */}
         <View className="flex-1">
-          <Text className="mb-1 text-base text-gray-500">Paying to:</Text>
+          <TextSecondary className="mb-1 text-base">Paying to:</TextSecondary>
           {paidToUser ? (
-            <Text className="text-lg font-semibold text-gray-900">
+            <TextPrimary className="text-lg font-semibold">
               {paidToUser.name}
-            </Text>
+            </TextPrimary>
           ) : (
-            <Text className="text-lg text-gray-400">Loading user...</Text>
+            <TextMuted className="text-lg">Loading user...</TextMuted>
           )}
         </View>
       </View>
@@ -163,28 +165,31 @@ export default function DueForm({
       <View className="mb-4 mt-2 flex-row">
         <Button
           title="Paid to"
-          variant={transactionType === 'paid' ? 'success' : 'secondary'}
+          className={`mr-2 flex-1 ${
+            transactionType === 'paid'
+              ? 'bg-green-500'
+              : 'bg-gray-200 dark:bg-gray-700'
+          }`}
           onPress={() => setValue('transactionType', 'paid')}
-          style={{
-            flex: 1,
-            marginRight: 8,
-            backgroundColor: transactionType === 'paid' ? '#22c55e' : '#e5e7eb', // green or light gray
-          }}
-          textColor={transactionType === 'paid' ? '#fff' : '#111827'}
+          textColor={
+            transactionType === 'paid' ? '#fff' : isDark ? '#e5e7eb' : '#111827'
+          }
         />
         <Button
           title="Received from"
-          variant={transactionType === 'received' ? 'primary' : 'secondary'}
+          className={`ml-2 flex-1 ${
+            transactionType === 'received'
+              ? 'bg-blue-600'
+              : 'bg-gray-200 dark:bg-gray-700'
+          }`}
           onPress={() => setValue('transactionType', 'received')}
-          style={{
-            flex: 1,
-            marginLeft: 8,
-            backgroundColor:
-              transactionType === 'received'
-                ? Colors.light.statusBarBackground
-                : '#e5e7eb', // blue or light gray
-          }}
-          textColor={transactionType === 'received' ? '#fff' : '#111827'}
+          textColor={
+            transactionType === 'received'
+              ? '#fff'
+              : isDark
+                ? '#e5e7eb'
+                : '#111827'
+          }
         />
       </View>
 

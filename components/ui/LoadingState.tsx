@@ -1,5 +1,6 @@
-import { Text, View } from '@/components/Themed';
+import { View } from '@/components/Themed';
 import React from 'react';
+import { TextMuted } from './Typography';
 
 interface LoadingStateProps {
   message?: string;
@@ -38,7 +39,7 @@ const LoadingState = ({
 
   return (
     <View className={`items-center ${getContainerStyles()}`}>
-      <Text className={`text-gray-600 ${getTextStyles()}`}>{message}</Text>
+      <TextMuted className={`${getTextStyles()}`}>{message}</TextMuted>
     </View>
   );
 };

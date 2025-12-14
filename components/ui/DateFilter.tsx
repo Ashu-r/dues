@@ -1,5 +1,6 @@
 import React from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
+import { TextPrimary, TextSecondary } from './Typography';
 
 interface DateFilterProps {
   startDate: Date | null;
@@ -19,23 +20,23 @@ const DateFilter: React.FC<DateFilterProps> = ({
 }) => (
   <View className="mb-2 flex-row items-center justify-between px-4">
     <View className="mr-2 flex-1">
-      <Text className="mb-1 text-xs text-gray-600">From</Text>
+      <TextSecondary className="mb-1 text-xs">From</TextSecondary>
       <TouchableOpacity
-        className="rounded-md border border-gray-300 bg-white px-3 py-2"
+        className="rounded-md border border-gray-300 bg-white px-3 py-2 dark:border-gray-700 dark:bg-gray-800"
         onPress={onStartDateChange}
         accessibilityLabel="Select start date"
       >
-        <Text className="text-base text-gray-800">{formatDate(startDate)}</Text>
+        <TextPrimary className="text-base">{formatDate(startDate)}</TextPrimary>
       </TouchableOpacity>
     </View>
     <View className="ml-2 flex-1">
-      <Text className="mb-1 text-xs text-gray-600">To</Text>
+      <TextSecondary className="mb-1 text-xs">To</TextSecondary>
       <TouchableOpacity
-        className="rounded-md border border-gray-300 bg-white px-3 py-2"
+        className="rounded-md border border-gray-300 bg-white px-3 py-2 dark:border-gray-700 dark:bg-gray-800"
         onPress={onEndDateChange}
         accessibilityLabel="Select end date"
       >
-        <Text className="text-base text-gray-800">{formatDate(endDate)}</Text>
+        <TextPrimary className="text-base">{formatDate(endDate)}</TextPrimary>
       </TouchableOpacity>
     </View>
   </View>

@@ -11,3 +11,4 @@ export { default as FloatingButton } from './FloatingButton';
 export { default as ListItem } from './ListItem';
 export { default as LoadingState } from './LoadingState';
 export * from './Toast';
+export * from './Typography';

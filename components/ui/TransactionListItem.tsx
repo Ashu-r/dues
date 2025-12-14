@@ -1,4 +1,4 @@
-import { Text, View } from '@/components/Themed';
+import { View } from '@/components/Themed';
 import { Transaction } from '@/utils/data/dues';
 import { CURRENT_USER_ID } from '@/utils/data/user';
 import { formatTransactionDate } from '@/utils/formatDate';
@@ -7,6 +7,7 @@ import { router } from 'expo-router';
 import React from 'react';
 import { Pressable } from 'react-native';
 import BalanceDisplay from './BalanceDisplay';
+import { TextMuted, TextPrimary, TextSecondary } from './Typography';
 
 interface TransactionListItemProps {
   transaction: Transaction;
@@ -72,22 +73,19 @@ const TransactionListItem: React.FC<TransactionListItemProps> = ({
 
       {/* Middle Content */}
       <View className="flex-1">
-        <Text
-          className="mb-1 text-sm font-semibold text-gray-900 dark:text-gray-100"
-          numberOfLines={1}
-        >
+        <TextPrimary className="mb-1 text-sm font-semibold" numberOfLines={1}>
           {mainTitle}
-        </Text>
+        </TextPrimary>
         <View className="flex-row flex-wrap items-center">
           <View className="mr-2 rounded bg-gray-100 px-1.5 py-0.5 dark:bg-gray-800">
-            <Text className="text-[10px] font-medium text-gray-500 dark:text-gray-400">
+            <TextSecondary className="text-[10px] font-medium">
               {badgeText}
-            </Text>
+            </TextSecondary>
           </View>
-          <Text className="mr-1 text-xs text-gray-500 dark:text-gray-400">
+          <TextSecondary className="mr-1 text-xs">
             {counterpartyText}
-          </Text>
-          <Text className="text-[10px] text-gray-400">• {dateTime}</Text>
+          </TextSecondary>
+          <TextMuted className="text-[10px]">• {dateTime}</TextMuted>
         </View>
       </View>
 

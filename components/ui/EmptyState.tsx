@@ -1,5 +1,6 @@
-import { Text, View } from '@/components/Themed';
+import { View } from '@/components/Themed';
 import React from 'react';
+import { TextPrimary, TextSecondary } from './Typography';
 
 interface EmptyStateProps {
   title?: string;
@@ -18,14 +19,14 @@ const EmptyState = ({
     <View className="flex-1 items-center justify-center px-4 py-8">
       {icon && <View className="mb-4 bg-transparent">{icon}</View>}
 
-      <Text className="mb-2 text-center text-lg font-semibold text-gray-800">
+      <TextPrimary className="mb-2 text-center text-lg font-semibold">
         {title}
-      </Text>
+      </TextPrimary>
 
       {message && (
-        <Text className="mb-4 text-center leading-6 text-gray-600">
+        <TextSecondary className="mb-4 text-center leading-6">
           {message}
-        </Text>
+        </TextSecondary>
       )}
 
       {action && <View className="bg-transparent">{action}</View>}

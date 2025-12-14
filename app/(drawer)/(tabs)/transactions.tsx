@@ -1,7 +1,8 @@
-import { Text } from '@/components/Themed';
+import { View } from '@/components/Themed';
 import EmptyState from '@/components/ui/EmptyState';
 import SearchBar from '@/components/ui/SearchBar';
 import TransactionListItem from '@/components/ui/TransactionListItem';
+import { TextPrimary, TextSecondary } from '@/components/ui/Typography'; // Import Typography components
 import { useThemeColor } from '@/components/useThemeColor';
 import {
   getTransactionsWithUsers,
@@ -9,18 +10,12 @@ import {
 } from '@/utils/data/dues';
 import { CURRENT_USER_ID } from '@/utils/data/user';
 import React, { useCallback, useEffect, useState } from 'react';
-import {
-  ActivityIndicator,
-  SectionList,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { ActivityIndicator, SectionList, TouchableOpacity } from 'react-native';
 
 type FilterType = 'all' | 'pending' | 'settled';
 
 const TransactionsScreen: React.FC = () => {
   const backgroundColor = useThemeColor({}, 'screenBackground');
-  const tintColor = useThemeColor({}, 'tint');
   const mutedColor = useThemeColor({}, 'textMuted');
 
   const [transactions, setTransactions] = useState<TransactionWithUsers[]>([]);
@@ -90,14 +85,11 @@ const TransactionsScreen: React.FC = () => {
             : 'border-b border-transparent'
         }`}
       >
-        <Text
-          style={{
-            color: isActive ? tintColor : mutedColor,
-            fontWeight: isActive ? '600' : '400',
-          }}
-        >
-          {label}
-        </Text>
+        {isActive ? (
+          <TextPrimary className="font-semibold">{label}</TextPrimary>
+        ) : (
+          <TextSecondary>{label}</TextSecondary>
+        )}
       </TouchableOpacity>
     );
   };
@@ -141,9 +133,9 @@ const TransactionsScreen: React.FC = () => {
           )}
           renderSectionHeader={({ section: { title } }) => (
             <View className="bg-gray-50 px-4 py-2 dark:bg-gray-800">
-              <Text className="text-xs font-semibold text-gray-500 dark:text-gray-400">
+              <TextSecondary className="text-xs font-semibold">
                 {title}
-              </Text>
+              </TextSecondary>
             </View>
           )}
           stickySectionHeadersEnabled={false}
