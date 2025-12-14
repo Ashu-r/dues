@@ -8,9 +8,17 @@ interface TransactionListProps {
     payerName?: string;
     receiverName?: string;
   })[];
+  onEndReached?: () => void;
+  onEndReachedThreshold?: number;
+  ListFooterComponent?: React.ReactElement;
 }
 
-const TransactionList: React.FC<TransactionListProps> = ({ transactions }) => (
+const TransactionList: React.FC<TransactionListProps> = ({
+  transactions,
+  onEndReached,
+  onEndReachedThreshold,
+  ListFooterComponent,
+}) => (
   <FlatList
     data={transactions}
     keyExtractor={(item) => item.id?.toString() ?? Math.random().toString()}
@@ -26,6 +34,9 @@ const TransactionList: React.FC<TransactionListProps> = ({ transactions }) => (
     )}
     ListEmptyComponent={null}
     contentContainerStyle={{ paddingBottom: 16 }}
+    onEndReached={onEndReached}
+    onEndReachedThreshold={onEndReachedThreshold}
+    ListFooterComponent={ListFooterComponent}
   />
 );
 

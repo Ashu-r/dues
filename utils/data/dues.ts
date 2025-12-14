@@ -1,7 +1,7 @@
 import { transactionsTable, usersTable } from '@/db/schema';
 import db from '@/drizzle/db';
 import logger from '@/utils/logger';
-import { and, eq, inArray, or } from 'drizzle-orm';
+import { and, eq, inArray, like, or } from 'drizzle-orm';
 
 export type Transaction = typeof transactionsTable.$inferSelect;
 export type TransactionInsert = typeof transactionsTable.$inferInsert;
@@ -76,6 +76,9 @@ export const getDuesBetweenUsers = async (
   userId1: number,
   userId2: number,
   includeSettled = false,
+  limit = 20,
+  offset = 0,
+  search = '',
 ): Promise<Transaction[]> => {
   try {
     const whereConditions = [
@@ -96,10 +99,16 @@ export const getDuesBetweenUsers = async (
       whereConditions.push(eq(transactionsTable.settled, 0));
     }
 
+    if (search) {
+      whereConditions.push(like(transactionsTable.description, `%${search}%`));
+    }
+
     const dues = await db
       .select()
       .from(transactionsTable)
       .where(and(...whereConditions))
+      .limit(limit)
+      .offset(offset)
       .orderBy(transactionsTable.createdAt);
 
     return dues;
@@ -115,7 +124,25 @@ export const getNetBalance = async (
   otherUserId: number,
 ): Promise<UserDueRelationship> => {
   try {
-    const dues = await getDuesBetweenUsers(currentUserId, otherUserId, false);
+    const dues = await db
+      .select()
+      .from(transactionsTable)
+      .where(
+        and(
+          eq(transactionsTable.type, 'due'),
+          eq(transactionsTable.settled, 0),
+          or(
+            and(
+              eq(transactionsTable.payer, currentUserId),
+              eq(transactionsTable.receiver, otherUserId),
+            ),
+            and(
+              eq(transactionsTable.payer, otherUserId),
+              eq(transactionsTable.receiver, currentUserId),
+            ),
+          ),
+        ),
+      );
 
     let youOwe = 0;
     let theyOwe = 0;
@@ -416,6 +443,7 @@ export const getTransactionsWithUsers = async (
   limit = 20,
   offset = 0,
   status: 'all' | 'pending' | 'settled' = 'all',
+  search = '',
 ): Promise<TransactionWithUsers[]> => {
   try {
     const filters = [
@@ -430,6 +458,10 @@ export const getTransactionsWithUsers = async (
       filters.push(eq(transactionsTable.settled, 0));
     } else if (status === 'settled') {
       filters.push(eq(transactionsTable.settled, 1));
+    }
+
+    if (search) {
+      filters.push(like(transactionsTable.description, `%${search}%`));
     }
 
     // 1. Fetch transactions
@@ -449,9 +481,11 @@ export const getTransactionsWithUsers = async (
     });
 
     // 3. Fetch users in one go
-    // Simple "inArray" query if we had it, or just getAllUsers if list is small.
-    // Let's assume we can fetch specific users.
-    // For now, to be safe and simple:
+
+    // Handle case where no transactions found
+    if (userIds.size === 0) {
+      return [];
+    }
 
     const users = await db
       .select()

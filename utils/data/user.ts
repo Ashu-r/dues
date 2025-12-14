@@ -1,19 +1,36 @@
 import { usersTable } from '@/db/schema';
 import db from '@/drizzle/db';
 import logger from '@/utils/logger';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, like, or, SQL } from 'drizzle-orm';
 
 export type User = typeof usersTable.$inferSelect;
 export type UserInsert = typeof usersTable.$inferInsert;
 export type UserUpdate = Partial<UserInsert>;
 
 export const CURRENT_USER_ID = 0;
-export const getAllUsers = async (limit = 10, offset = 0): Promise<User[]> => {
+export const getAllUsers = async (
+  limit = 10,
+  offset = 0,
+  search = '',
+): Promise<User[]> => {
   try {
+    const whereConditions = [eq(usersTable.isDeleted, 0)];
+
+    if (search) {
+      const searchPattern = `%${search}%`;
+      whereConditions.push(
+        or(
+          like(usersTable.name, searchPattern),
+          like(usersTable.email, searchPattern),
+          like(usersTable.mobile, searchPattern),
+        ) as SQL<boolean>,
+      );
+    }
+
     const users = await db
       .select()
       .from(usersTable)
-      .where(eq(usersTable.isDeleted, 0))
+      .where(and(...whereConditions))
       .limit(limit)
       .offset(offset);
     return users;

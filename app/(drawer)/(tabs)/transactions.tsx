@@ -3,13 +3,15 @@ import EmptyState from '@/components/ui/EmptyState';
 import SearchBar from '@/components/ui/SearchBar';
 import TransactionListItem from '@/components/ui/TransactionListItem';
 import { TextPrimary, TextSecondary } from '@/components/ui/Typography'; // Import Typography components
+import { useDebounce } from '@/components/useDebounce';
+import { usePaginatedData } from '@/components/usePaginatedData';
 import { useThemeColor } from '@/components/useThemeColor';
 import {
   getTransactionsWithUsers,
   TransactionWithUsers,
 } from '@/utils/data/dues';
 import { CURRENT_USER_ID } from '@/utils/data/user';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { ActivityIndicator, SectionList, TouchableOpacity } from 'react-native';
 
 type FilterType = 'all' | 'pending' | 'settled';
@@ -18,47 +20,33 @@ const TransactionsScreen: React.FC = () => {
   const backgroundColor = useThemeColor({}, 'screenBackground');
   const mutedColor = useThemeColor({}, 'textMuted');
 
-  const [transactions, setTransactions] = useState<TransactionWithUsers[]>([]);
-  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [activeTab, setActiveTab] = useState<FilterType>('all');
+  const debouncedSearch = useDebounce(search, 500);
 
-  const fetchTransactions = useCallback(async () => {
-    setLoading(true);
-    try {
-      // Fetch more to handle client-side filtering if needed, or rely on db filtering
-      const data = await getTransactionsWithUsers(
+  const fetchTransactionsFunction = useCallback(
+    (limit: number, offset: number) =>
+      getTransactionsWithUsers(
         CURRENT_USER_ID,
-        100,
-        0,
+        limit,
+        offset,
         activeTab,
-      );
-      setTransactions(data);
-    } catch {
-      setTransactions([]);
-    }
-    setLoading(false);
-  }, [activeTab]);
+        debouncedSearch,
+      ),
+    [activeTab, debouncedSearch],
+  );
 
-  useEffect(() => {
-    fetchTransactions();
-  }, [fetchTransactions]);
-
-  // Client-side search filtering
-  const filteredTransactions = transactions.filter((tx) => {
-    if (!search.trim()) return true;
-    const q = search.trim().toLowerCase();
-    const matchDesc = tx.description?.toLowerCase().includes(q);
-    const matchAmount = tx.amount.toString().includes(q);
-    const matchPayer = tx.payerName?.toLowerCase().includes(q);
-    const matchReceiver = tx.receiverName?.toLowerCase().includes(q);
-    return matchDesc || matchAmount || matchPayer || matchReceiver;
-  });
+  const {
+    data: transactions,
+    loading,
+    loadingMore,
+    loadMore,
+  } = usePaginatedData<TransactionWithUsers>(fetchTransactionsFunction);
 
   // Group by date
-  const sections = React.useMemo(() => {
+  const sections = useMemo(() => {
     const groups: { [key: string]: TransactionWithUsers[] } = {};
-    filteredTransactions.forEach((tx) => {
+    transactions.forEach((tx) => {
       const date = new Date(tx.createdAt).toDateString();
       if (!groups[date]) {
         groups[date] = [];
@@ -72,7 +60,7 @@ const TransactionsScreen: React.FC = () => {
         title: date,
         data: groups[date],
       }));
-  }, [filteredTransactions]);
+  }, [transactions]);
 
   const renderTab = (tab: FilterType, label: string) => {
     const isActive = activeTab === tab;
@@ -109,7 +97,7 @@ const TransactionsScreen: React.FC = () => {
         </View>
       </View>
 
-      {loading ? (
+      {loading && transactions.length === 0 ? (
         <ActivityIndicator
           style={{ marginTop: 32 }}
           size="large"
@@ -140,6 +128,15 @@ const TransactionsScreen: React.FC = () => {
           )}
           stickySectionHeadersEnabled={false}
           contentContainerStyle={{ paddingBottom: 20 }}
+          onEndReached={loadMore}
+          onEndReachedThreshold={0.5}
+          ListFooterComponent={
+            loadingMore ? (
+              <View className="py-4">
+                <ActivityIndicator size="small" color={mutedColor} />
+              </View>
+            ) : null
+          }
         />
       )}
     </View>
