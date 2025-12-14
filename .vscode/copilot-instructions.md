@@ -1,4 +1,4 @@
-# Copilot Instructions for openSplit
+# Copilot Instructions for dues
 
 ## Project Overview
 
@@ -81,4 +81,4 @@
 
 ---
 
-These instructions are designed to help Copilot generate high-quality, maintainable, and consistent code for the openSplit project. If in doubt, follow the conventions already present in the codebase and prioritize clarity and correctness.
+These instructions are designed to help Copilot generate high-quality, maintainable, and consistent code for the dues project. If in doubt, follow the conventions already present in the codebase and prioritize clarity and correctness.

@@ -1,4 +1,4 @@
-# openSplit Roadmap
+# dues Roadmap
 
 Simple planning for upcoming features and improvements.
 

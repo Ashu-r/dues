@@ -1,4 +1,4 @@
-# openSplit
+# dues
 
 A React Native/Expo application for splitting expenses and managing shared costs.
 
@@ -35,7 +35,7 @@ A React Native/Expo application for splitting expenses and managing shared costs
 
 ```bash
 git clone <repository-url>
-cd openSplit
+cd dues
 ```
 
 2. Install dependencies

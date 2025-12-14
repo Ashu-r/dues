@@ -1,6 +1,6 @@
 ---
 name: 🐛 Bug Report
-about: Create a report to help us improve openSplit
+about: Create a report to help us improve dues
 title: '[BUG] '
 labels: ['bug', 'needs-triage']
 assignees: ''

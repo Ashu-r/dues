@@ -1,10 +1,10 @@
 # Project Configuration
 
-This document contains important configuration information for the openSplit project.
+This document contains important configuration information for the dues project.
 
 ## 📋 Project Information
 
-- **Project Name**: openSplit
+- **Project Name**: dues
 - **Version**: 1.0.0
 - **License**: MIT
 - **Repository**: [Add your repository URL]

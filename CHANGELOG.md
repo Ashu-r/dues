@@ -26,7 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Initial release of openSplit
+- Initial release of dues
 - Basic expense management features
 - User-friendly interface
 - Database integration

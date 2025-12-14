@@ -1,6 +1,6 @@
 # Development Workflow
 
-This document outlines the development workflow and best practices for the openSplit project.
+This document outlines the development workflow and best practices for the dues project.
 
 ## 🔄 Git Workflow
 

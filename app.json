@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "openSplit",
-    "slug": "openSplit",
+    "name": "dues",
+    "slug": "dues",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon2.png",
@@ -24,7 +24,7 @@
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
-      "package": "dev.ashur.openSplit"
+      "package": "dev.ashur.dues"
     },
     "web": {
       "bundler": "metro",

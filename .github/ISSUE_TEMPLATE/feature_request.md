@@ -1,6 +1,6 @@
 ---
 name: 🚀 Feature Request
-about: Suggest a new feature for openSplit
+about: Suggest a new feature for dues
 title: '[FEAT] '
 labels: ['enhancement', 'needs-triage']
 assignees: ''
