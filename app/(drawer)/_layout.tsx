@@ -1,0 +1,50 @@
+import { useThemeColors } from '@/components/useThemeColor';
+import { Ionicons } from '@expo/vector-icons';
+import { Drawer } from 'expo-router/drawer';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+
+export default function DrawerLayout() {
+  const colors = useThemeColors();
+  return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <Drawer
+        screenOptions={{
+          headerStyle: {
+            backgroundColor: colors.headerBackground,
+          },
+          headerTintColor: colors.headerTint,
+          headerTitleStyle: {
+            fontWeight: 'bold',
+          },
+          drawerActiveTintColor: colors.tint,
+          drawerInactiveTintColor: colors.text,
+          drawerStyle: {
+            backgroundColor: colors.background,
+            width: 240,
+          },
+        }}
+      >
+        <Drawer.Screen
+          name="(tabs)"
+          options={{
+            drawerLabel: 'Home',
+            headerShown: false,
+            drawerIcon: ({ color, size }) => (
+              <Ionicons name="home-outline" size={size} color={color} />
+            ),
+          }}
+        />
+        <Drawer.Screen
+          name="settings/index"
+          options={{
+            drawerLabel: 'Settings',
+            headerShown: false,
+            drawerIcon: ({ color, size }) => (
+              <Ionicons name="settings-outline" size={size} color={color} />
+            ),
+          }}
+        />
+      </Drawer>
+    </GestureHandlerRootView>
+  );
+}

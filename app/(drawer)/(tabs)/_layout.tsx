@@ -1,7 +1,23 @@
 import { useThemeColors } from '@/components/useThemeColor';
 import FontAwesome from '@expo/vector-icons/FontAwesome';
-import { Tabs } from 'expo-router';
+import { DrawerActions } from '@react-navigation/native';
+import { Tabs, useNavigation } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { Pressable } from 'react-native';
+
+function DrawerToggle() {
+  const navigation = useNavigation();
+  const colors = useThemeColors();
+
+  return (
+    <Pressable
+      onPress={() => navigation.dispatch(DrawerActions.toggleDrawer())}
+      className="mx-3"
+    >
+      <FontAwesome name="bars" size={24} color={colors.headerTint} />
+    </Pressable>
+  );
+}
 
 export default function TabLayout() {
   const colors = useThemeColors();
@@ -19,6 +35,7 @@ export default function TabLayout() {
           headerTitleStyle: {
             fontWeight: 'bold',
           },
+          headerLeft: () => <DrawerToggle />,
         }}
       >
         <Tabs.Screen
@@ -39,7 +56,7 @@ export default function TabLayout() {
             ),
           }}
         />
-        <Tabs.Screen
+        {/* <Tabs.Screen
           name="settings"
           options={{
             title: 'Settings',
@@ -47,7 +64,7 @@ export default function TabLayout() {
               <FontAwesome size={28} name="cog" color={color} />
             ),
           }}
-        />
+        /> */}
       </Tabs>
     </>
   );
