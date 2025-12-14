@@ -1,4 +1,5 @@
 import { Text, View } from '@/components/Themed';
+import { useThemeColors } from '@/components/useThemeColor';
 import { Transaction } from '@/utils/data/dues';
 import { formatTransactionDate } from '@/utils/formatDate';
 import AntDesign from '@expo/vector-icons/AntDesign';
@@ -25,6 +26,7 @@ const DueItem = ({
   onLongPress,
   onDelete,
 }: DueItemProps) => {
+  const colors = useThemeColors();
   const title = (
     <View className="flex-row items-center">
       <Text className="mr-2">
@@ -33,7 +35,7 @@ const DueItem = ({
       <FontAwesome5
         name="long-arrow-alt-right"
         size={18}
-        color="black"
+        color={colors.text}
         className="mx-2"
       />
       <Text className="ml-2">

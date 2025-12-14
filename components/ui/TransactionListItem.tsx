@@ -55,7 +55,11 @@ const TransactionListItem: React.FC<TransactionListItemProps> = ({
     type === 'due' ? (
       <View key="names" className="flex-row items-center">
         <Text className="mr-2">{payerName}</Text>
-        <FontAwesome5 name="long-arrow-alt-right" size={20} color="black" />
+        <FontAwesome5
+          name="long-arrow-alt-right"
+          size={20}
+          color={colors.text}
+        />
         <Text className="ml-2">{receiverName}</Text>
       </View>
     ) : (
