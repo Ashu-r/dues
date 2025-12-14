@@ -1,109 +1,99 @@
 import { Text, View } from '@/components/Themed';
-import { useThemeColors } from '@/components/useThemeColor';
 import { Transaction } from '@/utils/data/dues';
-import { CURRENT_USER_ID, getUser } from '@/utils/data/user';
+import { CURRENT_USER_ID } from '@/utils/data/user';
 import { formatTransactionDate } from '@/utils/formatDate';
 import FontAwesome5 from '@expo/vector-icons/FontAwesome5';
 import { router } from 'expo-router';
-import React, { useEffect, useState } from 'react';
+import React from 'react';
+import { Pressable } from 'react-native';
 import BalanceDisplay from './BalanceDisplay';
-import ListItem from './ListItem';
 
 interface TransactionListItemProps {
   transaction: Transaction;
+  payerName?: string;
+  receiverName?: string;
 }
 
 const TransactionListItem: React.FC<TransactionListItemProps> = ({
   transaction,
+  payerName: propPayerName,
+  receiverName: propReceiverName,
 }) => {
-  const { amount, description, createdAt, payer, receiver, type } = transaction;
+  const { id, amount, description, createdAt, payer, receiver } = transaction;
   const dateTime = createdAt ? formatTransactionDate(createdAt) : '';
 
-  const [payerName, setPayerName] = useState<string>('');
-  const [receiverName, setReceiverName] = useState<string>('');
+  const displayPayerName =
+    payer === CURRENT_USER_ID
+      ? 'You'
+      : propPayerName ||
+        (typeof payer === 'number' ? `User ${payer}` : 'Unknown');
 
-  useEffect(() => {
-    let isMounted = true;
-    async function fetchNames() {
-      if (typeof payer === 'number' && payer === CURRENT_USER_ID) {
-        if (isMounted) setPayerName('You');
-      } else if (typeof payer === 'number') {
-        const user = await getUser(payer);
-        if (isMounted) setPayerName(user?.name || `User ${payer}`);
-      } else {
-        if (isMounted) setPayerName('Unknown');
-      }
-      if (typeof receiver === 'number' && receiver === CURRENT_USER_ID) {
-        if (isMounted) setReceiverName('You');
-      } else if (typeof receiver === 'number') {
-        const user = await getUser(receiver);
-        if (isMounted) setReceiverName(user?.name || `User ${receiver}`);
-      } else {
-        if (isMounted) setReceiverName('Unknown');
-      }
-    }
-    fetchNames();
-    return () => {
-      isMounted = false;
-    };
-  }, [payer, receiver]);
+  const displayReceiverName =
+    receiver === CURRENT_USER_ID
+      ? 'You'
+      : propReceiverName ||
+        (typeof receiver === 'number' ? `User ${receiver}` : 'Unknown');
 
-  const colors = useThemeColors();
+  const isPayerMe = payer === CURRENT_USER_ID;
 
-  const parts = [
-    dateTime ? <Text key="date">{dateTime}</Text> : null,
-    type === 'due' ? (
-      <View key="names" className="flex-row items-center">
-        <Text className="mr-2">{payerName}</Text>
-        <FontAwesome5
-          name="long-arrow-alt-right"
-          size={20}
-          color={colors.text}
-        />
-        <Text className="ml-2">{receiverName}</Text>
-      </View>
-    ) : (
-      <Text key="type">{type}</Text>
-    ),
-  ].filter(Boolean) as React.ReactNode[];
+  // Title: Use description if available, otherwise generic "Payment"
+  // This ensures the Title role is consistent (The "What")
+  const hasDesc = !!description && description !== '-';
+  const mainTitle = hasDesc ? description : 'Payment';
 
-  const subtitle = (
-    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-      {parts.map((part, i) => (
-        <React.Fragment key={i}>
-          {part}
-          {i < parts.length - 1 && (
-            <FontAwesome5
-              name="circle"
-              size={6}
-              solid
-              color={colors.listItemSubtext}
-              style={{ marginHorizontal: 8 }}
-            />
-          )}
-        </React.Fragment>
-      ))}
-    </View>
-  );
+  // Subtitle info: Always show who it's to/from (The "Who")
+  const counterpartyText = isPayerMe
+    ? `To ${displayReceiverName}`
+    : `From ${displayPayerName}`;
 
-  // Determine if the transaction is positive (money received) or negative (money paid)
-  // For the current user, if they are the receiver, it's positive; if payer, negative
-  let isPositive: boolean | undefined = undefined;
-  if (typeof receiver === 'number' && typeof payer === 'number') {
-    if (receiver === CURRENT_USER_ID) isPositive = true;
-    else if (payer === CURRENT_USER_ID) isPositive = false;
-  }
+  // Color & Icon Logic
+  const iconName = isPayerMe ? 'arrow-up' : 'arrow-down';
+  const iconColor = isPayerMe ? '#ef4444' : '#22c55e'; // Red-500 : Green-500
+  const iconBgClass = isPayerMe
+    ? 'bg-red-50 dark:bg-red-900/30'
+    : 'bg-green-50 dark:bg-green-900/30';
+
+  const badgeText = isPayerMe ? 'SENT' : 'RECEIVED';
 
   return (
-    <ListItem
-      title={description || '-'}
-      subtitle={subtitle}
-      rightElement={
-        <BalanceDisplay amount={amount} isPositive={isPositive} size="medium" />
-      }
-      className="border-b border-gray-100 bg-white dark:border-gray-700 dark:bg-gray-900"
-      onPress={() => router.push(`/add?type=due&editId=${transaction.id}`)}
-    />
+    <Pressable
+      onPress={() => router.push(`/add?type=due&editId=${id}`)}
+      className="mx-3 my-1.5 flex-row items-center rounded-lg border border-gray-100 bg-white p-3 shadow-sm dark:border-gray-800 dark:bg-gray-900"
+      android_ripple={{ color: 'rgba(0,0,0,0.05)' }}
+    >
+      {/* Left Icon Circle */}
+      <View className={`mr-3`}>
+        <View
+          className={`h-10 w-10 items-center justify-center rounded-full ${iconBgClass}`}
+        >
+          <FontAwesome5 name={iconName} size={16} color={iconColor} />
+        </View>
+      </View>
+
+      {/* Middle Content */}
+      <View className="flex-1">
+        <Text
+          className="mb-1 text-sm font-semibold text-gray-900 dark:text-gray-100"
+          numberOfLines={1}
+        >
+          {mainTitle}
+        </Text>
+        <View className="flex-row flex-wrap items-center">
+          <View className="mr-2 rounded bg-gray-100 px-1.5 py-0.5 dark:bg-gray-800">
+            <Text className="text-[10px] font-medium text-gray-500 dark:text-gray-400">
+              {badgeText}
+            </Text>
+          </View>
+          <Text className="mr-1 text-xs text-gray-500 dark:text-gray-400">
+            {counterpartyText}
+          </Text>
+          <Text className="text-[10px] text-gray-400">• {dateTime}</Text>
+        </View>
+      </View>
+
+      {/* Right Balance */}
+      <BalanceDisplay amount={amount} isPositive={!isPayerMe} size="medium" />
+    </Pressable>
   );
 };
 

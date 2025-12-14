@@ -1,93 +1,154 @@
+import { Text } from '@/components/Themed';
 import EmptyState from '@/components/ui/EmptyState';
 import SearchBar from '@/components/ui/SearchBar';
-import TransactionList from '@/components/ui/TransactionList';
+import TransactionListItem from '@/components/ui/TransactionListItem';
 import { useThemeColor } from '@/components/useThemeColor';
-import { Transaction, getPendingDues } from '@/utils/data/dues';
+import {
+  getTransactionsWithUsers,
+  TransactionWithUsers,
+} from '@/utils/data/dues';
+import { CURRENT_USER_ID } from '@/utils/data/user';
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import {
+  ActivityIndicator,
+  SectionList,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+
+type FilterType = 'all' | 'pending' | 'settled';
 
 const TransactionsScreen: React.FC = () => {
   const backgroundColor = useThemeColor({}, 'screenBackground');
+  const tintColor = useThemeColor({}, 'tint');
   const mutedColor = useThemeColor({}, 'textMuted');
-  const [transactions, setTransactions] = useState<Transaction[]>([]);
-  const [filtered, setFiltered] = useState<Transaction[]>([]);
+
+  const [transactions, setTransactions] = useState<TransactionWithUsers[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
-  //   const [startDate, setStartDate] = useState<Date | null>(null);
-  //   const [endDate, setEndDate] = useState<Date | null>(null);
-
-  // TODO: Replace with actual user ID from auth context
-  const userId = 1;
+  const [activeTab, setActiveTab] = useState<FilterType>('all');
 
   const fetchTransactions = useCallback(async () => {
     setLoading(true);
     try {
-      const data = await getPendingDues(userId, 100, 0);
+      // Fetch more to handle client-side filtering if needed, or rely on db filtering
+      const data = await getTransactionsWithUsers(
+        CURRENT_USER_ID,
+        100,
+        0,
+        activeTab,
+      );
       setTransactions(data);
     } catch {
       setTransactions([]);
     }
     setLoading(false);
-  }, [userId]);
+  }, [activeTab]);
 
   useEffect(() => {
     fetchTransactions();
   }, [fetchTransactions]);
 
-  useEffect(() => {
-    let filteredTx = transactions;
+  // Client-side search filtering
+  const filteredTransactions = transactions.filter((tx) => {
+    if (!search.trim()) return true;
+    const q = search.trim().toLowerCase();
+    const matchDesc = tx.description?.toLowerCase().includes(q);
+    const matchAmount = tx.amount.toString().includes(q);
+    const matchPayer = tx.payerName?.toLowerCase().includes(q);
+    const matchReceiver = tx.receiverName?.toLowerCase().includes(q);
+    return matchDesc || matchAmount || matchPayer || matchReceiver;
+  });
 
-    // Filter by search
-    if (search.trim()) {
-      const q = search.trim().toLowerCase();
-      filteredTx = filteredTx.filter(
-        (tx) =>
-          tx.description?.toLowerCase().includes(q) ||
-          tx.amount.toString().includes(q),
-      );
-    }
+  // Group by date
+  const sections = React.useMemo(() => {
+    const groups: { [key: string]: TransactionWithUsers[] } = {};
+    filteredTransactions.forEach((tx) => {
+      const date = new Date(tx.createdAt).toDateString();
+      if (!groups[date]) {
+        groups[date] = [];
+      }
+      groups[date].push(tx);
+    });
 
-    // Filter by date
-    // if (startDate) {
-    //   filteredTx = filteredTx.filter(
-    //     (tx) => tx.createdAt && new Date(tx.createdAt) >= startDate,
-    //   );
-    // }
-    // if (endDate) {
-    //   filteredTx = filteredTx.filter(
-    //     (tx) => tx.createdAt && new Date(tx.createdAt) <= endDate,
-    //   );
-    // }
+    return Object.keys(groups)
+      .sort((a, b) => new Date(b).getTime() - new Date(a).getTime())
+      .map((date) => ({
+        title: date,
+        data: groups[date],
+      }));
+  }, [filteredTransactions]);
 
-    setFiltered(filteredTx);
-  }, [transactions, search]);
+  const renderTab = (tab: FilterType, label: string) => {
+    const isActive = activeTab === tab;
+    return (
+      <TouchableOpacity
+        onPress={() => setActiveTab(tab)}
+        className={`flex-1 items-center justify-center py-2 ${
+          isActive
+            ? 'border-b-2 border-blue-500'
+            : 'border-b border-transparent'
+        }`}
+      >
+        <Text
+          style={{
+            color: isActive ? tintColor : mutedColor,
+            fontWeight: isActive ? '600' : '400',
+          }}
+        >
+          {label}
+        </Text>
+      </TouchableOpacity>
+    );
+  };
 
   return (
     <View style={{ flex: 1, backgroundColor }}>
-      <SearchBar
-        value={search}
-        onChange={setSearch}
-        placeholder="Search transactions"
-      />
-      {/* <DateFilter
-        startDate={startDate}
-        endDate={endDate}
-        onStartDateChange={handleStartDate}
-        onEndDateChange={handleEndDate}
-      /> */}
+      <View className="bg-white pb-2 dark:bg-gray-900">
+        <SearchBar
+          value={search}
+          onChange={setSearch}
+          placeholder="Search..."
+        />
+        <View className="flex-row border-b border-gray-100 px-4 dark:border-gray-800">
+          {renderTab('all', 'All')}
+          {renderTab('pending', 'Pending')}
+          {renderTab('settled', 'Settled')}
+        </View>
+      </View>
+
       {loading ? (
         <ActivityIndicator
           style={{ marginTop: 32 }}
           size="large"
           color={mutedColor}
         />
-      ) : filtered.length === 0 ? (
+      ) : sections.length === 0 ? (
         <EmptyState
           title="No Transactions"
-          message="You have no transactions matching your filters."
+          message={`No ${activeTab} transactions found.`}
         />
       ) : (
-        <TransactionList transactions={filtered} />
+        <SectionList
+          sections={sections}
+          keyExtractor={(item) => item.id.toString()}
+          renderItem={({ item }) => (
+            <TransactionListItem
+              transaction={item}
+              payerName={item.payerName}
+              receiverName={item.receiverName}
+            />
+          )}
+          renderSectionHeader={({ section: { title } }) => (
+            <View className="bg-gray-50 px-4 py-2 dark:bg-gray-800">
+              <Text className="text-xs font-semibold text-gray-500 dark:text-gray-400">
+                {title}
+              </Text>
+            </View>
+          )}
+          stickySectionHeadersEnabled={false}
+          contentContainerStyle={{ paddingBottom: 20 }}
+        />
       )}
     </View>
   );

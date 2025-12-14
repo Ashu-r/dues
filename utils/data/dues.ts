@@ -1,7 +1,7 @@
-import { transactionsTable } from '@/db/schema';
+import { transactionsTable, usersTable } from '@/db/schema';
 import db from '@/drizzle/db';
 import logger from '@/utils/logger';
-import { and, eq, or } from 'drizzle-orm';
+import { and, eq, inArray, or } from 'drizzle-orm';
 
 export type Transaction = typeof transactionsTable.$inferSelect;
 export type TransactionInsert = typeof transactionsTable.$inferInsert;
@@ -402,5 +402,78 @@ export const getDueById = async (id: number): Promise<Transaction | null> => {
   } catch (error) {
     logger.error('Error fetching due by id:', error);
     return null;
+  }
+};
+
+export type TransactionWithUsers = Transaction & {
+  payerName: string;
+  receiverName: string;
+};
+
+// Get all transactions with user names, supporting filtering
+export const getTransactionsWithUsers = async (
+  userId: number,
+  limit = 20,
+  offset = 0,
+  status: 'all' | 'pending' | 'settled' = 'all',
+): Promise<TransactionWithUsers[]> => {
+  try {
+    const filters = [
+      eq(transactionsTable.type, 'due'),
+      or(
+        eq(transactionsTable.payer, userId),
+        eq(transactionsTable.receiver, userId),
+      ),
+    ];
+
+    if (status === 'pending') {
+      filters.push(eq(transactionsTable.settled, 0));
+    } else if (status === 'settled') {
+      filters.push(eq(transactionsTable.settled, 1));
+    }
+
+    // 1. Fetch transactions
+    const txs = await db
+      .select()
+      .from(transactionsTable)
+      .where(and(...filters))
+      .limit(limit)
+      .offset(offset)
+      .orderBy(transactionsTable.createdAt); // Should descend ideally
+
+    // 2. Collect user IDs
+    const userIds = new Set<number>();
+    txs.forEach((tx) => {
+      if (tx.payer) userIds.add(tx.payer);
+      if (tx.receiver) userIds.add(tx.receiver);
+    });
+
+    // 3. Fetch users in one go
+    // Simple "inArray" query if we had it, or just getAllUsers if list is small.
+    // Let's assume we can fetch specific users.
+    // For now, to be safe and simple:
+
+    const users = await db
+      .select()
+      .from(usersTable)
+      .where(inArray(usersTable.id, Array.from(userIds)));
+
+    const userMap = new Map<number, string>();
+    users.forEach((u) => userMap.set(u.id, u.name));
+
+    // 4. Merge
+    return txs
+      .map((tx) => ({
+        ...tx,
+        payerName: (tx.payer && userMap.get(tx.payer)) || 'Unknown',
+        receiverName: (tx.receiver && userMap.get(tx.receiver)) || 'Unknown',
+      }))
+      .sort(
+        (a, b) =>
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+      ); // Sort by date desc
+  } catch (error) {
+    logger.error('Error fetching transactions with users:', error);
+    return [];
   }
 };

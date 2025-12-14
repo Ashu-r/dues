@@ -4,14 +4,23 @@ import { FlatList, View } from 'react-native';
 import TransactionListItem from './TransactionListItem';
 
 interface TransactionListProps {
-  transactions: Transaction[];
+  transactions: (Transaction & {
+    payerName?: string;
+    receiverName?: string;
+  })[];
 }
 
 const TransactionList: React.FC<TransactionListProps> = ({ transactions }) => (
   <FlatList
     data={transactions}
     keyExtractor={(item) => item.id?.toString() ?? Math.random().toString()}
-    renderItem={({ item }) => <TransactionListItem transaction={item} />}
+    renderItem={({ item }) => (
+      <TransactionListItem
+        transaction={item}
+        payerName={item.payerName}
+        receiverName={item.receiverName}
+      />
+    )}
     ItemSeparatorComponent={() => (
       <View className="h-1 bg-gray-50 dark:bg-gray-900" />
     )}
