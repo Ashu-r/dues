@@ -11,6 +11,7 @@ import {
   TransactionWithUsers,
 } from '@/utils/data/dues';
 import { CURRENT_USER_ID } from '@/utils/data/user';
+import { useFocusEffect } from 'expo-router';
 import React, { useCallback, useMemo, useState } from 'react';
 import { ActivityIndicator, SectionList, TouchableOpacity } from 'react-native';
 
@@ -41,7 +42,14 @@ const TransactionsScreen: React.FC = () => {
     loading,
     loadingMore,
     loadMore,
+    refresh,
   } = usePaginatedData<TransactionWithUsers>(fetchTransactionsFunction);
+
+  useFocusEffect(
+    useCallback(() => {
+      refresh();
+    }, [refresh]),
+  );
 
   // Group by date
   const sections = useMemo(() => {
