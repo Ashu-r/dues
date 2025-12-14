@@ -22,6 +22,10 @@
 - This is a TypeScript-based mobile app for tracking and splitting transactions between people.
 - The project uses Expo, React Native, Drizzle ORM, NativeWind (Tailwind CSS for React Native), and follows strict TypeScript settings.
 
+## User Preferences
+
+- **Explanations:** Always explain *why* a fix was needed and *what* the fix specifically did. Do not just silently apply changes.
+
 ## Coding Standards
 
 - Use TypeScript strictly. Do not use JavaScript files or loose types (e.g., avoid `any`, prefer explicit types and interfaces).
