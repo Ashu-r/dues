@@ -38,7 +38,7 @@ export default function DrawerLayout() {
           name="settings/index"
           options={{
             drawerLabel: 'Settings',
-            headerShown: false,
+            headerTitle: 'Settings',
             drawerIcon: ({ color, size }) => (
               <Ionicons name="settings-outline" size={size} color={color} />
             ),
