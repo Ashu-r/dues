@@ -97,6 +97,9 @@
     "typescript": "~5.9.2"
   },
   "private": true,
+  "overrides": {
+    "react-server-dom-webpack": "19.1.4"
+  },
   "volta": {
     "node": "20.16.0"
   }

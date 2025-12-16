@@ -2,7 +2,6 @@ import { useThemeColors } from '@/components/useThemeColor';
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 import { DrawerActions } from '@react-navigation/native';
 import { Tabs, useNavigation } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { Pressable } from 'react-native';
 
 function DrawerToggle() {
@@ -23,40 +22,38 @@ export default function TabLayout() {
   const colors = useThemeColors();
 
   return (
-    <>
-      <StatusBar style="light" />
-      <Tabs
-        screenOptions={{
-          tabBarActiveTintColor: colors.headerTint,
-          tabBarActiveBackgroundColor: colors.headerBackground,
-          tabBarInactiveTintColor: colors.tabIconDefault,
-          headerStyle: { backgroundColor: colors.headerBackground },
-          headerTintColor: colors.headerTint,
-          headerTitleStyle: {
-            fontWeight: 'bold',
-          },
-          headerLeft: () => <DrawerToggle />,
+    <Tabs
+      screenOptions={{
+        tabBarActiveTintColor: colors.headerTint,
+        tabBarActiveBackgroundColor: colors.headerBackground,
+        tabBarInactiveTintColor: colors.tabIconDefault,
+        headerStyle: { backgroundColor: colors.headerBackground },
+        headerTintColor: colors.headerTint,
+        headerTitleStyle: {
+          fontWeight: 'bold',
+        },
+        headerLeft: () => <DrawerToggle />,
+      }}
+    >
+      <Tabs.Screen
+        name="index"
+        options={{
+          title: 'Home',
+          tabBarIcon: ({ color }) => (
+            <FontAwesome size={28} name="home" color={color} />
+          ),
         }}
-      >
-        <Tabs.Screen
-          name="index"
-          options={{
-            title: 'Home',
-            tabBarIcon: ({ color }) => (
-              <FontAwesome size={28} name="home" color={color} />
-            ),
-          }}
-        />
-        <Tabs.Screen
-          name="transactions"
-          options={{
-            title: 'All transactions',
-            tabBarIcon: ({ color }) => (
-              <FontAwesome size={28} name="exchange" color={color} />
-            ),
-          }}
-        />
-        {/* <Tabs.Screen
+      />
+      <Tabs.Screen
+        name="transactions"
+        options={{
+          title: 'All transactions',
+          tabBarIcon: ({ color }) => (
+            <FontAwesome size={28} name="exchange" color={color} />
+          ),
+        }}
+      />
+      {/* <Tabs.Screen
           name="settings"
           options={{
             title: 'Settings',
@@ -65,7 +62,6 @@ export default function TabLayout() {
             ),
           }}
         /> */}
-      </Tabs>
-    </>
+    </Tabs>
   );
 }

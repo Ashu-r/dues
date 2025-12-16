@@ -7,8 +7,9 @@
     "icon": "./assets/images/icon2.png",
     "scheme": "myapp",
     "androidStatusBar": {
-      "backgroundColor": "#2563eb",
-      "barStyle": "light-content"
+      "backgroundColor": "#1976D2",
+      "barStyle": "light-content",
+      "translucent": false
     },
     "userInterfaceStyle": "light",
     "splash": {
@@ -39,7 +40,7 @@
     "extra": {
       "router": {},
       "eas": {
-        "projectId": "42e8767f-652e-46c1-b831-233c3c005e18"
+        "projectId": "e7dda7f9-3e5d-42ab-b61d-7c5c16efb043"
       }
     }
   }
