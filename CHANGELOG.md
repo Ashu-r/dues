@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Initial project setup with Expo Router
-- Expense splitting functionality
+- Dues tracking functionality
 - Balance tracking system
 - Modern UI with NativeWind
 - SQLite database with Drizzle ORM
@@ -27,6 +27,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Initial release of dues
-- Basic expense management features
+- Basic dues management features
 - User-friendly interface
 - Database integration

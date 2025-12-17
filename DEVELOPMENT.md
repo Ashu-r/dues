@@ -17,7 +17,7 @@ We follow a simplified Git Flow:
 ### Branch Naming Convention
 
 ```
-feature/expense-categories
+feature/due-categories
 feature/user-authentication
 bugfix/calculation-error
 hotfix/critical-crash
@@ -35,7 +35,7 @@ release/v1.1.0
 2. **Make commits with conventional commit messages**
 
    ```bash
-   git commit -m "feat(expenses): add category selection"
+   git commit -m "feat(dues): add category selection"
    git commit -m "fix(ui): resolve button alignment issue"
    ```
 

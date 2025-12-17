@@ -1,11 +1,11 @@
 # dues
 
-A React Native/Expo application for splitting expenses and managing shared costs.
+A React Native/Expo application for tracking dues, credits, and debits between people.
 
 ## 🚀 Features
 
-- Split expenses between multiple people
-- Track balances and dues
+- Track who owes what to whom
+- View balances and payment history
 - Modern UI with NativeWind/Tailwind CSS
 - Cross-platform (iOS, Android, Web)
 

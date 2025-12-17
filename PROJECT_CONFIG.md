@@ -29,8 +29,8 @@ This document contains important configuration information for the dues project.
 ```
 app/                    # App screens (Expo Router)
 ├── (tabs)/            # Tab-based navigation
-├── add/               # Add expense screens
-├── details/           # Expense detail screens
+├── add/               # Add due screens
+├── details/           # Due detail screens
 ├── _layout.tsx        # Root layout
 └── modal.tsx          # Modal screens
 

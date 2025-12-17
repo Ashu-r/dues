@@ -11,7 +11,7 @@ Simple task tracking for day-to-day work.
 ### Next Up
 
 - [ ] **Implement splitting and groups** - Splitting transaction between groups
-- [ ] **Add expense categories** - Food, Transport, Entertainment, etc.
+- [ ] **Add due categories** - Food, Transport, Entertainment, etc.
 - [ ] **Improve UI** - Better styling and user experience
 
 ## ✅ Done
@@ -37,7 +37,7 @@ Simple task tracking for day-to-day work.
 ### Start
 
 - [x] Initial project setup with Expo Routerz
-- [x] Basic expense splitting functionality
+- [x] Basic dues tracking functionality
 - [x] Database schema design
 - [x] UI component library setup
 - [x] Basic navigation structure
@@ -61,7 +61,7 @@ Simple task tracking for day-to-day work.
 
 ### Short Term (Next 2 weeks)
 
-- [ ] Add expense categories
+- [ ] Add due categories
 - [ ] Improve form validation
 - [ ] Add confirmation dialogs
 

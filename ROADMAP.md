@@ -11,8 +11,8 @@ Simple planning for upcoming features and improvements.
 ### Soon (Next Month)
 
 - [ ] **Improve UI/UX** - Better user experience and navigation
-- [ ] **Add data export** - Export expenses to CSV
-- [ ] **Add expense categories** - Basic predefined categories (Food, Transport, etc.)
+- [ ] **Add data export** - Export dues to CSV
+- [ ] **Add due categories** - Basic predefined categories (Food, Transport, etc.)
 
 ### Future Ideas
 
@@ -50,7 +50,7 @@ _Keep it simple, add more as the project grows._
 
   - User profiles and authentication
   - Friend/contact management
-  - Shared expense groups
+  - Shared dues groups
 
 - [ ] **Notifications & Reminders**
 
@@ -69,11 +69,11 @@ _Keep it simple, add more as the project grows._
 
 #### Features
 
-- [ ] **Smart Expense Splitting**
+- [ ] **Smart Dues Management**
 
-  - AI-powered expense categorization
+  - AI-powered dues categorization
   - Smart bill scanning (OCR)
-  - Automatic expense detection
+  - Automatic dues detection
 
 - [ ] **Analytics & Insights**
 
@@ -83,7 +83,7 @@ _Keep it simple, add more as the project grows._
 
 - [ ] **Multi-Currency Support**
   - Currency conversion
-  - Travel expense management
+  - Travel dues management
   - Regional payment methods
 
 ## 🔄 Ongoing Initiatives
@@ -113,9 +113,9 @@ _Keep it simple, add more as the project grows._
 
 ### High Priority
 
-- [ ] Expense receipt photo attachment
-- [ ] Recurring expense support
-- [ ] Group expense templates
+- [ ] Dues receipt photo attachment
+- [ ] Recurring dues support
+- [ ] Group dues templates
 - [ ] Offline mode support
 
 ### Medium Priority

@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-**dues** is a React Native/Expo application designed for splitting expenses and managing shared costs among multiple people. It leverages a modern tech stack to provide a cross-platform experience (iOS, Android, Web).
+**dues** is a React Native/Expo application designed for tracking dues, credits, and debits between people. It leverages a modern tech stack to provide a cross-platform experience (iOS, Android, Web).
 
 ### Tech Stack
 
@@ -19,7 +19,7 @@
 
 ## Project Overview
 
-- This is a TypeScript-based mobile app for tracking and splitting transactions between people.
+- This is a TypeScript-based mobile app for tracking dues and credits between people.
 - The project uses Expo, React Native, Drizzle ORM, NativeWind (Tailwind CSS for React Native), and follows strict TypeScript settings.
 
 ## User Preferences

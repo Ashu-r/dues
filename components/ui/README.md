@@ -96,7 +96,7 @@ A component to display when no data is available.
 ```tsx
 <EmptyState
   title="No users yet"
-  message="Add your first user to start tracking expenses"
+  message="Add your first user to start tracking dues"
 />
 ```
 

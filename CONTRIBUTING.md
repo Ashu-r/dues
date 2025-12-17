@@ -39,7 +39,7 @@ type(scope): description
 ### Examples
 
 ```
-feat(expenses): add expense splitting calculation
+feat(dues): add due creation flow
 fix(ui): resolve button alignment issue
 docs(readme): update installation instructions
 ```

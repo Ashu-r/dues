@@ -67,7 +67,7 @@ export default function Tab() {
           !loading ? (
             <EmptyState
               title="No users yet"
-              message="Add your first user to start tracking expenses"
+              message="Add your first user to start tracking dues"
             />
           ) : null
         }
