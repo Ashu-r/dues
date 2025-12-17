@@ -63,6 +63,20 @@
   - Be exported from `components/ui/index.ts`
 - **Styling consistency**: Use the established design tokens (colors, spacing, typography) from existing components
 
+## Typography Guidelines
+
+- **NEVER use raw `Text` from `react-native`** - Always use typography components for proper theming and consistency
+- **Use Typography components** from `@/components/ui/Typography`:
+  - `TextPrimary` - Main text content (gray-900 light / gray-100 dark)
+  - `TextSecondary` - Secondary/descriptive text (gray-500 light / gray-400 dark)
+  - `TextMuted` - Subtle/disabled text (gray-400 light / gray-500 dark)
+  - `TextLink` - Clickable link text (blue-500 light / blue-400 dark)
+  - `H1` - Large headings (2xl bold)
+  - `H2` - Section headings (xl bold)
+- **Import pattern**: `import { TextPrimary, TextSecondary, TextLink, H1 } from '@/components/ui';`
+- **For special cases** requiring custom colors (e.g., colored balance amounts, toast messages), use `Text` from `@/components/Themed` which auto-applies theme colors, then override with `style={{ color: ... }}`
+- **Avoid inline style colors** when possible - prefer the semantic typography components
+
 ## Comments & Documentation
 
 - Add comments only where necessary for clarity. Avoid redundant or obvious comments.

@@ -1,7 +1,8 @@
 import { View } from '@/components/Themed';
+import { TextPrimary, TextSecondary } from '@/components/ui/Typography';
 import { useThemeColors } from '@/components/useThemeColor';
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, Text } from 'react-native';
+import { Pressable } from 'react-native';
 
 /**
  * SettingsItem - A reusable settings row component
@@ -53,19 +54,9 @@ export function SettingsItem({
     >
       <View className="mr-3 bg-transparent">{leftIcon}</View>
       <View className="flex-1 bg-transparent">
-        <Text
-          className="text-base font-medium"
-          style={{ color: colors.textPrimary }}
-        >
-          {title}
-        </Text>
+        <TextPrimary className="text-base font-medium">{title}</TextPrimary>
         {subtitle && (
-          <Text
-            className="mt-0.5 text-sm"
-            style={{ color: colors.textSecondary }}
-          >
-            {subtitle}
-          </Text>
+          <TextSecondary className="mt-0.5 text-sm">{subtitle}</TextSecondary>
         )}
       </View>
       {rightElement && (

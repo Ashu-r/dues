@@ -1,5 +1,5 @@
 import { View } from '@/components/Themed';
-import { H2 } from '@/components/ui/Typography';
+import { H2, TextPrimary, TextSecondary } from '@/components/ui/Typography';
 import { useColorScheme } from '@/components/useColorScheme';
 import { useThemeColors } from '@/components/useThemeColor';
 import { CURRENCIES, CurrencyConfig } from '@/utils/settings';
@@ -86,18 +86,12 @@ export function CurrencyPickerModal({
                   </Text>
                 </View>
                 <View className="flex-1 bg-transparent">
-                  <Text
-                    className="text-base font-medium"
-                    style={{ color: colors.textPrimary }}
-                  >
+                  <TextPrimary className="text-base font-medium">
                     {currency.name}
-                  </Text>
-                  <Text
-                    className="text-sm"
-                    style={{ color: colors.textSecondary }}
-                  >
+                  </TextPrimary>
+                  <TextSecondary className="text-sm">
                     {currency.code}
-                  </Text>
+                  </TextSecondary>
                 </View>
                 {selectedCurrency.code === currency.code && (
                   <Ionicons

@@ -1,5 +1,6 @@
+import { Text } from '@/components/Themed';
 import React from 'react';
-import { Text, View, ViewStyle } from 'react-native';
+import { View, ViewStyle } from 'react-native';
 
 interface UserAvatarProps {
   name?: string | null;

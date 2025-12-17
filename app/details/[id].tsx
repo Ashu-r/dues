@@ -7,6 +7,13 @@ import {
   LoadingState,
   useToast,
 } from '@/components/ui';
+import {
+  H1,
+  TextLink,
+  TextMuted,
+  TextPrimary,
+  TextSecondary,
+} from '@/components/ui/Typography';
 import { useThemeColors } from '@/components/useThemeColor';
 import { useThemeHeader } from '@/components/useThemeHeader';
 import { usersTable } from '@/db/schema';
@@ -179,12 +186,7 @@ export default function DetailsScreen() {
         <Card>
           <View className="flex-row items-center justify-between">
             <View className="flex-1">
-              <Text
-                className="mb-2 text-2xl font-bold"
-                style={{ color: colors.textPrimary }}
-              >
-                {user.name}
-              </Text>
+              <H1 className="mb-2">{user.name}</H1>
             </View>
             <Pressable onPress={handleDeleteUser} hitSlop={8}>
               <AntDesign
@@ -198,26 +200,19 @@ export default function DetailsScreen() {
           </View>
           <View className="mt-1 items-center space-y-1">
             {user.email && (
-              <Text className="text-sm" style={{ color: colors.textSecondary }}>
-                {user.email}
-              </Text>
+              <TextSecondary className="text-sm">{user.email}</TextSecondary>
             )}
             {user.mobile && (
-              <Text className="text-sm" style={{ color: colors.textSecondary }}>
-                {user.mobile}
-              </Text>
+              <TextSecondary className="text-sm">{user.mobile}</TextSecondary>
             )}
           </View>
         </Card>
 
         {/* Balance Summary Card */}
         <Card>
-          <Text
-            className="mb-3 text-center text-lg font-semibold"
-            style={{ color: colors.textPrimary }}
-          >
+          <TextPrimary className="mb-3 text-center text-lg font-semibold">
             Balance Summary
-          </Text>
+          </TextPrimary>
 
           {relationship && (
             <View>
@@ -258,19 +253,13 @@ export default function DetailsScreen() {
 
         {/* Recent Transactions */}
         <Card className="mb-8 p-0">
-          <Text
-            className="p-4 text-lg font-semibold"
-            style={{ color: colors.textPrimary }}
-          >
+          <TextPrimary className="p-4 text-lg font-semibold">
             Recent Transactions
-          </Text>
+          </TextPrimary>
           {dues.length === 0 ? (
-            <Text
-              className="py-4 text-center"
-              style={{ color: colors.textMuted }}
-            >
+            <TextMuted className="py-4 text-center">
               No dues between you and {user.name}
-            </Text>
+            </TextMuted>
           ) : (
             dues
               .slice(0, 5)
@@ -291,9 +280,7 @@ export default function DetailsScreen() {
               className="my-3"
               onPress={() => router.push(`/details/all-dues?id=${userId}`)}
             >
-              <Text className="text-center" style={{ color: colors.textLink }}>
-                View All Dues
-              </Text>
+              <TextLink className="text-center">View All Dues</TextLink>
             </Pressable>
           )}
         </Card>

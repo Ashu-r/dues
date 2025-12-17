@@ -7,6 +7,7 @@ import {
   SettingsItem,
 } from '@/components/settings';
 import { Card, TextSecondary, useToast } from '@/components/ui';
+import { H1 } from '@/components/ui/Typography';
 import { useColorScheme } from '@/components/useColorScheme';
 import { useThemeColors } from '@/components/useThemeColor';
 import { DEVELOPER_EMAIL } from '@/constants/AppConfig';
@@ -18,7 +19,7 @@ import {
 import { CurrencyConfig } from '@/utils/settings';
 import * as Linking from 'expo-linking';
 import { useCallback, useEffect, useState } from 'react';
-import { Appearance, Image, Pressable, ScrollView, Text } from 'react-native';
+import { Appearance, Image, Pressable, ScrollView } from 'react-native';
 
 export default function SettingsScreen() {
   const currentScheme = useColorScheme();
@@ -232,12 +233,7 @@ export default function SettingsScreen() {
                 className="mb-3 h-20 w-20 rounded-2xl"
                 resizeMode="contain"
               />
-              <Text
-                className="text-xl font-bold"
-                style={{ color: colors.textPrimary }}
-              >
-                Dues
-              </Text>
+              <H1>Dues</H1>
               <TextSecondary className="mt-4 text-center text-sm">
                 Track your dues with ease..{'\n'}Made with ❤️ by Ashur
               </TextSecondary>

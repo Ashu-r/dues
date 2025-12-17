@@ -1,10 +1,9 @@
 import { View } from '@/components/Themed';
-import { TextSecondary } from '@/components/ui';
-import { H2 } from '@/components/ui/Typography';
+import { H2, TextPrimary, TextSecondary } from '@/components/ui/Typography';
 import { useColorScheme } from '@/components/useColorScheme';
 import { useThemeColors } from '@/components/useThemeColor';
 import { Ionicons } from '@expo/vector-icons';
-import { Modal, Pressable, Text, TouchableOpacity } from 'react-native';
+import { Modal, Pressable, TouchableOpacity } from 'react-native';
 
 /**
  * ExportOptionsModal - Modal for selecting export format and action
@@ -137,12 +136,8 @@ function ExportOption({
           />
         </View>
         <View className="flex-1 bg-transparent">
-          <Text className="font-semibold" style={{ color: colors.textPrimary }}>
-            {title}
-          </Text>
-          <Text className="text-sm" style={{ color: colors.textSecondary }}>
-            {subtitle}
-          </Text>
+          <TextPrimary className="font-semibold">{title}</TextPrimary>
+          <TextSecondary className="text-sm">{subtitle}</TextSecondary>
         </View>
       </View>
 
@@ -153,12 +148,7 @@ function ExportOption({
           style={{ backgroundColor: isDark ? '#1f2937' : '#f3f4f6' }}
         >
           <Ionicons name="share-outline" size={16} color={colors.textPrimary} />
-          <Text
-            className="ml-2 font-medium"
-            style={{ color: colors.textPrimary }}
-          >
-            Share
-          </Text>
+          <TextPrimary className="ml-2 font-medium">Share</TextPrimary>
         </TouchableOpacity>
         <TouchableOpacity
           onPress={onSave}
@@ -166,12 +156,7 @@ function ExportOption({
           style={{ backgroundColor: isDark ? '#1f2937' : '#f3f4f6' }}
         >
           <Ionicons name="save-outline" size={16} color={colors.textPrimary} />
-          <Text
-            className="ml-2 font-medium"
-            style={{ color: colors.textPrimary }}
-          >
-            Save
-          </Text>
+          <TextPrimary className="ml-2 font-medium">Save</TextPrimary>
         </TouchableOpacity>
       </View>
     </View>

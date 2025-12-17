@@ -54,3 +54,13 @@ export function H2({ className, style, ...props }: ThemedTextProps) {
     />
   );
 }
+
+export function TextLink({ className, style, ...props }: ThemedTextProps) {
+  return (
+    <Text
+      className={`text-blue-500 dark:text-blue-400 ${className || ''}`}
+      style={style}
+      {...props}
+    />
+  );
+}

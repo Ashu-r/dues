@@ -1,3 +1,4 @@
+import { Text } from '@/components/Themed';
 import React, {
   createContext,
   useCallback,
@@ -5,7 +6,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { Pressable, Text } from 'react-native';
+import { Pressable } from 'react-native';
 import Animated, { FadeInDown, FadeOutUp } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
