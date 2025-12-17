@@ -10,7 +10,7 @@ import { usePaginatedData } from '@/components/usePaginatedData';
 import { useThemeColors } from '@/components/useThemeColor';
 import { usersTable } from '@/db/schema';
 import { getAllUsers } from '@/utils/data/user';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, FlatList } from 'react-native';
 
@@ -30,7 +30,14 @@ export default function Tab() {
     loading,
     loadingMore,
     loadMore,
+    refresh,
   } = usePaginatedData<typeof usersTable.$inferSelect>(fetchUsersFunction);
+
+  useFocusEffect(
+    useCallback(() => {
+      refresh();
+    }, [refresh]),
+  );
 
   return (
     <View
