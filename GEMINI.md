@@ -1,10 +1,5 @@
 # dues
 
-### Instructions
-
-- Before each decision, ask user first what to do, give some options.
-- For implementations, give user options on what to do
-
 ## Project Overview
 
 **dues** is a React Native/Expo application designed for splitting expenses and managing shared costs among multiple people. It leverages a modern tech stack to provide a cross-platform experience (iOS, Android, Web).
