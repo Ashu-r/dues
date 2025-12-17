@@ -1,3 +1,4 @@
+import { useCurrency } from '@/components/SettingsContext';
 import { View } from '@/components/Themed';
 import {
   CurrencyPickerModal,
@@ -14,7 +15,7 @@ import {
   exportTransactionsCSV,
   saveToDevice,
 } from '@/utils/exportData';
-import { CurrencyConfig, getCurrency, setCurrency } from '@/utils/settings';
+import { CurrencyConfig } from '@/utils/settings';
 import * as Linking from 'expo-linking';
 import { useCallback, useEffect, useState } from 'react';
 import { Appearance, Image, Pressable, ScrollView, Text } from 'react-native';
@@ -23,24 +24,11 @@ export default function SettingsScreen() {
   const currentScheme = useColorScheme();
   const colors = useThemeColors();
   const [isDark, setIsDark] = useState(currentScheme === 'dark');
-  const [selectedCurrency, setSelectedCurrency] = useState<CurrencyConfig>({
-    code: 'INR',
-    symbol: '₹',
-    name: 'Indian Rupee',
-  });
+  const { currency: selectedCurrency, setCurrency } = useCurrency();
   const [showCurrencyPicker, setShowCurrencyPicker] = useState(false);
   const [showExportOptions, setShowExportOptions] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
   const { showToast } = useToast();
-
-  // Load saved currency on mount
-  useEffect(() => {
-    const loadCurrency = async () => {
-      const currency = await getCurrency();
-      setSelectedCurrency(currency);
-    };
-    loadCurrency();
-  }, []);
 
   useEffect(() => {
     setIsDark(currentScheme === 'dark');
@@ -56,11 +44,10 @@ export default function SettingsScreen() {
   const handleCurrencySelect = useCallback(
     async (currency: CurrencyConfig) => {
       await setCurrency(currency);
-      setSelectedCurrency(currency);
       setShowCurrencyPicker(false);
       showToast(`Currency set to ${currency.name}`, 'success');
     },
-    [showToast],
+    [setCurrency, showToast],
   );
 
   const handleExport = async (

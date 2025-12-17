@@ -1,3 +1,4 @@
+import { useCurrency } from '@/components/SettingsContext';
 import { Text, View } from '@/components/Themed';
 import { useThemeColors } from '@/components/useThemeColor';
 import { formatAmount } from '@/utils/data/dues';
@@ -17,10 +18,13 @@ const BalanceDisplay = ({
   label,
   isPositive,
   showCurrency = true,
-  currency = '₹',
+  currency: currencyOverride,
   size = 'medium',
 }: BalanceDisplayProps) => {
   const colors = useThemeColors();
+  const { currency: appCurrency } = useCurrency();
+
+  const currencySymbol = currencyOverride ?? appCurrency.symbol;
 
   const getColor = () => {
     if (isPositive === undefined) return colors.balanceNeutral;
@@ -55,7 +59,7 @@ const BalanceDisplay = ({
         className={`font-bold ${getTextSize()}`}
         style={{ color: getColor() }}
       >
-        {showCurrency && currency}
+        {showCurrency && currencySymbol}
         {formatCurrencyAmount(amount)}
       </Text>
     </View>

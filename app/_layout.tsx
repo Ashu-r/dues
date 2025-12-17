@@ -19,6 +19,7 @@ import { useColorScheme } from '@/components/useColorScheme';
 import { useThemeColors } from '@/components/useThemeColor';
 import db from '@/drizzle/db';
 
+import { SettingsProvider } from '@/components/SettingsContext';
 import logger from '@/utils/logger';
 import SpaceMono from '../assets/fonts/SpaceMono-Regular.ttf';
 
@@ -72,9 +73,11 @@ export default function RootLayout() {
   }
 
   return (
-    <ToastProvider>
-      <RootLayoutNav />
-    </ToastProvider>
+    <SettingsProvider>
+      <ToastProvider>
+        <RootLayoutNav />
+      </ToastProvider>
+    </SettingsProvider>
   );
 }
 

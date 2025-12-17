@@ -1,3 +1,4 @@
+import { useCurrency } from '@/components/SettingsContext';
 import { Text, View } from '@/components/Themed';
 import { useThemeColors } from '@/components/useThemeColor';
 import { formatAmount, parseAmount } from '@/utils/data/dues';
@@ -15,7 +16,8 @@ const StyledText = styled(Text);
 const StyledTextInput = styled(TextInput);
 
 interface CurrencyInputControllerProps<T extends FieldValues>
-  extends UseControllerProps<T>,
+  extends
+    UseControllerProps<T>,
     Omit<TextInputProps, 'onChangeText' | 'onBlur' | 'value' | 'defaultValue'> {
   label?: string;
 }
@@ -29,6 +31,7 @@ function CurrencyInputController<T extends FieldValues>({
   ...props
 }: CurrencyInputControllerProps<T>): React.ReactElement {
   const colors = useThemeColors();
+  const { currency } = useCurrency();
   const [displayValue, setDisplayValue] = useState('');
 
   const {
@@ -117,7 +120,7 @@ function CurrencyInputController<T extends FieldValues>({
           className="absolute left-2 top-2 text-base"
           style={{ color: colors.textMuted }}
         >
-          ₹
+          {currency.symbol}
         </StyledText>
       </StyledView>
       {error && (
