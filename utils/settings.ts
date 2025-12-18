@@ -67,3 +67,37 @@ export const formatCurrency = (
   const mainUnit = amount / 100;
   return `${currency.symbol}${mainUnit.toFixed(2)}`;
 };
+
+// Theme configuration
+export type ThemePreference = 'light' | 'dark' | 'system';
+
+const THEME_KEY = '@dues_theme';
+
+export const DEFAULT_THEME: ThemePreference = 'system';
+
+/**
+ * Get the currently saved theme preference
+ */
+export const getTheme = async (): Promise<ThemePreference> => {
+  try {
+    const stored = await AsyncStorage.getItem(THEME_KEY);
+    if (stored && ['light', 'dark', 'system'].includes(stored)) {
+      return stored as ThemePreference;
+    }
+    return DEFAULT_THEME;
+  } catch (error) {
+    logger.warn('Failed to load theme preference:', error);
+    return DEFAULT_THEME;
+  }
+};
+
+/**
+ * Save theme preference
+ */
+export const setTheme = async (theme: ThemePreference): Promise<void> => {
+  try {
+    await AsyncStorage.setItem(THEME_KEY, theme);
+  } catch (error) {
+    logger.warn('Failed to save theme preference:', error);
+  }
+};

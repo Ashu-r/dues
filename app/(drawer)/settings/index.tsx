@@ -1,4 +1,4 @@
-import { useCurrency } from '@/components/SettingsContext';
+import { useCurrency, useTheme } from '@/components/SettingsContext';
 import { View } from '@/components/Themed';
 import {
   CurrencyPickerModal,
@@ -18,28 +18,36 @@ import {
 } from '@/utils/exportData';
 import { CurrencyConfig } from '@/utils/settings';
 import * as Linking from 'expo-linking';
-import { useCallback, useEffect, useState } from 'react';
-import { Appearance, Image, Pressable, ScrollView } from 'react-native';
+import { useCallback, useState } from 'react';
+import { Image, ScrollView } from 'react-native';
 
 export default function SettingsScreen() {
   const currentScheme = useColorScheme();
   const colors = useThemeColors();
-  const [isDark, setIsDark] = useState(currentScheme === 'dark');
+  const { theme, setTheme } = useTheme();
   const { currency: selectedCurrency, setCurrency } = useCurrency();
   const [showCurrencyPicker, setShowCurrencyPicker] = useState(false);
   const [showExportOptions, setShowExportOptions] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
   const { showToast } = useToast();
 
-  useEffect(() => {
-    setIsDark(currentScheme === 'dark');
-  }, [currentScheme]);
+  // Determine if the current display is dark mode
+  const isDark = currentScheme === 'dark';
 
-  const toggleTheme = () => {
-    const newScheme = isDark ? 'light' : 'dark';
-    Appearance.setColorScheme(newScheme);
-    setIsDark(!isDark);
-    showToast(`Switched to ${newScheme} mode`, 'success');
+  const toggleTheme = async () => {
+    // Cycle through: system -> light -> dark -> system
+    let newTheme: 'light' | 'dark' | 'system';
+    if (theme === 'system') {
+      newTheme = 'light';
+    } else if (theme === 'light') {
+      newTheme = 'dark';
+    } else {
+      newTheme = 'system';
+    }
+    await setTheme(newTheme);
+    const modeLabel =
+      newTheme === 'system' ? 'system default' : `${newTheme} mode`;
+    showToast(`Switched to ${modeLabel}`, 'success');
   };
 
   const handleCurrencySelect = useCallback(
@@ -113,33 +121,30 @@ export default function SettingsScreen() {
           <Card margin="none" padding="none" shadow={false}>
             <SettingsItem
               title="Theme"
-              subtitle={isDark ? 'Dark mode' : 'Light mode'}
+              subtitle={
+                theme === 'system'
+                  ? 'System default'
+                  : theme === 'dark'
+                    ? 'Dark mode'
+                    : 'Light mode'
+              }
               leftIcon={
                 <IconBox
-                  name={isDark ? 'moon' : 'sunny'}
+                  name={
+                    theme === 'system'
+                      ? 'phone-portrait-outline'
+                      : isDark
+                        ? 'moon'
+                        : 'sunny'
+                  }
                   bgLight="#dbeafe"
                   bgDark="#1e3a5f"
                   iconLight="#2563eb"
                   iconDark="#60a5fa"
                 />
               }
-              rightElement={
-                <Pressable
-                  onPress={toggleTheme}
-                  className="h-8 w-14 justify-center rounded-full p-1"
-                  style={{
-                    backgroundColor: isDark ? '#3b82f6' : '#d1d5db',
-                  }}
-                >
-                  <View
-                    className="h-6 w-6 rounded-full shadow-sm"
-                    style={{
-                      backgroundColor: '#fff',
-                      transform: [{ translateX: isDark ? 24 : 0 }],
-                    }}
-                  />
-                </Pressable>
-              }
+              showChevron
+              onPress={toggleTheme}
               isLast
             />
           </Card>
