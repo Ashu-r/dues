@@ -186,7 +186,7 @@ export default function DetailsScreen() {
         <Card>
           <View className="flex-row items-center justify-between">
             <View className="flex-1">
-              <H1 className="mb-2">{user.name}</H1>
+              <H1>{user.name}</H1>
             </View>
             <Pressable onPress={handleDeleteUser} hitSlop={8}>
               <AntDesign

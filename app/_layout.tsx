@@ -9,7 +9,7 @@ import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import 'react-native-reanimated';
 
 import migrations from '../drizzle/migrations';
@@ -20,6 +20,7 @@ import { useThemeColors } from '@/components/useThemeColor';
 import db from '@/drizzle/db';
 
 import { SettingsProvider } from '@/components/SettingsContext';
+import Colors from '@/constants/Colors';
 import logger from '@/utils/logger';
 import SpaceMono from '../assets/fonts/SpaceMono-Regular.ttf';
 
@@ -85,8 +86,23 @@ function RootLayoutNav() {
   const colorScheme = useColorScheme();
   const colors = useThemeColors();
 
+  // Custom theme with proper background colors to prevent white flash during navigation
+  const navigationTheme = useMemo(
+    () => ({
+      ...(colorScheme === 'dark' ? DarkTheme : DefaultTheme),
+      colors: {
+        ...(colorScheme === 'dark' ? DarkTheme.colors : DefaultTheme.colors),
+        background:
+          colorScheme === 'dark'
+            ? Colors.dark.screenBackground
+            : Colors.light.screenBackground,
+      },
+    }),
+    [colorScheme],
+  );
+
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+    <ThemeProvider value={navigationTheme}>
       <StatusBar
         style="light"
         translucent={false}
@@ -99,6 +115,7 @@ function RootLayoutNav() {
           headerTitleStyle: {
             fontWeight: 'bold',
           },
+          contentStyle: { backgroundColor: colors.screenBackground },
         }}
       >
         <Stack.Screen name="(drawer)" options={{ headerShown: false }} />
