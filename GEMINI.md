@@ -79,8 +79,9 @@
 
 ## Comments & Documentation
 
-- Add comments only where necessary for clarity. Avoid redundant or obvious comments.
-- Use JSDoc for function and component documentation if the logic is non-trivial.
+- **Strictly minimal comments**: Only add comments for complex or non-obvious logic. Do NOT add comments that simply restate the code.
+- **No redundant JSDoc**: Avoid JSDoc for simple functions where the name and types explain the purpose.
+- **Self-documenting code**: Prefer clear variable and function names over comments.
 
 ## File & Folder Guidelines
 

@@ -23,8 +23,9 @@ const StyledText = styled(Text);
 const StyledPressable = styled(Pressable);
 const StyledTouchableOpacity = styled(TouchableOpacity);
 
-interface UserPickerControllerProps<T extends FieldValues>
-  extends UseControllerProps<T> {
+interface UserPickerControllerProps<
+  T extends FieldValues,
+> extends UseControllerProps<T> {
   label?: string;
   placeholder?: string;
   excludeUserId?: number; // User ID to exclude from the list (e.g., payer can't be same as receiver)

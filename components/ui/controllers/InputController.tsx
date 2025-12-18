@@ -14,7 +14,8 @@ const StyledText = styled(Text);
 const StyledTextInput = styled(TextInput);
 
 interface InputControllerProps<T extends FieldValues>
-  extends UseControllerProps<T>,
+  extends
+    UseControllerProps<T>,
     Omit<TextInputProps, 'onChangeText' | 'onBlur' | 'value' | 'defaultValue'> {
   label?: string;
 }

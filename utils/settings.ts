@@ -1,7 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import logger from './logger';
 
-// Currency configuration
 export interface CurrencyConfig {
   code: string;
   symbol: string;
@@ -24,15 +23,12 @@ const CURRENCY_KEY = '@dues_currency';
 
 export const DEFAULT_CURRENCY: CurrencyConfig = CURRENCIES[0]; // INR
 
-/**
- * Get the currently saved currency preference
- */
 export const getCurrency = async (): Promise<CurrencyConfig> => {
   try {
     const stored = await AsyncStorage.getItem(CURRENCY_KEY);
     if (stored) {
       const parsed = JSON.parse(stored);
-      // Validate that the stored currency is still in our list
+
       const found = CURRENCIES.find((c) => c.code === parsed.code);
       if (found) {
         return found;
@@ -45,9 +41,6 @@ export const getCurrency = async (): Promise<CurrencyConfig> => {
   }
 };
 
-/**
- * Save currency preference
- */
 export const setCurrency = async (currency: CurrencyConfig): Promise<void> => {
   try {
     await AsyncStorage.setItem(CURRENCY_KEY, JSON.stringify(currency));
@@ -56,9 +49,6 @@ export const setCurrency = async (currency: CurrencyConfig): Promise<void> => {
   }
 };
 
-/**
- * Format amount with the given currency symbol
- */
 export const formatCurrency = (
   amount: number,
   currency: CurrencyConfig,
@@ -68,16 +58,12 @@ export const formatCurrency = (
   return `${currency.symbol}${mainUnit.toFixed(2)}`;
 };
 
-// Theme configuration
 export type ThemePreference = 'light' | 'dark' | 'system';
 
 const THEME_KEY = '@dues_theme';
 
 export const DEFAULT_THEME: ThemePreference = 'system';
 
-/**
- * Get the currently saved theme preference
- */
 export const getTheme = async (): Promise<ThemePreference> => {
   try {
     const stored = await AsyncStorage.getItem(THEME_KEY);
@@ -91,9 +77,6 @@ export const getTheme = async (): Promise<ThemePreference> => {
   }
 };
 
-/**
- * Save theme preference
- */
 export const setTheme = async (theme: ThemePreference): Promise<void> => {
   try {
     await AsyncStorage.setItem(THEME_KEY, theme);
