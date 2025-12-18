@@ -100,11 +100,29 @@ function CurrencyInputController<T extends FieldValues>({
       {label && (
         <StyledText className="mb-1 text-base font-bold">{label}</StyledText>
       )}
-      <StyledView className="relative">
-        <StyledTextInput
-          className="rounded-md border p-2 pl-8 text-base"
+      <View
+        className="flex-row items-center rounded-md border"
+        style={{
+          borderColor: error ? colors.balanceNegative : colors.listItemBorder,
+        }}
+      >
+        <View
+          className="px-3 py-2"
           style={{
-            borderColor: error ? colors.balanceNegative : colors.listItemBorder,
+            backgroundColor: colors.listItemBorder,
+          }}
+        >
+          <StyledText
+            className="text-base font-semibold"
+            style={{ color: colors.textPrimary }}
+          >
+            {currency.symbol}
+          </StyledText>
+        </View>
+
+        <StyledTextInput
+          className="flex-1 rounded-r-md"
+          style={{
             backgroundColor: colors.listItemBackground,
             color: colors.textPrimary,
           }}
@@ -116,13 +134,7 @@ function CurrencyInputController<T extends FieldValues>({
           keyboardType="decimal-pad"
           {...props}
         />
-        <StyledText
-          className="absolute left-2 top-2 text-base"
-          style={{ color: colors.textMuted }}
-        >
-          {currency.symbol}
-        </StyledText>
-      </StyledView>
+      </View>
       {error && (
         <StyledText
           className="mt-1 text-sm"
