@@ -1,0 +1,32 @@
+name: Production Build & Submit
+
+on:
+  push:
+    branches:
+      - main # Or 'master' depending on your default branch
+
+jobs:
+  build_and_submit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 🏗 Checkout repository
+        uses: actions/checkout@v4
+
+      - name: 🏗 Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18.x
+          cache: 'npm'
+
+      - name: 🏗 Setup EAS
+        uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: 📦 Install dependencies
+        run: npm ci
+
+      - name: 🚀 Build and Submit to Play Store
+        run: |
+          eas build --platform android --profile production --auto-submit --non-interactive
