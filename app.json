@@ -4,7 +4,7 @@
     "slug": "dues",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon2.png",
+    "icon": "./assets/images/icon.png",
     "scheme": "myapp",
     "androidStatusBar": {
       "backgroundColor": "#1976D2",
@@ -13,7 +13,7 @@
     },
     "userInterfaceStyle": "automatic",
     "splash": {
-      "image": "./assets/images/icon2.png",
+      "image": "./assets/images/icon.png",
       "resizeMode": "contain",
       "backgroundColor": "#111827"
     },
@@ -22,7 +22,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/images/adaptive-icon.png",
+        "foregroundImage": "./assets/images/icon.png",
         "backgroundColor": "#111827"
       },
       "package": "dev.ashur.dues"
@@ -30,7 +30,7 @@
     "web": {
       "bundler": "metro",
       "output": "static",
-      "favicon": "./assets/images/icon2.png"
+      "favicon": "./assets/images/icon.png"
     },
     "plugins": ["expo-router", "expo-sqlite", "expo-font", "expo-web-browser"],
     "experiments": {

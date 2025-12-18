@@ -186,7 +186,7 @@ export default function SettingsScreen() {
           <Card margin="none" padding="medium" shadow={false}>
             <View className="items-center bg-transparent py-4">
               <Image
-                source={require('@/assets/images/icon2.png')}
+                source={require('@/assets/images/icon.png')}
                 className="mb-3 h-20 w-20 rounded-2xl"
                 resizeMode="contain"
               />
