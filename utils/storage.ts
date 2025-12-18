@@ -20,7 +20,7 @@ const createStorage = <T>(key: string) => {
   const removeData = async () => {
     try {
       await AsyncStorage.removeItem(key);
-    } catch (e) {
+    } catch {
       // remove error
     }
   };

@@ -1,0 +1,237 @@
+import { View } from '@/components/Themed';
+import { addDueWithValidation, getDueById, updateDue } from '@/utils/data/dues';
+import { getUser, User } from '@/utils/data/user';
+import logger from '@/utils/logger';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import React, { useCallback, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { useColorScheme } from 'react-native';
+import Button from './Button';
+import CurrencyInputController from './controllers/CurrencyInputController';
+import InputController from './controllers/InputController';
+import { useToast } from './Toast';
+import { TextMuted, TextPrimary, TextSecondary } from './Typography';
+import UserAvatar from './UserAvatar';
+
+type TransactionType = 'paid' | 'received';
+
+interface DueFormData {
+  otherUserId: number;
+  transactionType: TransactionType;
+  amount: number;
+  description: string;
+}
+
+interface DueFormProps {
+  appUserId: number;
+  preFilledOtherUserId?: number;
+}
+
+export default function DueForm({
+  appUserId,
+  preFilledOtherUserId,
+}: DueFormProps) {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [paidToUser, setPaidToUser] = useState<User | null>(null);
+  const colorScheme = useColorScheme();
+  const isDark = colorScheme === 'dark';
+
+  const { userId, editId } = useLocalSearchParams();
+  const { showToast } = useToast();
+
+  const { control, handleSubmit, watch, setValue } = useForm<DueFormData>({
+    defaultValues: {
+      otherUserId: preFilledOtherUserId,
+      transactionType: 'paid',
+      amount: 0,
+      description: '',
+    },
+  });
+
+  const loadData = useCallback(async () => {
+    if (userId) {
+      const userData = await getUser(parseInt(userId as string));
+      setPaidToUser(userData);
+    }
+
+    // If editId provided, load existing due and prefill form
+    if (editId) {
+      const due = await getDueById(parseInt(editId as string));
+      if (due) {
+        // Determine transaction type relative to appUserId
+        const transactionType: TransactionType =
+          due.payer === appUserId ? 'paid' : 'received';
+
+        setValue(
+          'otherUserId',
+          due.payer === appUserId ? due.receiver! : due.payer!,
+        );
+        setValue('transactionType', transactionType);
+        setValue('amount', due.amount);
+        setValue('description', due.description || '');
+
+        // Also set paidToUser for avatar header
+        const otherUserId =
+          due.payer === appUserId ? due.receiver! : due.payer!;
+        const otherUser = await getUser(otherUserId);
+        setPaidToUser(otherUser);
+      }
+    }
+  }, [userId, editId, appUserId, setValue]);
+
+  useFocusEffect(
+    useCallback(() => {
+      loadData();
+    }, [loadData]),
+  );
+
+  const transactionType = watch('transactionType');
+
+  const onSubmit = async (data: DueFormData) => {
+    setIsSubmitting(true);
+    try {
+      // Map payer/receiver based on transaction type
+      const payer =
+        data.transactionType === 'paid' ? appUserId : data.otherUserId;
+      const receiver =
+        data.transactionType === 'paid' ? data.otherUserId : appUserId;
+
+      if (editId) {
+        // Update existing due
+        const updated = await updateDue(parseInt(editId as string), {
+          payer,
+          receiver,
+          amount: data.amount,
+          description: data.description || undefined,
+        });
+
+        if (updated) {
+          showToast('Transaction updated successfully!', 'success');
+          router.back();
+        } else {
+          showToast('Failed to update transaction. Please try again.', 'error');
+        }
+      } else {
+        const result = await addDueWithValidation(
+          payer,
+          receiver,
+          data.amount,
+          data.description || undefined,
+        );
+
+        if (result) {
+          showToast('Transaction created successfully!', 'success');
+          router.back();
+        } else {
+          showToast('Failed to create transaction. Please try again.', 'error');
+        }
+      }
+    } catch (error) {
+      logger.error('Error creating transaction:', error);
+      showToast(
+        error instanceof Error ? error.message : 'Failed to create transaction',
+        'error',
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <View className="h-full p-4">
+      <View
+        className="mb-4 flex-row items-center rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800"
+        style={{ minHeight: 64 }}
+      >
+        {/* Avatar/Icon */}
+        <UserAvatar
+          name={paidToUser?.name}
+          size={48}
+          style={{ marginRight: 16, overflow: 'hidden' }}
+        />
+        {/* User Info */}
+        <View className="flex-1">
+          <TextSecondary className="mb-1 text-base">Paying to:</TextSecondary>
+          {paidToUser ? (
+            <TextPrimary className="text-lg font-semibold">
+              {paidToUser.name}
+            </TextPrimary>
+          ) : (
+            <TextMuted className="text-lg">Loading user...</TextMuted>
+          )}
+        </View>
+      </View>
+
+      <View className="mb-4 mt-2 flex-row">
+        <Button
+          title="Paid to"
+          className={`mr-2 flex-1 ${
+            transactionType === 'paid'
+              ? 'bg-green-500'
+              : 'bg-gray-200 dark:bg-gray-700'
+          }`}
+          onPress={() => setValue('transactionType', 'paid')}
+          textColor={
+            transactionType === 'paid' ? '#fff' : isDark ? '#e5e7eb' : '#111827'
+          }
+        />
+        <Button
+          title="Received from"
+          className={`ml-2 flex-1 ${
+            transactionType === 'received'
+              ? 'bg-blue-600'
+              : 'bg-gray-200 dark:bg-gray-700'
+          }`}
+          onPress={() => setValue('transactionType', 'received')}
+          textColor={
+            transactionType === 'received'
+              ? '#fff'
+              : isDark
+                ? '#e5e7eb'
+                : '#111827'
+          }
+        />
+      </View>
+
+      <CurrencyInputController
+        label="Amount"
+        name="amount"
+        control={control}
+        rules={{
+          required: 'Please enter an amount',
+          validate: {
+            positive: (value) =>
+              (typeof value === 'number' && value > 0) ||
+              'Amount must be greater than 0',
+          },
+        }}
+        placeholder="0.00"
+      />
+
+      <InputController
+        label="Description (Optional)"
+        name="description"
+        control={control}
+        placeholder="What is this Transaction for?"
+        multiline
+        numberOfLines={3}
+      />
+
+      <Button
+        title={
+          isSubmitting
+            ? editId
+              ? 'Updating Transaction...'
+              : 'Creating Transaction...'
+            : editId
+              ? 'Update Transaction'
+              : 'Create Transaction'
+        }
+        variant="primary"
+        fullWidth
+        onPress={handleSubmit(onSubmit)}
+        disabled={isSubmitting}
+      />
+    </View>
+  );
+}

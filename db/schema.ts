@@ -5,4 +5,16 @@ export const usersTable = sqliteTable('users', {
   name: text().notNull(),
   email: text().unique(),
   mobile: text(),
+  isDeleted: int().notNull().default(0), // 0 = false, 1 = true
+});
+
+export const transactionsTable = sqliteTable('transactions', {
+  id: int().primaryKey({ autoIncrement: true }),
+  payer: int().references(() => usersTable.id),
+  receiver: int().references(() => usersTable.id),
+  amount: int().notNull(),
+  description: text(),
+  type: text().notNull().default('due'),
+  createdAt: text().notNull().default(new Date().toISOString()),
+  settled: int().notNull().default(0),
 });

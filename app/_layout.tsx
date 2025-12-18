@@ -8,14 +8,18 @@ import { useMigrations } from 'drizzle-orm/expo-sqlite/migrator';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import 'react-native-reanimated';
 
 import migrations from '../drizzle/migrations';
 
+import { ToastProvider } from '@/components/ui';
 import { useColorScheme } from '@/components/useColorScheme';
+import { useThemeColors } from '@/components/useThemeColor';
 import db from '@/drizzle/db';
 
+import { SettingsProvider } from '@/components/SettingsContext';
 import logger from '@/utils/logger';
 import SpaceMono from '../assets/fonts/SpaceMono-Regular.ttf';
 
@@ -26,7 +30,7 @@ export {
 
 export const unstable_settings = {
   // Ensure that reloading on `/modal` keeps a back button present.
-  initialRouteName: '(tabs)',
+  initialRouteName: '(drawer)',
 };
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
@@ -68,17 +72,61 @@ export default function RootLayout() {
     return null;
   }
 
-  return <RootLayoutNav />;
+  return (
+    <SettingsProvider>
+      <ToastProvider>
+        <RootLayoutNav />
+      </ToastProvider>
+    </SettingsProvider>
+  );
 }
 
 function RootLayoutNav() {
   const colorScheme = useColorScheme();
+  const colors = useThemeColors();
 
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <StatusBar
+        style="light"
+        translucent={false}
+        backgroundColor={colors.headerBackground}
+      />
+      <Stack
+        screenOptions={{
+          headerStyle: { backgroundColor: colors.headerBackground },
+          headerTintColor: colors.headerTint,
+          headerTitleStyle: {
+            fontWeight: 'bold',
+          },
+        }}
+      >
+        <Stack.Screen name="(drawer)" options={{ headerShown: false }} />
         <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
+        <Stack.Screen
+          name="add/index"
+          options={({ route }) => {
+            const params = (route.params ?? {}) as {
+              type?: string;
+              editId?: string;
+            };
+            const type = params.type;
+            const editId = params.editId;
+
+            if (type === 'due') {
+              return {
+                title: editId ? 'Update Transaction' : 'Create Transaction',
+              };
+            }
+
+            if (type === 'user') {
+              return { title: editId ? 'Edit User' : 'Add User' };
+            }
+
+            return { title: editId ? 'Edit' : 'Add' };
+          }}
+        />
+        <Stack.Screen name="details/[id]" options={{ title: 'Details' }} />
       </Stack>
     </ThemeProvider>
   );

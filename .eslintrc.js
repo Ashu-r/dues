@@ -25,4 +25,12 @@ module.exports = {
     'no-console': 'error',
     'import/order': 'off',
   },
+  overrides: [
+    {
+      files: ['**/__tests__/**/*.[jt]s?(x)', '**/?(*.)+(spec|test).[jt]s?(x)'],
+      env: {
+        jest: true,
+      },
+    },
+  ],
 };
