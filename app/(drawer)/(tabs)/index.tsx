@@ -44,7 +44,7 @@ export default function Tab() {
       className="h-full"
       style={{ backgroundColor: colors.screenBackground }}
     >
-      <View className="bg-white pb-2 dark:bg-gray-900">
+      <View className="mt-2 bg-white dark:bg-gray-900">
         <SearchBar
           value={search}
           onChange={setSearch}
