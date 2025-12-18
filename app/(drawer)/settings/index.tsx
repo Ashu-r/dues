@@ -1,14 +1,14 @@
-import { useCurrency, useTheme } from '@/components/SettingsContext';
+import { useCurrency } from '@/components/SettingsContext';
 import { View } from '@/components/Themed';
 import {
   CurrencyPickerModal,
   ExportOptionsModal,
   IconBox,
   SettingsItem,
+  ThemeToggle,
 } from '@/components/settings';
 import { Card, TextSecondary, useToast } from '@/components/ui';
 import { H1 } from '@/components/ui/Typography';
-import { useColorScheme } from '@/components/useColorScheme';
 import { useThemeColors } from '@/components/useThemeColor';
 import { DEVELOPER_EMAIL } from '@/constants/AppConfig';
 import {
@@ -22,33 +22,12 @@ import { useCallback, useState } from 'react';
 import { Image, ScrollView } from 'react-native';
 
 export default function SettingsScreen() {
-  const currentScheme = useColorScheme();
   const colors = useThemeColors();
-  const { theme, setTheme } = useTheme();
   const { currency: selectedCurrency, setCurrency } = useCurrency();
   const [showCurrencyPicker, setShowCurrencyPicker] = useState(false);
   const [showExportOptions, setShowExportOptions] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
   const { showToast } = useToast();
-
-  // Determine if the current display is dark mode
-  const isDark = currentScheme === 'dark';
-
-  const toggleTheme = async () => {
-    // Cycle through: system -> light -> dark -> system
-    let newTheme: 'light' | 'dark' | 'system';
-    if (theme === 'system') {
-      newTheme = 'light';
-    } else if (theme === 'light') {
-      newTheme = 'dark';
-    } else {
-      newTheme = 'system';
-    }
-    await setTheme(newTheme);
-    const modeLabel =
-      newTheme === 'system' ? 'system default' : `${newTheme} mode`;
-    showToast(`Switched to ${modeLabel}`, 'success');
-  };
 
   const handleCurrencySelect = useCallback(
     async (currency: CurrencyConfig) => {
@@ -118,35 +97,8 @@ export default function SettingsScreen() {
           <TextSecondary className="mb-2 px-2 text-xs font-semibold uppercase tracking-wider">
             Appearance
           </TextSecondary>
-          <Card margin="none" padding="none" shadow={false}>
-            <SettingsItem
-              title="Theme"
-              subtitle={
-                theme === 'system'
-                  ? 'System default'
-                  : theme === 'dark'
-                    ? 'Dark mode'
-                    : 'Light mode'
-              }
-              leftIcon={
-                <IconBox
-                  name={
-                    theme === 'system'
-                      ? 'phone-portrait-outline'
-                      : isDark
-                        ? 'moon'
-                        : 'sunny'
-                  }
-                  bgLight="#dbeafe"
-                  bgDark="#1e3a5f"
-                  iconLight="#2563eb"
-                  iconDark="#60a5fa"
-                />
-              }
-              showChevron
-              onPress={toggleTheme}
-              isLast
-            />
+          <Card margin="none" padding="medium" shadow={false}>
+            <ThemeToggle />
           </Card>
         </View>
 
