@@ -1,7 +1,7 @@
 import { transactionsTable, usersTable } from '@/db/schema';
 import db from '@/drizzle/db';
 import logger from '@/utils/logger';
-import { and, eq, inArray, like, or } from 'drizzle-orm';
+import { and, desc, eq, inArray, like, or } from 'drizzle-orm';
 
 export type Transaction = typeof transactionsTable.$inferSelect;
 export type TransactionInsert = typeof transactionsTable.$inferInsert;
@@ -109,7 +109,7 @@ export const getDuesBetweenUsers = async (
       .where(and(...whereConditions))
       .limit(limit)
       .offset(offset)
-      .orderBy(transactionsTable.createdAt);
+      .orderBy(desc(transactionsTable.createdAt));
 
     return dues;
   } catch (error) {
@@ -445,15 +445,33 @@ export const getTransactionsWithUsers = async (
   offset = 0,
   status: 'all' | 'pending' | 'settled' = 'all',
   search = '',
+  filterUserId?: number,
 ): Promise<TransactionWithUsers[]> => {
   try {
-    const filters = [
-      eq(transactionsTable.type, 'due'),
-      or(
-        eq(transactionsTable.payer, userId),
-        eq(transactionsTable.receiver, userId),
-      ),
-    ];
+    const filters = [eq(transactionsTable.type, 'due')];
+
+    // Filter by specific user relationship or all user's transactions
+    if (filterUserId) {
+      filters.push(
+        or(
+          and(
+            eq(transactionsTable.payer, userId),
+            eq(transactionsTable.receiver, filterUserId),
+          ),
+          and(
+            eq(transactionsTable.payer, filterUserId),
+            eq(transactionsTable.receiver, userId),
+          ),
+        )!,
+      );
+    } else {
+      filters.push(
+        or(
+          eq(transactionsTable.payer, userId),
+          eq(transactionsTable.receiver, userId),
+        )!,
+      );
+    }
 
     if (status === 'pending') {
       filters.push(eq(transactionsTable.settled, 0));
