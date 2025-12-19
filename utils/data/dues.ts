@@ -387,6 +387,7 @@ export const addDueWithValidation = async (
   receiverUserId: number,
   amount: number,
   description?: string,
+  createdAt?: Date,
 ): Promise<Transaction | null> => {
   try {
     // Validation
@@ -405,7 +406,7 @@ export const addDueWithValidation = async (
       description: description,
       type: 'due',
       settled: 0,
-      createdAt: new Date().toISOString(),
+      createdAt: (createdAt || new Date()).toISOString(),
     };
     const result = await addDue(due);
     return result || null;

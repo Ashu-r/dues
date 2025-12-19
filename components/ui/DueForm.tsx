@@ -1,4 +1,5 @@
 import { View } from '@/components/Themed';
+import DateTimePickerController from '@/components/ui/controllers/DateTimePickerController';
 import { addDueWithValidation, getDueById, updateDue } from '@/utils/data/dues';
 import { getUser, User } from '@/utils/data/user';
 import logger from '@/utils/logger';
@@ -20,6 +21,7 @@ interface DueFormData {
   transactionType: TransactionType;
   amount: number;
   description: string;
+  date: Date;
 }
 
 interface DueFormProps {
@@ -45,6 +47,7 @@ export default function DueForm({
       transactionType: 'paid',
       amount: 0,
       description: '',
+      date: new Date(),
     },
   });
 
@@ -69,6 +72,7 @@ export default function DueForm({
         setValue('transactionType', transactionType);
         setValue('amount', due.amount);
         setValue('description', due.description || '');
+        setValue('date', new Date(due.createdAt));
 
         // Also set paidToUser for avatar header
         const otherUserId =
@@ -103,6 +107,7 @@ export default function DueForm({
           receiver,
           amount: data.amount,
           description: data.description || undefined,
+          createdAt: data.date.toISOString(),
         });
 
         if (updated) {
@@ -117,6 +122,7 @@ export default function DueForm({
           receiver,
           data.amount,
           data.description || undefined,
+          data.date,
         );
 
         if (result) {
@@ -215,6 +221,15 @@ export default function DueForm({
         placeholder="What is this Transaction for?"
         multiline
         numberOfLines={3}
+      />
+
+      <DateTimePickerController
+        label="Date and Time"
+        name="date"
+        control={control}
+        rules={{
+          required: 'Please select a date',
+        }}
       />
 
       <Button
