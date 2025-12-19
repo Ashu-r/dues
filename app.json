@@ -25,7 +25,8 @@
         "foregroundImage": "./assets/images/icon.png",
         "backgroundColor": "#111827"
       },
-      "package": "dev.ashur.dues"
+      "package": "dev.ashur.dues",
+      "allowBackup": true
     },
     "web": {
       "bundler": "metro",
