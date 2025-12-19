@@ -19,7 +19,7 @@ import { useColorScheme } from '@/components/useColorScheme';
 import { useThemeColors } from '@/components/useThemeColor';
 import db from '@/drizzle/db';
 
-import { SettingsProvider } from '@/components/SettingsContext';
+import { SettingsProvider, useSettings } from '@/components/SettingsContext';
 import Colors from '@/constants/Colors';
 import logger from '@/utils/logger';
 import SpaceMono from '../assets/fonts/SpaceMono-Regular.ttf';
@@ -85,6 +85,7 @@ export default function RootLayout() {
 function RootLayoutNav() {
   const colorScheme = useColorScheme();
   const colors = useThemeColors();
+  const { isLoading } = useSettings();
 
   // Custom theme with proper background colors to prevent white flash during navigation
   const navigationTheme = useMemo(
@@ -100,6 +101,11 @@ function RootLayoutNav() {
     }),
     [colorScheme],
   );
+
+  // Wait for settings to load before rendering to prevent theme flash
+  if (isLoading) {
+    return null;
+  }
 
   return (
     <ThemeProvider value={navigationTheme}>
