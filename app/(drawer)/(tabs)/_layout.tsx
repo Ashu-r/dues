@@ -34,6 +34,7 @@ export default function TabLayout() {
         },
         headerLeft: () => <DrawerToggle />,
         sceneStyle: { backgroundColor: colors.screenBackground },
+        animation: 'shift',
       }}
     >
       <Tabs.Screen

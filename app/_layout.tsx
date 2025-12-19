@@ -10,6 +10,7 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo } from 'react';
+import { View } from 'react-native';
 import 'react-native-reanimated';
 
 import migrations from '../drizzle/migrations';
@@ -97,6 +98,10 @@ function RootLayoutNav() {
           colorScheme === 'dark'
             ? Colors.dark.screenBackground
             : Colors.light.screenBackground,
+        card:
+          colorScheme === 'dark'
+            ? Colors.dark.screenBackground
+            : Colors.light.screenBackground,
       },
     }),
     [colorScheme],
@@ -108,49 +113,52 @@ function RootLayoutNav() {
   }
 
   return (
-    <ThemeProvider value={navigationTheme}>
-      <StatusBar
-        style="light"
-        translucent={false}
-        backgroundColor={colors.headerBackground}
-      />
-      <Stack
-        screenOptions={{
-          headerStyle: { backgroundColor: colors.headerBackground },
-          headerTintColor: colors.headerTint,
-          headerTitleStyle: {
-            fontWeight: 'bold',
-          },
-          contentStyle: { backgroundColor: colors.screenBackground },
-        }}
-      >
-        <Stack.Screen name="(drawer)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
-        <Stack.Screen
-          name="add/index"
-          options={({ route }) => {
-            const params = (route.params ?? {}) as {
-              type?: string;
-              editId?: string;
-            };
-            const type = params.type;
-            const editId = params.editId;
-
-            if (type === 'due') {
-              return {
-                title: editId ? 'Update Transaction' : 'Create Transaction',
-              };
-            }
-
-            if (type === 'user') {
-              return { title: editId ? 'Edit User' : 'Add User' };
-            }
-
-            return { title: editId ? 'Edit' : 'Add' };
-          }}
+    <View style={{ flex: 1, backgroundColor: colors.screenBackground }}>
+      <ThemeProvider value={navigationTheme}>
+        <StatusBar
+          style="light"
+          translucent={false}
+          backgroundColor={colors.headerBackground}
         />
-        <Stack.Screen name="details/[id]" options={{ title: 'Details' }} />
-      </Stack>
-    </ThemeProvider>
+        <Stack
+          screenOptions={{
+            headerStyle: { backgroundColor: colors.headerBackground },
+            headerTintColor: colors.headerTint,
+            headerTitleStyle: {
+              fontWeight: 'bold',
+            },
+            contentStyle: { backgroundColor: colors.screenBackground },
+            animation: 'slide_from_right',
+          }}
+        >
+          <Stack.Screen name="(drawer)" options={{ headerShown: false }} />
+          <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
+          <Stack.Screen
+            name="add/index"
+            options={({ route }) => {
+              const params = (route.params ?? {}) as {
+                type?: string;
+                editId?: string;
+              };
+              const type = params.type;
+              const editId = params.editId;
+
+              if (type === 'due') {
+                return {
+                  title: editId ? 'Update Transaction' : 'Create Transaction',
+                };
+              }
+
+              if (type === 'user') {
+                return { title: editId ? 'Edit User' : 'Add User' };
+              }
+
+              return { title: editId ? 'Edit' : 'Add' };
+            }}
+          />
+          <Stack.Screen name="details/[id]" options={{ title: 'Details' }} />
+        </Stack>
+      </ThemeProvider>
+    </View>
   );
 }

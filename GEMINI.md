@@ -2,7 +2,11 @@
 
 ## Project Overview
 
-**dues** is a React Native/Expo application designed for tracking dues, credits, and debits between people. It leverages a modern tech stack to provide a cross-platform experience (iOS, Android, Web).
+**dues** is a React Native/Expo application designed for tracking dues, credits, and debits between people.
+
+### Target Platform
+
+- **Android only** (for now) - Development and testing is focused exclusively on Android. iOS support may be added in the future.
 
 ### Tech Stack
 
