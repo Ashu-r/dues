@@ -9,9 +9,11 @@ import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import 'react-native-reanimated';
+
+import { AnimatedSplashScreen } from '@/components/AnimatedSplashScreen';
 
 import migrations from '../drizzle/migrations';
 
@@ -39,38 +41,47 @@ export const unstable_settings = {
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
-  const [loaded, error] = useFonts({
+  const [appIsReady, setAppIsReady] = useState(false);
+  const [splashAnimationComplete, setSplashAnimationComplete] = useState(false);
+
+  const [fontsLoaded, fontError] = useFonts({
     SpaceMono,
     ...FontAwesome.font,
   });
-
-  // Expo Router uses Error Boundaries to catch errors in the navigation tree.
-  useEffect(() => {
-    if (error) throw error;
-  }, [error]);
-
-  useEffect(() => {
-    if (loaded) {
-      SplashScreen.hideAsync();
-    }
-  }, [loaded]);
 
   const { success: migrationSuccess, error: migrationError } = useMigrations(
     db,
     migrations,
   );
 
-  if (!loaded) {
-    return null;
-  }
+  useEffect(() => {
+    if (fontError) throw fontError;
+  }, [fontError]);
 
-  if (!migrationSuccess) {
-    logger.error(migrationError);
-    return null;
-  }
+  // Determine when app is ready
+  useEffect(() => {
+    if (fontsLoaded && migrationSuccess) {
+      setAppIsReady(true);
+    }
+  }, [fontsLoaded, migrationSuccess]);
+
+  // Hide native splash when our custom animated splash is visible
+  useEffect(() => {
+    if (appIsReady) {
+      SplashScreen.hideAsync();
+    }
+  }, [appIsReady]);
+
+  const onSplashAnimationComplete = useCallback(() => {
+    setSplashAnimationComplete(true);
+  }, []);
 
   if (migrationError) {
     logger.error(migrationError);
+    return null;
+  }
+
+  if (!fontsLoaded) {
     return null;
   }
 
@@ -78,6 +89,12 @@ export default function RootLayout() {
     <SettingsProvider>
       <ToastProvider>
         <RootLayoutNav />
+        {!splashAnimationComplete && (
+          <AnimatedSplashScreen
+            isReady={appIsReady}
+            onAnimationComplete={onSplashAnimationComplete}
+          />
+        )}
       </ToastProvider>
     </SettingsProvider>
   );
