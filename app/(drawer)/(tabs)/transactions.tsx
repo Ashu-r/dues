@@ -15,14 +15,7 @@ import { CURRENT_USER_ID, getUser } from '@/utils/data/user';
 import AntDesign from '@expo/vector-icons/AntDesign';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import {
-  ActivityIndicator,
-  Pressable,
-  SectionList,
-  TouchableOpacity,
-} from 'react-native';
-
-type FilterType = 'all' | 'pending' | 'settled';
+import { ActivityIndicator, Pressable, SectionList } from 'react-native';
 
 const TransactionsScreen: React.FC = () => {
   const { userId: userIdParam } = useLocalSearchParams<{ userId?: string }>();
@@ -32,7 +25,6 @@ const TransactionsScreen: React.FC = () => {
   const mutedColor = useThemeColor({}, 'textMuted');
 
   const [search, setSearch] = useState('');
-  const [activeTab, setActiveTab] = useState<FilterType>('all');
   const [filterUser, setFilterUser] = useState<
     typeof usersTable.$inferSelect | null
   >(null);
@@ -53,11 +45,11 @@ const TransactionsScreen: React.FC = () => {
         CURRENT_USER_ID,
         limit,
         offset,
-        activeTab,
+        'all',
         debouncedSearch,
         filterUserId,
       ),
-    [activeTab, debouncedSearch, filterUserId],
+    [debouncedSearch, filterUserId],
   );
 
   const {
@@ -97,29 +89,9 @@ const TransactionsScreen: React.FC = () => {
       }));
   }, [transactions]);
 
-  const renderTab = (tab: FilterType, label: string) => {
-    const isActive = activeTab === tab;
-    return (
-      <TouchableOpacity
-        onPress={() => setActiveTab(tab)}
-        className={`flex-1 items-center justify-center py-2 ${
-          isActive
-            ? 'border-b-2 border-blue-500'
-            : 'border-b border-transparent'
-        }`}
-      >
-        {isActive ? (
-          <TextPrimary className="font-semibold">{label}</TextPrimary>
-        ) : (
-          <TextSecondary>{label}</TextSecondary>
-        )}
-      </TouchableOpacity>
-    );
-  };
-
   const emptyMessage = filterUser
-    ? `No ${activeTab === 'all' ? '' : activeTab + ' '}transactions with ${filterUser.name}.`
-    : `No ${activeTab} transactions found.`;
+    ? `No transactions with ${filterUser.name}.`
+    : 'No transactions found.';
 
   return (
     <View style={{ flex: 1, backgroundColor }}>
@@ -144,12 +116,6 @@ const TransactionsScreen: React.FC = () => {
             </Pressable>
           </View>
         )}
-
-        <View className="flex-row border-b border-gray-100 px-4 dark:border-gray-800">
-          {renderTab('all', 'All')}
-          {renderTab('pending', 'Pending')}
-          {renderTab('settled', 'Settled')}
-        </View>
       </View>
 
       {loading && transactions.length === 0 ? (

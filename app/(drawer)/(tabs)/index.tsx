@@ -1,28 +1,51 @@
+import { useCurrency } from '@/components/SettingsContext';
 import { View } from '@/components/Themed';
 import {
+  BalanceDisplay,
   EmptyState,
   FloatingButton,
   ListItem,
   SearchBar,
 } from '@/components/ui';
+import { TextPrimary, TextSecondary } from '@/components/ui/Typography';
 import { useDebounce } from '@/components/useDebounce';
 import { usePaginatedData } from '@/components/usePaginatedData';
 import { useThemeColors } from '@/components/useThemeColor';
-import { usersTable } from '@/db/schema';
-import { getAllUsers } from '@/utils/data/user';
+import { formatAmount } from '@/utils/data/dues';
+import {
+  BalanceFilter,
+  CURRENT_USER_ID,
+  getAllUsersWithBalance,
+  getTotalBalanceSummary,
+  TotalBalanceSummary,
+  UserWithBalance,
+} from '@/utils/data/user';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, FlatList } from 'react-native';
+import { ActivityIndicator, FlatList, TouchableOpacity } from 'react-native';
+
+type TabType = BalanceFilter;
 
 export default function Tab() {
   const colors = useThemeColors();
+  const { currency } = useCurrency();
   const [search, setSearch] = useState('');
+  const [activeTab, setActiveTab] = useState<TabType>('all');
+  const [totalBalance, setTotalBalance] = useState<TotalBalanceSummary | null>(
+    null,
+  );
   const debouncedSearch = useDebounce(search, 500);
 
   const fetchUsersFunction = useCallback(
     (limit: number, offset: number) =>
-      getAllUsers(limit, offset, debouncedSearch),
-    [debouncedSearch],
+      getAllUsersWithBalance(
+        CURRENT_USER_ID,
+        limit,
+        offset,
+        debouncedSearch,
+        activeTab,
+      ),
+    [debouncedSearch, activeTab],
   );
 
   const {
@@ -31,44 +54,156 @@ export default function Tab() {
     loadingMore,
     loadMore,
     refresh,
-  } = usePaginatedData<typeof usersTable.$inferSelect>(fetchUsersFunction);
+  } = usePaginatedData<UserWithBalance>(fetchUsersFunction);
 
   useFocusEffect(
     useCallback(() => {
       refresh();
+      getTotalBalanceSummary(CURRENT_USER_ID).then(setTotalBalance);
     }, [refresh]),
   );
+
+  const renderTab = (tab: TabType, label: string, count?: number) => {
+    const isActive = activeTab === tab;
+    return (
+      <TouchableOpacity
+        onPress={() => setActiveTab(tab)}
+        className={`flex-1 items-center justify-center py-2.5 ${
+          isActive
+            ? 'border-b-2 border-blue-500'
+            : 'border-b border-transparent'
+        }`}
+      >
+        <View className="flex-row items-center bg-transparent">
+          {isActive ? (
+            <TextPrimary className="text-sm font-semibold">{label}</TextPrimary>
+          ) : (
+            <TextSecondary className="text-sm">{label}</TextSecondary>
+          )}
+          {count !== undefined && count > 0 && (
+            <View
+              className="ml-1.5 rounded-full px-1.5 py-0.5"
+              style={{
+                backgroundColor: isActive
+                  ? colors.balancePositive + '20'
+                  : colors.textMuted + '20',
+              }}
+            >
+              <TextSecondary className="text-[10px] font-medium">
+                {count}
+              </TextSecondary>
+            </View>
+          )}
+        </View>
+      </TouchableOpacity>
+    );
+  };
+
+  const getEmptyMessage = () => {
+    switch (activeTab) {
+      case 'you_owe':
+        return 'No pending payments';
+      case 'owed_to_you':
+        return 'No pending receivables';
+      default:
+        return 'Add your first person to start tracking';
+    }
+  };
+
+  const renderUserItem = ({ item }: { item: UserWithBalance }) => {
+    const hasBalance = item.netBalance !== 0;
+
+    return (
+      <ListItem
+        title={item.name}
+        showChevron
+        onPress={() => router.push(`/details/${item.id}`)}
+        rightElement={
+          hasBalance ? (
+            <BalanceDisplay
+              amount={item.netBalance}
+              isPositive={item.netBalance > 0}
+              size="small"
+            />
+          ) : undefined
+        }
+      />
+    );
+  };
+
+  // Compact inline balance summary
+  const renderBalanceSummary = () => {
+    if (!totalBalance) return null;
+
+    const hasAnyBalance =
+      totalBalance.totalOwed > 0 || totalBalance.totalOwing > 0;
+
+    if (!hasAnyBalance) {
+      return null; // Don't show anything if all settled
+    }
+
+    return (
+      <View className="mx-4 mt-2 flex-row items-center justify-center rounded-lg bg-gray-50 px-3 py-2 dark:bg-gray-800/50">
+        {totalBalance.totalOwing > 0 && (
+          <View className="flex-row items-center bg-transparent">
+            <TextSecondary className="mr-1 text-xs">Get back</TextSecondary>
+            <TextPrimary
+              className="text-sm font-semibold"
+              style={{ color: colors.balancePositive }}
+            >
+              {currency.symbol}
+              {formatAmount(totalBalance.totalOwing)}
+            </TextPrimary>
+          </View>
+        )}
+        {totalBalance.totalOwing > 0 && totalBalance.totalOwed > 0 && (
+          <TextSecondary className="mx-2 text-xs">•</TextSecondary>
+        )}
+        {totalBalance.totalOwed > 0 && (
+          <View className="flex-row items-center bg-transparent">
+            <TextSecondary className="mr-1 text-xs">Pay</TextSecondary>
+            <TextPrimary
+              className="text-sm font-semibold"
+              style={{ color: colors.balanceNegative }}
+            >
+              {currency.symbol}
+              {formatAmount(totalBalance.totalOwed)}
+            </TextPrimary>
+          </View>
+        )}
+      </View>
+    );
+  };
 
   return (
     <View
       className="h-full"
       style={{ backgroundColor: colors.screenBackground }}
     >
-      <View className="mt-2 bg-white dark:bg-gray-900">
+      <View className="bg-white dark:bg-gray-900">
         <SearchBar
           value={search}
           onChange={setSearch}
-          placeholder="Search users..."
+          placeholder="Search people..."
         />
+
+        {renderBalanceSummary()}
+
+        <View className="flex-row border-b border-gray-100 px-2 dark:border-gray-800">
+          {renderTab('all', 'Everyone', totalBalance?.totalPeople)}
+          {renderTab('you_owe', 'You Owe', totalBalance?.peopleYouOwe)}
+          {renderTab('owed_to_you', 'Owed', totalBalance?.peopleOweYou)}
+        </View>
       </View>
 
       <FlatList
         data={users}
         contentContainerStyle={{ paddingVertical: 8 }}
-        renderItem={({ item }) => (
-          <ListItem
-            title={item.name}
-            showChevron
-            onPress={() => router.push(`/details/${item.id}`)}
-          />
-        )}
+        renderItem={renderUserItem}
         keyExtractor={(item) => item?.id.toString()}
         ListEmptyComponent={
           !loading ? (
-            <EmptyState
-              title="No users yet"
-              message="Add your first user to start tracking dues"
-            />
+            <EmptyState title="No People" message={getEmptyMessage()} />
           ) : null
         }
         onEndReached={loadMore}
