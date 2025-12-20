@@ -33,6 +33,8 @@ export default function TabLayout() {
           fontWeight: 'bold',
         },
         headerLeft: () => <DrawerToggle />,
+        sceneStyle: { backgroundColor: colors.screenBackground },
+        animation: 'shift',
       }}
     >
       <Tabs.Screen

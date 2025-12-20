@@ -7,14 +7,12 @@ export default function FloatingButton(props: FloatingButtonProps) {
   return (
     <Pressable
       className="absolute bottom-6 right-6 z-30 h-14 w-14 items-center justify-center rounded-full bg-blue-500"
-      style={({ pressed }) => [
+      style={(state) => [
         styles.shadow,
         {
-          opacity: pressed ? 0.8 : 1, // iOS press feedback
+          opacity: state.pressed ? 0.8 : 1, // iOS press feedback
         },
-        typeof props.style === 'function'
-          ? props.style({ pressed, hovered: false, focused: false })
-          : props.style,
+        typeof props.style === 'function' ? props.style(state) : props.style,
       ]}
       android_ripple={{ color: 'rgba(255, 255, 255, 0.2)', borderless: true }}
       {...props}

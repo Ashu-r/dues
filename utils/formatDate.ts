@@ -15,3 +15,15 @@ export function formatTransactionDate(
   });
   return `${day} ${month}${yearPart}, ${time}`;
 }
+
+/**
+ * Formats a date in short format (e.g., "25 Dec")
+ * Used for filter chips and compact date displays.
+ */
+export function formatDateShort(date: Date | null, locale?: string): string {
+  if (!date) return 'Select';
+  return date.toLocaleDateString(locale, {
+    day: 'numeric',
+    month: 'short',
+  });
+}

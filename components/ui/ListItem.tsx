@@ -1,5 +1,6 @@
 import { Text, View } from '@/components/Themed';
 import { useThemeColors } from '@/components/useThemeColor';
+import AntDesign from '@expo/vector-icons/AntDesign';
 import React from 'react';
 import { Pressable, PressableProps } from 'react-native';
 
@@ -64,12 +65,7 @@ const ListItem = ({
 
         {showChevron && (
           <View className="ml-2 bg-transparent">
-            <Text
-              className="text-lg font-light"
-              style={{ color: colors.listItemChevron }}
-            >
-              ›
-            </Text>
+            <AntDesign name="right" size={16} color={colors.listItemChevron} />
           </View>
         )}
       </View>

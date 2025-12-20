@@ -1,7 +1,7 @@
 import { transactionsTable, usersTable } from '@/db/schema';
 import db from '@/drizzle/db';
 import logger from '@/utils/logger';
-import { and, eq, inArray, like, or } from 'drizzle-orm';
+import { and, desc, eq, gte, inArray, like, lte, or } from 'drizzle-orm';
 
 export type Transaction = typeof transactionsTable.$inferSelect;
 export type TransactionInsert = typeof transactionsTable.$inferInsert;
@@ -109,7 +109,7 @@ export const getDuesBetweenUsers = async (
       .where(and(...whereConditions))
       .limit(limit)
       .offset(offset)
-      .orderBy(transactionsTable.createdAt);
+      .orderBy(desc(transactionsTable.createdAt));
 
     return dues;
   } catch (error) {
@@ -248,13 +248,10 @@ export const getUsersWithDues = async (
     const userRelationships = new Map<number, UserDueRelationship>();
 
     dues.forEach((due: Transaction) => {
-      let otherUserId: number;
+      const otherUserId = due.payer === userId ? due.receiver : due.payer;
 
-      if (due.payer === userId) {
-        otherUserId = due.receiver!;
-      } else {
-        otherUserId = due.payer!;
-      }
+      // Skip if other user ID is null
+      if (otherUserId === null) return;
 
       if (!userRelationships.has(otherUserId)) {
         userRelationships.set(otherUserId, {
@@ -265,7 +262,8 @@ export const getUsersWithDues = async (
         });
       }
 
-      const relationship = userRelationships.get(otherUserId)!;
+      const relationship = userRelationships.get(otherUserId);
+      if (!relationship) return;
 
       if (due.payer === userId) {
         relationship.youOwe += due.amount;
@@ -387,6 +385,7 @@ export const addDueWithValidation = async (
   receiverUserId: number,
   amount: number,
   description?: string,
+  createdAt?: Date,
 ): Promise<Transaction | null> => {
   try {
     // Validation
@@ -405,7 +404,7 @@ export const addDueWithValidation = async (
       description: description,
       type: 'due',
       settled: 0,
-      createdAt: new Date().toISOString(),
+      createdAt: (createdAt || new Date()).toISOString(),
     };
     const result = await addDue(due);
     return result || null;
@@ -444,15 +443,35 @@ export const getTransactionsWithUsers = async (
   offset = 0,
   status: 'all' | 'pending' | 'settled' = 'all',
   search = '',
+  filterUserId?: number,
+  startDate?: Date | null,
+  endDate?: Date | null,
 ): Promise<TransactionWithUsers[]> => {
   try {
-    const filters = [
-      eq(transactionsTable.type, 'due'),
-      or(
-        eq(transactionsTable.payer, userId),
-        eq(transactionsTable.receiver, userId),
-      ),
-    ];
+    const filters = [eq(transactionsTable.type, 'due')];
+
+    // Filter by specific user relationship or all user's transactions
+    if (filterUserId) {
+      filters.push(
+        or(
+          and(
+            eq(transactionsTable.payer, userId),
+            eq(transactionsTable.receiver, filterUserId),
+          ),
+          and(
+            eq(transactionsTable.payer, filterUserId),
+            eq(transactionsTable.receiver, userId),
+          ),
+        )!,
+      );
+    } else {
+      filters.push(
+        or(
+          eq(transactionsTable.payer, userId),
+          eq(transactionsTable.receiver, userId),
+        )!,
+      );
+    }
 
     if (status === 'pending') {
       filters.push(eq(transactionsTable.settled, 0));
@@ -464,14 +483,27 @@ export const getTransactionsWithUsers = async (
       filters.push(like(transactionsTable.description, `%${search}%`));
     }
 
-    // 1. Fetch transactions
+    // Date range filtering (createdAt is stored as ISO string)
+    if (startDate) {
+      const startOfDay = new Date(startDate);
+      startOfDay.setHours(0, 0, 0, 0);
+      filters.push(gte(transactionsTable.createdAt, startOfDay.toISOString()));
+    }
+
+    if (endDate) {
+      const endOfDay = new Date(endDate);
+      endOfDay.setHours(23, 59, 59, 999);
+      filters.push(lte(transactionsTable.createdAt, endOfDay.toISOString()));
+    }
+
+    // 1. Fetch transactions (ordered by date DESC in DB for correct pagination)
     const txs = await db
       .select()
       .from(transactionsTable)
       .where(and(...filters))
+      .orderBy(desc(transactionsTable.createdAt))
       .limit(limit)
-      .offset(offset)
-      .orderBy(transactionsTable.createdAt); // Should descend ideally
+      .offset(offset);
 
     // 2. Collect user IDs
     const userIds = new Set<number>();
@@ -495,17 +527,12 @@ export const getTransactionsWithUsers = async (
     const userMap = new Map<number, string>();
     users.forEach((u) => userMap.set(u.id, u.name));
 
-    // 4. Merge
-    return txs
-      .map((tx) => ({
-        ...tx,
-        payerName: (tx.payer && userMap.get(tx.payer)) || 'Unknown',
-        receiverName: (tx.receiver && userMap.get(tx.receiver)) || 'Unknown',
-      }))
-      .sort(
-        (a, b) =>
-          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-      ); // Sort by date desc
+    // 4. Merge and return (already sorted by DB)
+    return txs.map((tx) => ({
+      ...tx,
+      payerName: (tx.payer && userMap.get(tx.payer)) || 'Unknown',
+      receiverName: (tx.receiver && userMap.get(tx.receiver)) || 'Unknown',
+    }));
   } catch (error) {
     logger.error('Error fetching transactions with users:', error);
     return [];
