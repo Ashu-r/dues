@@ -69,7 +69,12 @@ export default function DetailsScreen() {
       setRelationship(relationshipData);
 
       // Load dues between users
-      const duesData = await getDuesBetweenUsers(CURRENT_USER_ID, userId);
+      const duesData = await getDuesBetweenUsers(
+        CURRENT_USER_ID,
+        userId,
+        false,
+        6,
+      );
       setDues(duesData);
     } catch {
       showToast('Failed to load user details', 'error');
@@ -186,14 +191,18 @@ export default function DetailsScreen() {
         <Card>
           <View className="flex-row items-center justify-between">
             <View className="flex-1">
-              <H1 className="mb-2">{user.name}</H1>
+              <H1>{user.name}</H1>
             </View>
-            <Pressable onPress={handleDeleteUser} hitSlop={8}>
+            <Pressable
+              onPress={handleDeleteUser}
+              hitSlop={8}
+              className="rounded-full p-2"
+              style={{ backgroundColor: colors.balanceNegative + '15' }}
+            >
               <AntDesign
                 name="delete"
                 size={20}
-                color={colors.textSecondary}
-                style={{ marginLeft: 8 }}
+                color={colors.balanceNegative}
                 accessibilityLabel="Delete user"
               />
             </Pressable>
@@ -253,9 +262,21 @@ export default function DetailsScreen() {
 
         {/* Recent Transactions */}
         <Card className="mb-8 p-0">
-          <TextPrimary className="p-4 text-lg font-semibold">
-            Recent Transactions
-          </TextPrimary>
+          <View className="flex-row items-center justify-between p-4">
+            <TextPrimary className="text-lg font-semibold">
+              Recent Transactions
+            </TextPrimary>
+            {dues.length >= 6 && (
+              <Pressable
+                onPress={() =>
+                  router.push(`/(drawer)/(tabs)/transactions?userId=${userId}`)
+                }
+                hitSlop={8}
+              >
+                <TextLink>View All</TextLink>
+              </Pressable>
+            )}
+          </View>
           {dues.length === 0 ? (
             <TextMuted className="py-4 text-center">
               No dues between you and {user.name}
@@ -263,7 +284,7 @@ export default function DetailsScreen() {
           ) : (
             dues
               .slice(0, 5)
-              .map((due, idx, arr) => (
+              .map((due) => (
                 <DueItem
                   key={due.id}
                   due={due}
@@ -273,15 +294,6 @@ export default function DetailsScreen() {
                   onDelete={() => handleDeleteDue(due.id)}
                 />
               ))
-          )}
-
-          {dues.length > 5 && (
-            <Pressable
-              className="my-3"
-              onPress={() => router.push(`/details/all-dues?id=${userId}`)}
-            >
-              <TextLink className="text-center">View All Dues</TextLink>
-            </Pressable>
           )}
         </Card>
       </ScrollView>

@@ -1,11 +1,13 @@
 import { View } from '@/components/Themed';
+import DateTimePickerController from '@/components/ui/controllers/DateTimePickerController';
+import { useThemeColors } from '@/components/useThemeColor';
 import { addDueWithValidation, getDueById, updateDue } from '@/utils/data/dues';
 import { getUser, User } from '@/utils/data/user';
 import logger from '@/utils/logger';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import React, { useCallback, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { useColorScheme } from 'react-native';
+import { Pressable } from 'react-native';
 import Button from './Button';
 import CurrencyInputController from './controllers/CurrencyInputController';
 import InputController from './controllers/InputController';
@@ -20,6 +22,7 @@ interface DueFormData {
   transactionType: TransactionType;
   amount: number;
   description: string;
+  date: Date;
 }
 
 interface DueFormProps {
@@ -33,8 +36,7 @@ export default function DueForm({
 }: DueFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [paidToUser, setPaidToUser] = useState<User | null>(null);
-  const colorScheme = useColorScheme();
-  const isDark = colorScheme === 'dark';
+  const colors = useThemeColors();
 
   const { userId, editId } = useLocalSearchParams();
   const { showToast } = useToast();
@@ -45,6 +47,7 @@ export default function DueForm({
       transactionType: 'paid',
       amount: 0,
       description: '',
+      date: new Date(),
     },
   });
 
@@ -69,6 +72,7 @@ export default function DueForm({
         setValue('transactionType', transactionType);
         setValue('amount', due.amount);
         setValue('description', due.description || '');
+        setValue('date', new Date(due.createdAt));
 
         // Also set paidToUser for avatar header
         const otherUserId =
@@ -103,6 +107,7 @@ export default function DueForm({
           receiver,
           amount: data.amount,
           description: data.description || undefined,
+          createdAt: data.date.toISOString(),
         });
 
         if (updated) {
@@ -117,6 +122,7 @@ export default function DueForm({
           receiver,
           data.amount,
           data.description || undefined,
+          data.date,
         );
 
         if (result) {
@@ -151,7 +157,9 @@ export default function DueForm({
         />
         {/* User Info */}
         <View className="flex-1">
-          <TextSecondary className="mb-1 text-base">Paying to:</TextSecondary>
+          <TextSecondary className="mb-1 text-base">
+            {transactionType === 'paid' ? 'Paying to:' : 'Received from:'}
+          </TextSecondary>
           {paidToUser ? (
             <TextPrimary className="text-lg font-semibold">
               {paidToUser.name}
@@ -163,34 +171,55 @@ export default function DueForm({
       </View>
 
       <View className="mb-4 mt-2 flex-row">
-        <Button
-          title="Paid to"
-          className={`mr-2 flex-1 ${
-            transactionType === 'paid'
-              ? 'bg-green-500'
-              : 'bg-gray-200 dark:bg-gray-700'
-          }`}
+        <Pressable
+          className="mr-2 flex-1 items-center justify-center rounded-lg py-3"
+          style={{
+            backgroundColor:
+              transactionType === 'paid'
+                ? colors.balanceNegative
+                : colors.listItemBackground,
+            borderWidth: 1,
+            borderColor:
+              transactionType === 'paid'
+                ? colors.balanceNegative
+                : colors.listItemBorder,
+          }}
           onPress={() => setValue('transactionType', 'paid')}
-          textColor={
-            transactionType === 'paid' ? '#fff' : isDark ? '#e5e7eb' : '#111827'
-          }
-        />
-        <Button
-          title="Received from"
-          className={`ml-2 flex-1 ${
-            transactionType === 'received'
-              ? 'bg-blue-600'
-              : 'bg-gray-200 dark:bg-gray-700'
-          }`}
+        >
+          <TextPrimary
+            className="font-semibold"
+            style={{
+              color: transactionType === 'paid' ? '#fff' : colors.textPrimary,
+            }}
+          >
+            Paid to
+          </TextPrimary>
+        </Pressable>
+        <Pressable
+          className="ml-2 flex-1 items-center justify-center rounded-lg py-3"
+          style={{
+            backgroundColor:
+              transactionType === 'received'
+                ? colors.balancePositive
+                : colors.listItemBackground,
+            borderWidth: 1,
+            borderColor:
+              transactionType === 'received'
+                ? colors.balancePositive
+                : colors.listItemBorder,
+          }}
           onPress={() => setValue('transactionType', 'received')}
-          textColor={
-            transactionType === 'received'
-              ? '#fff'
-              : isDark
-                ? '#e5e7eb'
-                : '#111827'
-          }
-        />
+        >
+          <TextPrimary
+            className="font-semibold"
+            style={{
+              color:
+                transactionType === 'received' ? '#fff' : colors.textPrimary,
+            }}
+          >
+            Received from
+          </TextPrimary>
+        </Pressable>
       </View>
 
       <CurrencyInputController
@@ -215,6 +244,15 @@ export default function DueForm({
         placeholder="What is this Transaction for?"
         multiline
         numberOfLines={3}
+      />
+
+      <DateTimePickerController
+        label="Date and Time"
+        name="date"
+        control={control}
+        rules={{
+          required: 'Please select a date',
+        }}
       />
 
       <Button

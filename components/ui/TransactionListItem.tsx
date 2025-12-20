@@ -1,4 +1,5 @@
 import { View } from '@/components/Themed';
+import { useThemeColors } from '@/components/useThemeColor';
 import { Transaction } from '@/utils/data/dues';
 import { CURRENT_USER_ID } from '@/utils/data/user';
 import { formatTransactionDate } from '@/utils/formatDate';
@@ -20,6 +21,7 @@ const TransactionListItem: React.FC<TransactionListItemProps> = ({
   payerName: propPayerName,
   receiverName: propReceiverName,
 }) => {
+  const colors = useThemeColors();
   const { id, amount, description, createdAt, payer, receiver } = transaction;
   const dateTime = createdAt ? formatTransactionDate(createdAt) : '';
 
@@ -47,9 +49,9 @@ const TransactionListItem: React.FC<TransactionListItemProps> = ({
     ? `To ${displayReceiverName}`
     : `From ${displayPayerName}`;
 
-  // Color & Icon Logic
+  // Color & Icon Logic - use theme colors
   const iconName = isPayerMe ? 'arrow-up' : 'arrow-down';
-  const iconColor = isPayerMe ? '#ef4444' : '#22c55e'; // Red-500 : Green-500
+  const iconColor = isPayerMe ? colors.balanceNegative : colors.balancePositive;
   const iconBgClass = isPayerMe
     ? 'bg-red-50 dark:bg-red-900/30'
     : 'bg-green-50 dark:bg-green-900/30';

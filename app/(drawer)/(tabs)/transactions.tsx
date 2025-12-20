@@ -1,8 +1,9 @@
 import { View } from '@/components/Themed';
 import EmptyState from '@/components/ui/EmptyState';
 import SearchBar from '@/components/ui/SearchBar';
+import TransactionFilterPanel from '@/components/ui/TransactionFilterPanel';
 import TransactionListItem from '@/components/ui/TransactionListItem';
-import { TextPrimary, TextSecondary } from '@/components/ui/Typography'; // Import Typography components
+import { TextSecondary } from '@/components/ui/Typography';
 import { useDebounce } from '@/components/useDebounce';
 import { usePaginatedData } from '@/components/usePaginatedData';
 import { useThemeColor } from '@/components/useThemeColor';
@@ -10,20 +11,51 @@ import {
   getTransactionsWithUsers,
   TransactionWithUsers,
 } from '@/utils/data/dues';
-import { CURRENT_USER_ID } from '@/utils/data/user';
-import { useFocusEffect } from 'expo-router';
-import React, { useCallback, useMemo, useState } from 'react';
-import { ActivityIndicator, SectionList, TouchableOpacity } from 'react-native';
-
-type FilterType = 'all' | 'pending' | 'settled';
+import { CURRENT_USER_ID, getUser, User } from '@/utils/data/user';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ActivityIndicator, ScrollView, SectionList } from 'react-native';
 
 const TransactionsScreen: React.FC = () => {
+  const { userId: userIdParam } = useLocalSearchParams<{ userId?: string }>();
+  const filterUserId = userIdParam ? parseInt(userIdParam) : undefined;
+
   const backgroundColor = useThemeColor({}, 'screenBackground');
   const mutedColor = useThemeColor({}, 'textMuted');
 
   const [search, setSearch] = useState('');
-  const [activeTab, setActiveTab] = useState<FilterType>('all');
+  const [filterUser, setFilterUser] = useState<User | null>(null);
+  const [startDate, setStartDate] = useState<Date | null>(null);
+  const [endDate, setEndDate] = useState<Date | null>(null);
   const debouncedSearch = useDebounce(search, 500);
+
+  // Fetch filter user details when userId param is present
+  useEffect(() => {
+    if (filterUserId) {
+      getUser(filterUserId).then((user) => {
+        if (user) {
+          setFilterUser(user);
+        }
+      });
+    }
+  }, [filterUserId]);
+
+  // Handle user filter change - update URL params
+  const handleUserSelect = useCallback((user: User | null) => {
+    setFilterUser(user);
+    if (user) {
+      router.setParams({ userId: user.id.toString() });
+    } else {
+      router.setParams({ userId: undefined });
+    }
+  }, []);
+
+  const handleClearAllFilters = useCallback(() => {
+    setFilterUser(null);
+    setStartDate(null);
+    setEndDate(null);
+    router.setParams({ userId: undefined });
+  }, []);
 
   const fetchTransactionsFunction = useCallback(
     (limit: number, offset: number) =>
@@ -31,10 +63,13 @@ const TransactionsScreen: React.FC = () => {
         CURRENT_USER_ID,
         limit,
         offset,
-        activeTab,
+        'all',
         debouncedSearch,
+        filterUser?.id,
+        startDate,
+        endDate,
       ),
-    [activeTab, debouncedSearch],
+    [debouncedSearch, filterUser?.id, startDate, endDate],
   );
 
   const {
@@ -70,83 +105,87 @@ const TransactionsScreen: React.FC = () => {
       }));
   }, [transactions]);
 
-  const renderTab = (tab: FilterType, label: string) => {
-    const isActive = activeTab === tab;
-    return (
-      <TouchableOpacity
-        onPress={() => setActiveTab(tab)}
-        className={`flex-1 items-center justify-center py-2 ${
-          isActive
-            ? 'border-b-2 border-blue-500'
-            : 'border-b border-transparent'
-        }`}
-      >
-        {isActive ? (
-          <TextPrimary className="font-semibold">{label}</TextPrimary>
-        ) : (
-          <TextSecondary>{label}</TextSecondary>
-        )}
-      </TouchableOpacity>
-    );
+  const getEmptyMessage = () => {
+    const hasFilters = filterUser || startDate || endDate;
+    if (hasFilters) {
+      return 'No transactions match your filters. Try adjusting them.';
+    }
+    return 'No transactions found.';
   };
+
+  const renderHeader = () => (
+    <View className="bg-white pb-2 dark:bg-gray-900">
+      <SearchBar value={search} onChange={setSearch} placeholder="Search..." />
+
+      <TransactionFilterPanel
+        selectedUser={filterUser}
+        onUserSelect={handleUserSelect}
+        startDate={startDate}
+        endDate={endDate}
+        onStartDateChange={setStartDate}
+        onEndDateChange={setEndDate}
+        onClearAll={handleClearAllFilters}
+      />
+    </View>
+  );
+
+  // For empty or loading states, use ScrollView to allow filter panel to expand
+  if (loading && transactions.length === 0) {
+    return (
+      <View style={{ flex: 1, backgroundColor }}>
+        <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
+          {renderHeader()}
+          <View className="flex-1 items-center justify-center py-8">
+            <ActivityIndicator size="large" color={mutedColor} />
+          </View>
+        </ScrollView>
+      </View>
+    );
+  }
+
+  if (sections.length === 0) {
+    return (
+      <View style={{ flex: 1, backgroundColor }}>
+        <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
+          {renderHeader()}
+          <EmptyState title="No Transactions" message={getEmptyMessage()} />
+        </ScrollView>
+      </View>
+    );
+  }
 
   return (
     <View style={{ flex: 1, backgroundColor }}>
-      <View className="bg-white pb-2 dark:bg-gray-900">
-        <SearchBar
-          value={search}
-          onChange={setSearch}
-          placeholder="Search..."
-        />
-        <View className="flex-row border-b border-gray-100 px-4 dark:border-gray-800">
-          {renderTab('all', 'All')}
-          {renderTab('pending', 'Pending')}
-          {renderTab('settled', 'Settled')}
-        </View>
-      </View>
-
-      {loading && transactions.length === 0 ? (
-        <ActivityIndicator
-          style={{ marginTop: 32 }}
-          size="large"
-          color={mutedColor}
-        />
-      ) : sections.length === 0 ? (
-        <EmptyState
-          title="No Transactions"
-          message={`No ${activeTab} transactions found.`}
-        />
-      ) : (
-        <SectionList
-          sections={sections}
-          keyExtractor={(item) => item.id.toString()}
-          renderItem={({ item }) => (
-            <TransactionListItem
-              transaction={item}
-              payerName={item.payerName}
-              receiverName={item.receiverName}
-            />
-          )}
-          renderSectionHeader={({ section: { title } }) => (
-            <View className="bg-gray-50 px-4 py-2 dark:bg-gray-800">
-              <TextSecondary className="text-xs font-semibold">
-                {title}
-              </TextSecondary>
+      {renderHeader()}
+      <SectionList
+        sections={sections}
+        keyExtractor={(item) => item.id.toString()}
+        renderItem={({ item }) => (
+          <TransactionListItem
+            transaction={item}
+            payerName={item.payerName}
+            receiverName={item.receiverName}
+          />
+        )}
+        renderSectionHeader={({ section: { title } }) => (
+          <View className="bg-gray-50 px-4 py-2 dark:bg-gray-800">
+            <TextSecondary className="text-xs font-semibold">
+              {title}
+            </TextSecondary>
+          </View>
+        )}
+        stickySectionHeadersEnabled={false}
+        contentContainerStyle={{ paddingBottom: 20 }}
+        onEndReached={loadMore}
+        onEndReachedThreshold={0.5}
+        ListFooterComponent={
+          loadingMore ? (
+            <View className="py-4">
+              <ActivityIndicator size="small" color={mutedColor} />
             </View>
-          )}
-          stickySectionHeadersEnabled={false}
-          contentContainerStyle={{ paddingBottom: 20 }}
-          onEndReached={loadMore}
-          onEndReachedThreshold={0.5}
-          ListFooterComponent={
-            loadingMore ? (
-              <View className="py-4">
-                <ActivityIndicator size="small" color={mutedColor} />
-              </View>
-            ) : null
-          }
-        />
-      )}
+          ) : null
+        }
+      />
     </View>
   );
 };

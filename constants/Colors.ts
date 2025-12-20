@@ -8,6 +8,7 @@ export default {
     tint: tintColorLight,
     tabIconDefault: '#ccc',
     tabIconSelected: tintColorLight,
+    backgroundHighlight: tintColorLight,
     headerBackground: '#1976D2',
     headerTint: '#fff',
     // List item colors
@@ -51,6 +52,7 @@ export default {
     tint: tintColorDark,
     tabIconDefault: '#ccc',
     tabIconSelected: tintColorDark,
+    backgroundHighlight: tintColorLight,
     headerBackground: '#0D47A1', // Darker blue for dark mode
     headerTint: '#fff',
     // List item colors
