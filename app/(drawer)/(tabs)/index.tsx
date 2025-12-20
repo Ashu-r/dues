@@ -5,9 +5,11 @@ import {
   EmptyState,
   FloatingButton,
   ListItem,
+  LoadingState,
   SearchBar,
 } from '@/components/ui';
 import { TextPrimary, TextSecondary } from '@/components/ui/Typography';
+import UserAvatar from '@/components/ui/UserAvatar';
 import { useDebounce } from '@/components/useDebounce';
 import { usePaginatedData } from '@/components/usePaginatedData';
 import { useThemeColors } from '@/components/useThemeColor';
@@ -22,7 +24,12 @@ import {
 } from '@/utils/data/user';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, FlatList, TouchableOpacity } from 'react-native';
+import {
+  ActivityIndicator,
+  FlatList,
+  RefreshControl,
+  TouchableOpacity,
+} from 'react-native';
 
 type TabType = BalanceFilter;
 
@@ -34,6 +41,7 @@ export default function Tab() {
   const [totalBalance, setTotalBalance] = useState<TotalBalanceSummary | null>(
     null,
   );
+  const [refreshing, setRefreshing] = useState(false);
   const debouncedSearch = useDebounce(search, 500);
 
   const fetchUsersFunction = useCallback(
@@ -62,6 +70,13 @@ export default function Tab() {
       getTotalBalanceSummary(CURRENT_USER_ID).then(setTotalBalance);
     }, [refresh]),
   );
+
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    await refresh();
+    await getTotalBalanceSummary(CURRENT_USER_ID).then(setTotalBalance);
+    setRefreshing(false);
+  }, [refresh]);
 
   const renderTab = (tab: TabType, label: string, count?: number) => {
     const isActive = activeTab === tab;
@@ -118,6 +133,7 @@ export default function Tab() {
         title={item.name}
         showChevron
         onPress={() => router.push(`/details/${item.id}`)}
+        leftElement={<UserAvatar name={item.name} size={40} />}
         rightElement={
           hasBalance ? (
             <BalanceDisplay
@@ -175,6 +191,26 @@ export default function Tab() {
     );
   };
 
+  // Show loading state on initial load
+  if (loading && users.length === 0) {
+    return (
+      <View
+        className="h-full"
+        style={{ backgroundColor: colors.screenBackground }}
+      >
+        <View className="bg-white dark:bg-gray-900">
+          <SearchBar
+            value={search}
+            onChange={setSearch}
+            placeholder="Search people..."
+          />
+        </View>
+        <LoadingState message="Loading..." />
+        <FloatingButton onPress={() => router.push('/add')} />
+      </View>
+    );
+  }
+
   return (
     <View
       className="h-full"
@@ -201,6 +237,14 @@ export default function Tab() {
         contentContainerStyle={{ paddingVertical: 8 }}
         renderItem={renderUserItem}
         keyExtractor={(item) => item?.id.toString()}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            colors={[colors.textLink]}
+            tintColor={colors.textLink}
+          />
+        }
         ListEmptyComponent={
           !loading ? (
             <EmptyState title="No People" message={getEmptyMessage()} />
