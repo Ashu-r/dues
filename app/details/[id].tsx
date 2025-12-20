@@ -193,12 +193,16 @@ export default function DetailsScreen() {
             <View className="flex-1">
               <H1>{user.name}</H1>
             </View>
-            <Pressable onPress={handleDeleteUser} hitSlop={8}>
+            <Pressable
+              onPress={handleDeleteUser}
+              hitSlop={8}
+              className="rounded-full p-2"
+              style={{ backgroundColor: colors.balanceNegative + '15' }}
+            >
               <AntDesign
                 name="delete"
                 size={20}
-                color={colors.textSecondary}
-                style={{ marginLeft: 8 }}
+                color={colors.balanceNegative}
                 accessibilityLabel="Delete user"
               />
             </Pressable>
@@ -262,7 +266,7 @@ export default function DetailsScreen() {
             <TextPrimary className="text-lg font-semibold">
               Recent Transactions
             </TextPrimary>
-            {dues.length > 5 && (
+            {dues.length >= 6 && (
               <Pressable
                 onPress={() =>
                   router.push(`/(drawer)/(tabs)/transactions?userId=${userId}`)
