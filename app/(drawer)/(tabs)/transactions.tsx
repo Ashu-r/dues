@@ -34,7 +34,7 @@ const TransactionsScreen: React.FC = () => {
     if (filterUserId) {
       getUser(filterUserId).then((user) => {
         if (user) {
-          setFilterUser(user as User);
+          setFilterUser(user);
         }
       });
     }
