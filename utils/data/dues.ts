@@ -248,13 +248,10 @@ export const getUsersWithDues = async (
     const userRelationships = new Map<number, UserDueRelationship>();
 
     dues.forEach((due: Transaction) => {
-      let otherUserId: number;
+      const otherUserId = due.payer === userId ? due.receiver : due.payer;
 
-      if (due.payer === userId) {
-        otherUserId = due.receiver!;
-      } else {
-        otherUserId = due.payer!;
-      }
+      // Skip if other user ID is null
+      if (otherUserId === null) return;
 
       if (!userRelationships.has(otherUserId)) {
         userRelationships.set(otherUserId, {
@@ -265,7 +262,8 @@ export const getUsersWithDues = async (
         });
       }
 
-      const relationship = userRelationships.get(otherUserId)!;
+      const relationship = userRelationships.get(otherUserId);
+      if (!relationship) return;
 
       if (due.payer === userId) {
         relationship.youOwe += due.amount;
@@ -498,14 +496,14 @@ export const getTransactionsWithUsers = async (
       filters.push(lte(transactionsTable.createdAt, endOfDay.toISOString()));
     }
 
-    // 1. Fetch transactions
+    // 1. Fetch transactions (ordered by date DESC in DB for correct pagination)
     const txs = await db
       .select()
       .from(transactionsTable)
       .where(and(...filters))
+      .orderBy(desc(transactionsTable.createdAt))
       .limit(limit)
-      .offset(offset)
-      .orderBy(transactionsTable.createdAt); // Should descend ideally
+      .offset(offset);
 
     // 2. Collect user IDs
     const userIds = new Set<number>();
@@ -529,17 +527,12 @@ export const getTransactionsWithUsers = async (
     const userMap = new Map<number, string>();
     users.forEach((u) => userMap.set(u.id, u.name));
 
-    // 4. Merge
-    return txs
-      .map((tx) => ({
-        ...tx,
-        payerName: (tx.payer && userMap.get(tx.payer)) || 'Unknown',
-        receiverName: (tx.receiver && userMap.get(tx.receiver)) || 'Unknown',
-      }))
-      .sort(
-        (a, b) =>
-          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-      ); // Sort by date desc
+    // 4. Merge and return (already sorted by DB)
+    return txs.map((tx) => ({
+      ...tx,
+      payerName: (tx.payer && userMap.get(tx.payer)) || 'Unknown',
+      receiverName: (tx.receiver && userMap.get(tx.receiver)) || 'Unknown',
+    }));
   } catch (error) {
     logger.error('Error fetching transactions with users:', error);
     return [];
