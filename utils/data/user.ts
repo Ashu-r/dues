@@ -14,6 +14,41 @@ export type UserWithBalance = User & {
 export type BalanceFilter = 'all' | 'you_owe' | 'owed_to_you';
 
 export const CURRENT_USER_ID = 0;
+
+interface Transaction {
+  payer: number | null;
+  receiver: number | null;
+  amount: number;
+}
+
+/**
+ * Calculates per-user balance from a list of transactions.
+ * Returns a Map of userId -> netBalance (positive = they owe us, negative = we owe them)
+ */
+const calculateUserBalances = (
+  transactions: Transaction[],
+  currentUserId: number,
+  activeUserIds?: Set<number>,
+): Map<number, number> => {
+  const userBalanceMap = new Map<number, number>();
+
+  for (const tx of transactions) {
+    const otherUserId = tx.payer === currentUserId ? tx.receiver : tx.payer;
+    if (otherUserId === null) continue;
+
+    // Skip transactions with deleted users if activeUserIds provided
+    if (activeUserIds && !activeUserIds.has(otherUserId)) continue;
+
+    const current = userBalanceMap.get(otherUserId) || 0;
+    // payer owes to receiver
+    // if current user is payer -> current user owes (negative)
+    // if other user is payer -> they owe us (positive)
+    const delta = tx.payer === currentUserId ? -tx.amount : tx.amount;
+    userBalanceMap.set(otherUserId, current + delta);
+  }
+
+  return userBalanceMap;
+};
 export const getAllUsers = async (
   limit = 10,
   offset = 0,
@@ -155,24 +190,11 @@ export const getTotalBalanceSummary = async (
       .where(eq(usersTable.isDeleted, 0));
     const activeUserIds = new Set(activeUsers.map((u) => u.id));
 
-    const userBalances = new Map<number, number>();
-
-    transactions.forEach((tx) => {
-      const otherUserId = tx.payer === currentUserId ? tx.receiver : tx.payer;
-      if (otherUserId === null) return;
-
-      // Skip transactions with deleted users
-      if (!activeUserIds.has(otherUserId)) return;
-
-      const current = userBalances.get(otherUserId) || 0;
-      if (tx.payer === currentUserId) {
-        // Current user is payer -> current user owes
-        userBalances.set(otherUserId, current - tx.amount);
-      } else {
-        // Other user is payer -> they owe us
-        userBalances.set(otherUserId, current + tx.amount);
-      }
-    });
+    const userBalances = calculateUserBalances(
+      transactions,
+      currentUserId,
+      activeUserIds,
+    );
 
     let totalOwed = 0;
     let totalOwing = 0;
@@ -261,19 +283,7 @@ export const getAllUsersWithBalance = async (
 
     // Step 3: Calculate balance per user in memory
     // Since we only fetched active users in Step 1, deleted users won't appear in results
-    const userBalanceMap = new Map<number, number>();
-
-    for (const tx of transactions) {
-      const otherUserId = tx.payer === currentUserId ? tx.receiver : tx.payer;
-      if (otherUserId === null) continue;
-
-      const current = userBalanceMap.get(otherUserId) || 0;
-      // payer owes to receiver
-      // if current user is payer -> current user owes (negative)
-      // if other user is payer -> they owe us (positive)
-      const delta = tx.payer === currentUserId ? -tx.amount : tx.amount;
-      userBalanceMap.set(otherUserId, current + delta);
-    }
+    const userBalanceMap = calculateUserBalances(transactions, currentUserId);
 
     // Step 4: Map users with balances and filter
     let result: UserWithBalance[] = users.map((user) => ({
