@@ -3,7 +3,6 @@ import { useThemeColors } from '@/components/useThemeColor';
 import { formatTransactionDate } from '@/utils/formatDate';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
-import { styled } from 'nativewind';
 import React from 'react';
 import {
   FieldValues,
@@ -11,10 +10,6 @@ import {
   useController,
 } from 'react-hook-form';
 import { Pressable, TextInputProps } from 'react-native';
-
-const StyledView = styled(View);
-const StyledText = styled(Text);
-const StyledPressable = styled(Pressable);
 
 interface DateTimePickerControllerProps<T extends FieldValues>
   extends
@@ -73,32 +68,30 @@ function DateTimePickerController<T extends FieldValues>({
     : 'Select date and time';
 
   return (
-    <StyledView className="mb-4">
-      {label && (
-        <StyledText className="mb-1 text-base font-bold">{label}</StyledText>
-      )}
-      <StyledPressable
+    <View className="mb-4">
+      {label && <Text className="mb-1 text-base font-bold">{label}</Text>}
+      <Pressable
         onPress={openDatePicker}
         className="flex-row items-center justify-between rounded-lg border border-gray-300 px-4 py-3 dark:border-gray-600"
         style={{ backgroundColor: colors.listItemBackground }}
       >
-        <StyledText
+        <Text
           className="text-base"
           style={{ color: field.value ? colors.textPrimary : colors.textMuted }}
         >
           {displayValue}
-        </StyledText>
+        </Text>
         <Ionicons name="calendar-outline" size={20} color={colors.textMuted} />
-      </StyledPressable>
+      </Pressable>
       {error && (
-        <StyledText
+        <Text
           className="mt-1 text-sm"
           style={{ color: colors.balanceNegative }}
         >
           {error.message}
-        </StyledText>
+        </Text>
       )}
-    </StyledView>
+    </View>
   );
 }
 
