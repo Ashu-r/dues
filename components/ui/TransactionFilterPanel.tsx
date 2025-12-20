@@ -1,12 +1,12 @@
 import { Text, View } from '@/components/Themed';
 import { useThemeColors } from '@/components/useThemeColor';
 import { User } from '@/utils/data/user';
+import { formatDateShort } from '@/utils/formatDate';
 import AntDesign from '@expo/vector-icons/AntDesign';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
-import { styled } from 'nativewind';
-import React, { useEffect } from 'react';
-import { Pressable } from 'react-native';
+import React, { useEffect, useMemo } from 'react';
+import { GestureResponderEvent, Pressable } from 'react-native';
 import Animated, {
   Easing,
   interpolate,
@@ -15,10 +15,6 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import UserFilterPicker from './UserFilterPicker';
-
-const StyledView = styled(View);
-const StyledText = styled(Text);
-const StyledPressable = styled(Pressable);
 
 const AnimatedView = Animated.createAnimatedComponent(View);
 
@@ -32,16 +28,11 @@ interface TransactionFilterPanelProps {
   onClearAll: () => void;
 }
 
-const formatDateShort = (date: Date | null): string => {
-  if (!date) return 'Select';
-  return date.toLocaleDateString(undefined, {
-    day: 'numeric',
-    month: 'short',
-  });
-};
-
-const ANIMATION_DURATION = 300;
-const EXPANDED_HEIGHT = 280;
+// Animation configuration
+const ANIMATION_DURATION_MS = 300;
+const EXPANDED_PANEL_HEIGHT = 280;
+const CHIPS_MAX_HEIGHT = 50;
+const CHIPS_MARGIN_BOTTOM = 8;
 
 const TransactionFilterPanel: React.FC<TransactionFilterPanelProps> = ({
   selectedUser,
@@ -56,14 +47,15 @@ const TransactionFilterPanel: React.FC<TransactionFilterPanelProps> = ({
   const expandProgress = useSharedValue(0);
   const [isExpanded, setIsExpanded] = React.useState(false);
 
-  const activeFilterCount = [selectedUser, startDate, endDate].filter(
-    Boolean,
-  ).length;
+  const activeFilterCount = useMemo(
+    () => [selectedUser, startDate, endDate].filter(Boolean).length,
+    [selectedUser, startDate, endDate],
+  );
   const hasActiveFilters = activeFilterCount > 0;
 
   useEffect(() => {
     expandProgress.value = withTiming(isExpanded ? 1 : 0, {
-      duration: ANIMATION_DURATION,
+      duration: ANIMATION_DURATION_MS,
       easing: Easing.bezier(0.4, 0, 0.2, 1),
     });
   }, [isExpanded, expandProgress]);
@@ -87,16 +79,12 @@ const TransactionFilterPanel: React.FC<TransactionFilterPanelProps> = ({
     });
   };
 
-  const handleClearAll = () => {
-    onClearAll();
-  };
-
   // Animated styles
   const containerStyle = useAnimatedStyle(() => {
     const maxHeight = interpolate(
       expandProgress.value,
       [0, 1],
-      [0, EXPANDED_HEIGHT],
+      [0, EXPANDED_PANEL_HEIGHT],
     );
     const opacity = interpolate(expandProgress.value, [0, 0.3, 1], [0, 0, 1]);
 
@@ -117,9 +105,16 @@ const TransactionFilterPanel: React.FC<TransactionFilterPanelProps> = ({
   const chipsStyle = useAnimatedStyle(() => {
     const opacity = interpolate(expandProgress.value, [0, 0.3], [1, 0]);
     const translateY = interpolate(expandProgress.value, [0, 1], [0, -10]);
-    // Animate height and margin to 0 when expanded so chips don't take up space
-    const maxHeight = interpolate(expandProgress.value, [0, 0.3], [50, 0]);
-    const marginBottom = interpolate(expandProgress.value, [0, 0.3], [8, 0]);
+    const maxHeight = interpolate(
+      expandProgress.value,
+      [0, 0.3],
+      [CHIPS_MAX_HEIGHT, 0],
+    );
+    const marginBottom = interpolate(
+      expandProgress.value,
+      [0, 0.3],
+      [CHIPS_MARGIN_BOTTOM, 0],
+    );
 
     return {
       opacity,
@@ -131,65 +126,61 @@ const TransactionFilterPanel: React.FC<TransactionFilterPanelProps> = ({
   });
 
   return (
-    <StyledView className="bg-white dark:bg-gray-900">
+    <View className="bg-white dark:bg-gray-900">
       {/* Filter Toggle Button */}
-      <StyledPressable
+      <Pressable
         className="mx-4 mb-2 flex-row items-center justify-between rounded-lg px-3 py-2.5"
         style={{ backgroundColor: colors.cardBackground }}
         onPress={toggleExpanded}
       >
-        <StyledView className="flex-row items-center">
+        <View className="flex-row items-center bg-transparent">
           <Ionicons
             name="filter"
             size={18}
             color={hasActiveFilters ? colors.textLink : colors.textMuted}
           />
-          <StyledText
+          <Text
             className="ml-2 text-sm font-medium"
             style={{
               color: hasActiveFilters ? colors.textLink : colors.textPrimary,
             }}
           >
             Filters
-          </StyledText>
+          </Text>
           {hasActiveFilters && (
-            <StyledView
-              className="ml-2 rounded-full px-2 py-0.5"
+            <View
+              className="ml-2 rounded-full bg-transparent px-2 py-0.5"
               style={{ backgroundColor: colors.textLink + '20' }}
             >
-              <StyledText
+              <Text
                 className="text-xs font-semibold"
                 style={{ color: colors.textLink }}
               >
                 {activeFilterCount}
-              </StyledText>
-            </StyledView>
+              </Text>
+            </View>
           )}
-        </StyledView>
-        <StyledView className="flex-row items-center">
+        </View>
+        <View className="flex-row items-center bg-transparent">
           {hasActiveFilters && !isExpanded && (
-            <StyledPressable
-              onPress={handleClearAll}
-              hitSlop={8}
-              className="mr-3"
-            >
-              <StyledText
+            <Pressable onPress={onClearAll} hitSlop={8} className="mr-3">
+              <Text
                 className="text-xs font-medium"
                 style={{ color: colors.textLink }}
               >
                 Clear
-              </StyledText>
-            </StyledPressable>
+              </Text>
+            </Pressable>
           )}
           <Animated.View style={chevronStyle}>
             <AntDesign name="down" size={14} color={colors.textMuted} />
           </Animated.View>
-        </StyledView>
-      </StyledPressable>
+        </View>
+      </Pressable>
 
       {/* Expanded Filter Content */}
       <AnimatedView style={containerStyle}>
-        <StyledView
+        <View
           className="mx-4 mb-4 rounded-lg p-3"
           style={{
             backgroundColor: colors.cardBackground,
@@ -198,31 +189,31 @@ const TransactionFilterPanel: React.FC<TransactionFilterPanelProps> = ({
           }}
         >
           {/* User Filter */}
-          <StyledView className="mb-3">
-            <StyledText
+          <View className="mb-3">
+            <Text
               className="mb-1.5 text-xs font-semibold uppercase tracking-wide"
               style={{ color: colors.textMuted }}
             >
               Person
-            </StyledText>
+            </Text>
             <UserFilterPicker
               selectedUser={selectedUser}
               onSelect={onUserSelect}
               placeholder="All users"
             />
-          </StyledView>
+          </View>
 
           {/* Date Range Filter */}
-          <StyledView className="mb-3">
-            <StyledText
+          <View className="mb-3">
+            <Text
               className="mb-1.5 text-xs font-semibold uppercase tracking-wide"
               style={{ color: colors.textMuted }}
             >
               Date Range
-            </StyledText>
-            <StyledView className="flex-row items-center">
+            </Text>
+            <View className="flex-row items-center">
               {/* Start Date */}
-              <StyledPressable
+              <Pressable
                 className="mr-2 flex-1 flex-row items-center justify-between rounded-lg border px-3 py-2.5"
                 style={{
                   borderColor: colors.listItemBorder,
@@ -230,25 +221,25 @@ const TransactionFilterPanel: React.FC<TransactionFilterPanelProps> = ({
                 }}
                 onPress={() => openDatePicker(startDate, onStartDateChange)}
               >
-                <StyledView className="flex-row items-center">
+                <View className="flex-row items-center bg-transparent">
                   <Ionicons
                     name="calendar-outline"
                     size={16}
                     color={startDate ? colors.textPrimary : colors.textMuted}
                     style={{ marginRight: 6 }}
                   />
-                  <StyledText
+                  <Text
                     className="text-sm"
                     style={{
                       color: startDate ? colors.textPrimary : colors.textMuted,
                     }}
                   >
                     {formatDateShort(startDate)}
-                  </StyledText>
-                </StyledView>
+                  </Text>
+                </View>
                 {startDate && (
-                  <StyledPressable
-                    onPress={(e) => {
+                  <Pressable
+                    onPress={(e: GestureResponderEvent) => {
                       e.stopPropagation();
                       onStartDateChange(null);
                     }}
@@ -259,19 +250,19 @@ const TransactionFilterPanel: React.FC<TransactionFilterPanelProps> = ({
                       size={14}
                       color={colors.textMuted}
                     />
-                  </StyledPressable>
+                  </Pressable>
                 )}
-              </StyledPressable>
+              </Pressable>
 
-              <StyledText
+              <Text
                 className="mx-1 text-xs"
                 style={{ color: colors.textMuted }}
               >
                 to
-              </StyledText>
+              </Text>
 
               {/* End Date */}
-              <StyledPressable
+              <Pressable
                 className="ml-2 flex-1 flex-row items-center justify-between rounded-lg border px-3 py-2.5"
                 style={{
                   borderColor: colors.listItemBorder,
@@ -279,25 +270,25 @@ const TransactionFilterPanel: React.FC<TransactionFilterPanelProps> = ({
                 }}
                 onPress={() => openDatePicker(endDate, onEndDateChange)}
               >
-                <StyledView className="flex-row items-center">
+                <View className="flex-row items-center bg-transparent">
                   <Ionicons
                     name="calendar-outline"
                     size={16}
                     color={endDate ? colors.textPrimary : colors.textMuted}
                     style={{ marginRight: 6 }}
                   />
-                  <StyledText
+                  <Text
                     className="text-sm"
                     style={{
                       color: endDate ? colors.textPrimary : colors.textMuted,
                     }}
                   >
                     {formatDateShort(endDate)}
-                  </StyledText>
-                </StyledView>
+                  </Text>
+                </View>
                 {endDate && (
-                  <StyledPressable
-                    onPress={(e) => {
+                  <Pressable
+                    onPress={(e: GestureResponderEvent) => {
                       e.stopPropagation();
                       onEndDateChange(null);
                     }}
@@ -308,20 +299,20 @@ const TransactionFilterPanel: React.FC<TransactionFilterPanelProps> = ({
                       size={14}
                       color={colors.textMuted}
                     />
-                  </StyledPressable>
+                  </Pressable>
                 )}
-              </StyledPressable>
-            </StyledView>
-          </StyledView>
+              </Pressable>
+            </View>
+          </View>
 
           {/* Action Buttons Row */}
-          <StyledView className="mt-2 flex-row items-center justify-between">
+          <View className="mt-2 flex-row items-center justify-between">
             {/* Clear All - only when filters active */}
             {hasActiveFilters ? (
-              <StyledPressable
+              <Pressable
                 className="flex-row items-center rounded-lg px-3 py-2"
                 style={{ backgroundColor: colors.balanceNegative + '15' }}
-                onPress={handleClearAll}
+                onPress={onClearAll}
               >
                 <AntDesign
                   name="close"
@@ -329,40 +320,40 @@ const TransactionFilterPanel: React.FC<TransactionFilterPanelProps> = ({
                   color={colors.balanceNegative}
                   style={{ marginRight: 4 }}
                 />
-                <StyledText
+                <Text
                   className="text-sm font-medium"
                   style={{ color: colors.balanceNegative }}
                 >
                   Clear
-                </StyledText>
-              </StyledPressable>
+                </Text>
+              </Pressable>
             ) : (
-              <StyledView />
+              <View />
             )}
 
             {/* Done Button - always visible */}
-            <StyledPressable
+            <Pressable
               className="flex-row items-center rounded-lg px-4 py-2"
               style={{ backgroundColor: colors.textLink + '15' }}
               onPress={() => setIsExpanded(false)}
             >
-              <StyledText
+              <Text
                 className="text-sm font-semibold"
                 style={{ color: colors.textLink }}
               >
                 Done
-              </StyledText>
-            </StyledPressable>
-          </StyledView>
-        </StyledView>
+              </Text>
+            </Pressable>
+          </View>
+        </View>
       </AnimatedView>
 
       {/* Active Filter Chips (when collapsed) */}
       {hasActiveFilters && (
         <Animated.View style={[{ marginHorizontal: 16 }, chipsStyle]}>
-          <StyledView className="flex-row flex-wrap">
+          <View className="flex-row flex-wrap bg-transparent">
             {selectedUser && (
-              <StyledView
+              <View
                 className="mb-1 mr-2 flex-row items-center rounded-full px-2.5 py-1"
                 style={{ backgroundColor: colors.textLink + '15' }}
               >
@@ -372,20 +363,20 @@ const TransactionFilterPanel: React.FC<TransactionFilterPanelProps> = ({
                   color={colors.textLink}
                   style={{ marginRight: 4 }}
                 />
-                <StyledText
+                <Text
                   className="mr-1.5 text-xs font-medium"
                   style={{ color: colors.textLink }}
                   numberOfLines={1}
                 >
                   {selectedUser.name}
-                </StyledText>
-                <StyledPressable onPress={() => onUserSelect(null)} hitSlop={6}>
+                </Text>
+                <Pressable onPress={() => onUserSelect(null)} hitSlop={6}>
                   <AntDesign name="close" size={12} color={colors.textLink} />
-                </StyledPressable>
-              </StyledView>
+                </Pressable>
+              </View>
             )}
             {(startDate || endDate) && (
-              <StyledView
+              <View
                 className="mb-1 mr-2 flex-row items-center rounded-full px-2.5 py-1"
                 style={{ backgroundColor: colors.textLink + '15' }}
               >
@@ -395,7 +386,7 @@ const TransactionFilterPanel: React.FC<TransactionFilterPanelProps> = ({
                   color={colors.textLink}
                   style={{ marginRight: 4 }}
                 />
-                <StyledText
+                <Text
                   className="mr-1.5 text-xs font-medium"
                   style={{ color: colors.textLink }}
                 >
@@ -404,8 +395,8 @@ const TransactionFilterPanel: React.FC<TransactionFilterPanelProps> = ({
                     : startDate
                       ? `From ${formatDateShort(startDate)}`
                       : `Until ${formatDateShort(endDate)}`}
-                </StyledText>
-                <StyledPressable
+                </Text>
+                <Pressable
                   onPress={() => {
                     onStartDateChange(null);
                     onEndDateChange(null);
@@ -413,13 +404,13 @@ const TransactionFilterPanel: React.FC<TransactionFilterPanelProps> = ({
                   hitSlop={6}
                 >
                   <AntDesign name="close" size={12} color={colors.textLink} />
-                </StyledPressable>
-              </StyledView>
+                </Pressable>
+              </View>
             )}
-          </StyledView>
+          </View>
         </Animated.View>
       )}
-    </StyledView>
+    </View>
   );
 };
 
