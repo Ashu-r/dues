@@ -1,7 +1,7 @@
 import { transactionsTable, usersTable } from '@/db/schema';
 import db from '@/drizzle/db';
 import logger from '@/utils/logger';
-import { and, desc, eq, inArray, like, or } from 'drizzle-orm';
+import { and, desc, eq, gte, inArray, like, lte, or } from 'drizzle-orm';
 
 export type Transaction = typeof transactionsTable.$inferSelect;
 export type TransactionInsert = typeof transactionsTable.$inferInsert;
@@ -446,6 +446,8 @@ export const getTransactionsWithUsers = async (
   status: 'all' | 'pending' | 'settled' = 'all',
   search = '',
   filterUserId?: number,
+  startDate?: Date | null,
+  endDate?: Date | null,
 ): Promise<TransactionWithUsers[]> => {
   try {
     const filters = [eq(transactionsTable.type, 'due')];
@@ -481,6 +483,19 @@ export const getTransactionsWithUsers = async (
 
     if (search) {
       filters.push(like(transactionsTable.description, `%${search}%`));
+    }
+
+    // Date range filtering (createdAt is stored as ISO string)
+    if (startDate) {
+      const startOfDay = new Date(startDate);
+      startOfDay.setHours(0, 0, 0, 0);
+      filters.push(gte(transactionsTable.createdAt, startOfDay.toISOString()));
+    }
+
+    if (endDate) {
+      const endOfDay = new Date(endDate);
+      endOfDay.setHours(23, 59, 59, 999);
+      filters.push(lte(transactionsTable.createdAt, endOfDay.toISOString()));
     }
 
     // 1. Fetch transactions

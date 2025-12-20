@@ -12,6 +12,8 @@ export { default as ListItem } from './ListItem';
 export { default as LoadingState } from './LoadingState';
 export { default as SearchBar } from './SearchBar';
 export * from './Toast';
+export { default as TransactionFilterPanel } from './TransactionFilterPanel';
 export { default as TransactionList } from './TransactionList';
 export { default as TransactionListItem } from './TransactionListItem';
 export * from './Typography';
+export { default as UserFilterPicker } from './UserFilterPicker';
