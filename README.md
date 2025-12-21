@@ -1,118 +1,136 @@
-# dues
+# Dues
 
-A React Native/Expo application for tracking dues, credits, and debits between people.
+A simple, privacy-focused React Native app for tracking personal dues, credits, and debits between people.
 
-## 🚀 Features
+[![Android](https://img.shields.io/badge/Platform-Android-green.svg)](https://play.google.com/store/apps/details?id=dev.ashur.dues)
+[![Expo SDK](https://img.shields.io/badge/Expo-SDK%2054-blue.svg)](https://expo.dev)
+[![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-- Track who owes what to whom
-- View balances and payment history
-- Modern UI with NativeWind/Tailwind CSS
-- Cross-platform (iOS, Android, Web)
+## ✨ Features
+
+- **Track Dues** - Record who owes you and who you owe
+- **Balance Overview** - See net balances at a glance
+- **Transaction History** - Full history with search and filtering
+- **Multiple Currencies** - Support for various currencies
+- **Dark Mode** - Beautiful light and dark themes
+- **Data Export** - Export your data as JSON or CSV
+- **Privacy First** - All data stored locally on your device
 
 ## 🛠️ Tech Stack
 
-- **Framework**: React Native with Expo
-- **Routing**: Expo Router
-- **Styling**: NativeWind (Tailwind CSS for React Native)
-- **Database**: SQLite with Drizzle ORM
-- **State Management**: React hooks
-- **Forms**: React Hook Form
-- **Development**: TypeScript, ESLint, Prettier
+| Category | Technology |
+|----------|------------|
+| Framework | React Native 0.81 with Expo SDK 54 |
+| Language | TypeScript |
+| Routing | Expo Router (file-based) |
+| Styling | NativeWind (Tailwind CSS) |
+| Database | SQLite with Drizzle ORM |
+| Forms | React Hook Form |
+| Testing | Jest + React Native Testing Library |
 
-## 📱 Getting Started
+## 📱 Platform Support
+
+- ✅ **Android** - Primary platform (fully supported)
+- 🔜 iOS - Planned for future releases
+- ⚠️ Web - Basic support via Expo
+
+## 🚀 Quick Start
 
 ### Prerequisites
 
-- Node.js (v18 or higher)
+- Node.js 18+ (20.x recommended)
 - npm or yarn
-- Expo CLI
-- Android Studio (for Android development)
-- Xcode (for iOS development, macOS only)
+- Android Studio with emulator (for Android development)
 
 ### Installation
 
-1. Clone the repository
-
 ```bash
-git clone <repository-url>
+# Clone the repository
+git clone https://github.com/Ashu-r/dues.git
 cd dues
-```
 
-2. Install dependencies
-
-```bash
+# Install dependencies
 npm install
+
+# Start the development server
+npm start
+
+# Run on Android
+npm run android
 ```
 
-3. Start the development server
+### Available Scripts
 
 ```bash
-npx expo start
-```
-
-4. Run on specific platforms
-
-```bash
-npx expo start --android  # Android
-npx expo start --ios      # iOS
-npx expo start --web      # Web
-```
-
-## 🧪 Testing
-
-```bash
-npm test        # Run tests in watch mode
-npm run lint    # Run ESLint
-npm run pretty  # Format code with Prettier
+npm start           # Start Expo dev server
+npm run android     # Run on Android emulator/device
+npm test            # Run tests in watch mode
+npm run lint        # Run ESLint
+npm run pretty      # Format code with Prettier
+npm run db:generate # Generate DB migrations after schema changes
 ```
 
 ## 📁 Project Structure
 
 ```
-app/                 # App screens and layouts (Expo Router)
-components/          # Reusable components
-  ui/               # UI component library
-constants/          # App constants
-db/                 # Database schema and configuration
-utils/              # Utility functions and data management
-assets/             # Static assets (images, fonts)
+dues/
+├── app/                    # Screens (Expo Router)
+│   ├── (drawer)/          # Drawer navigation
+│   │   ├── (tabs)/        # Tab navigation (Home, Transactions)
+│   │   └── settings/      # Settings screen
+│   ├── add/               # Add user/transaction screens
+│   └── details/           # User detail screens
+├── components/            # React components
+│   ├── ui/               # Reusable UI library
+│   └── settings/         # Settings components
+├── db/                   # Database schema
+├── drizzle/              # Drizzle ORM config & migrations
+├── utils/                # Utility functions
+│   └── data/            # Data access layer
+├── constants/           # App constants (Colors, etc.)
+├── docs/                # Documentation
+└── assets/              # Images and fonts
 ```
 
-## 🔄 Development Workflow
+## 📖 Documentation
 
-1. Create a new branch for each feature: `git checkout -b feature/feature-name`
-2. Make your changes and commit with conventional commits
-3. Test your changes thoroughly
-4. Create a pull request (if working with others)
-5. Merge to main branch after review
-
-## 📝 Commit Convention
-
-This project follows [Conventional Commits](https://www.conventionalcommits.org/):
-
-- `feat:` - New features
-- `fix:` - Bug fixes
-- `docs:` - Documentation changes
-- `style:` - Code style changes (formatting, etc.)
-- `refactor:` - Code refactoring
-- `test:` - Adding or updating tests
-- `chore:` - Maintenance tasks
-
-## 🚦 Release Process
-
-1. Update version in `package.json`
-2. Create a release tag: `git tag v1.0.0`
-3. Build for production: `expo build`
-4. Deploy to app stores
+| Document | Description |
+|----------|-------------|
+| [Development Guide](docs/DEVELOPMENT.md) | Setup, workflow, and coding standards |
+| [Deployment Guide](docs/DEPLOYMENT.md) | Building and publishing to app stores |
+| [Feature Analysis](docs/FEATURE_ANALYSIS.md) | Detailed feature analysis and priorities |
+| [Roadmap](ROADMAP.md) | High-level project roadmap |
+| [Privacy Policy](PRIVACY_POLICY.md) | App privacy policy |
 
 ## 🤝 Contributing
 
+We welcome contributions! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
+
 1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Add tests if applicable
-5. Submit a pull request
+2. Create a feature branch: `git checkout -b feature/your-feature`
+3. Commit changes using [Conventional Commits](https://www.conventionalcommits.org/)
+4. Push and create a Pull Request
+
+## 📝 Commit Convention
+
+```
+feat:     New features
+fix:      Bug fixes
+docs:     Documentation changes
+style:    Formatting changes
+refactor: Code refactoring
+test:     Adding/updating tests
+chore:    Maintenance tasks
+```
 
 ## 📄 License
 
-This project is licensed under the MIT License - see the LICENSE file for details.
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+## 👨‍💻 Author
+
+Made with ❤️ by [Ashur](https://github.com/Ashu-r)
+
+---
+
+*Dues - Track your money, simply.*
