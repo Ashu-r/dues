@@ -5,9 +5,10 @@ import { addDueWithValidation, getDueById, updateDue } from '@/utils/data/dues';
 import { getUser, User } from '@/utils/data/user';
 import logger from '@/utils/logger';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Pressable } from 'react-native';
+import { Keyboard, Platform, Pressable, TextInput } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import Button from './Button';
 import CurrencyInputController from './controllers/CurrencyInputController';
 import InputController from './controllers/InputController';
@@ -37,6 +38,10 @@ export default function DueForm({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [paidToUser, setPaidToUser] = useState<User | null>(null);
   const colors = useThemeColors();
+
+  // Refs for input focus chaining
+  const amountInputRef = useRef<TextInput>(null);
+  const descriptionInputRef = useRef<TextInput>(null);
 
   const { userId, editId } = useLocalSearchParams();
   const { showToast } = useToast();
@@ -144,7 +149,15 @@ export default function DueForm({
   };
 
   return (
-    <View className="h-full p-4">
+    <KeyboardAwareScrollView
+      style={{ flex: 1 }}
+      contentContainerStyle={{ padding: 16, paddingBottom: 32 }}
+      enableOnAndroid={true}
+      enableAutomaticScroll={true}
+      extraScrollHeight={Platform.OS === 'ios' ? 120 : 80}
+      keyboardShouldPersistTaps="handled"
+      showsVerticalScrollIndicator={false}
+    >
       <View
         className="mb-4 flex-row items-center rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800"
         style={{ minHeight: 64 }}
@@ -223,6 +236,7 @@ export default function DueForm({
       </View>
 
       <CurrencyInputController
+        ref={amountInputRef}
         label="Amount"
         name="amount"
         control={control}
@@ -235,15 +249,22 @@ export default function DueForm({
           },
         }}
         placeholder="0.00"
+        returnKeyType="next"
+        onSubmitEditing={() => descriptionInputRef.current?.focus()}
+        blurOnSubmit={false}
       />
 
       <InputController
+        ref={descriptionInputRef}
         label="Description (Optional)"
         name="description"
         control={control}
         placeholder="What is this Transaction for?"
         multiline
         numberOfLines={3}
+        returnKeyType="done"
+        onSubmitEditing={() => Keyboard.dismiss()}
+        blurOnSubmit={true}
       />
 
       <DateTimePickerController
@@ -270,6 +291,6 @@ export default function DueForm({
         onPress={handleSubmit(onSubmit)}
         disabled={isSubmitting}
       />
-    </View>
+    </KeyboardAwareScrollView>
   );
 }
