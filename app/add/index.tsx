@@ -1,5 +1,9 @@
-import { View } from '@/components/Themed';
-import { Button, DueForm, InputController } from '@/components/ui';
+import {
+  Button,
+  DueForm,
+  FormContainer,
+  InputController,
+} from '@/components/ui';
 import { usersTable } from '@/db/schema';
 import { addUser, CURRENT_USER_ID } from '@/utils/data/user';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -18,12 +22,13 @@ function UserForm() {
   };
 
   return (
-    <View className="h-full p-4">
+    <FormContainer>
       <InputController
         label="Display Name"
         name="name"
         control={control}
         rules={{ required: 'Please enter a name' }}
+        returnKeyType="done"
       />
       <Button
         title="Add User"
@@ -31,7 +36,7 @@ function UserForm() {
         fullWidth
         onPress={handleSubmit(onSubmit)}
       />
-    </View>
+    </FormContainer>
   );
 }
 

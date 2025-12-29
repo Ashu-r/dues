@@ -208,6 +208,46 @@ A UI for selecting a start and end date to filter transactions.
 
 ---
 
+### 14. FormContainer (`components/ui/FormContainer.tsx`)
+
+A reusable container component that provides keyboard-aware scrolling for forms. Automatically scrolls to focused inputs and handles keyboard avoidance on both iOS and Android.
+
+**Props:**
+
+- `children: React.ReactNode` - Form content
+- `bottomPadding?: number` - Additional padding at bottom (default: 32)
+- `extraScrollHeight?: number` - Extra scroll height above keyboard (default: 80 on Android, 120 on iOS)
+- `contentContainerStyle?: StyleProp<ViewStyle>` - Custom content container style
+- `style?: StyleProp<ViewStyle>` - Custom style for the scroll view
+
+**Usage:**
+
+```tsx
+<FormContainer>
+  <InputController
+    label="Email"
+    name="email"
+    control={control}
+    returnKeyType="next"
+  />
+  <InputController
+    label="Password"
+    name="password"
+    control={control}
+    returnKeyType="done"
+  />
+  <Button title="Submit" variant="primary" onPress={handleSubmit} />
+</FormContainer>
+```
+
+**Best Practices:**
+
+- Use `returnKeyType="next"` on inputs to show "Next" on keyboard
+- Use `returnKeyType="done"` on the last input to show "Done"
+- Use `onSubmitEditing` to chain focus between inputs
+
+---
+
 ## All Transactions Section
 
 The "All Transactions" section provides a searchable and filterable list of all transactions. It combines the `SearchBar`, `DateFilter`, and `TransactionList` components to allow users to quickly find and review transactions by keyword or date range.
@@ -264,7 +304,6 @@ import {
 The following screens have been refactored to use these components:
 
 1. **Details Screen** (`app/details/[id].tsx`):
-
    - Uses `Card` for content sections
    - Uses `Button` for action buttons
    - Uses `LoadingState` for loading screens
@@ -272,7 +311,6 @@ The following screens have been refactored to use these components:
    - Uses `BalanceDisplay` for monetary amounts
 
 2. **Home Screen** (`app/(tabs)/index.tsx`):
-
    - Uses `ListItem` for user list
    - Uses `EmptyState` for empty user list
    - Uses `FloatingButton` for add action

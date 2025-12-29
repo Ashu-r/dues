@@ -8,6 +8,7 @@ export { default as DueForm } from './DueForm';
 export { default as DueItem } from './DueItem';
 export { default as EmptyState } from './EmptyState';
 export { default as FloatingButton } from './FloatingButton';
+export { default as FormContainer } from './FormContainer';
 export { default as ListItem } from './ListItem';
 export { default as LoadingState } from './LoadingState';
 export { default as SearchBar } from './SearchBar';

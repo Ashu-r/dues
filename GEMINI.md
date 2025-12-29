@@ -57,6 +57,7 @@
   - Use `BalanceDisplay` for monetary amounts with proper formatting
   - Use `DueItem` for transaction/due item displays
   - Use `InputController` for form inputs with validation
+  - Use `FormContainer` for wrapping forms with keyboard-aware scrolling
 - **Import pattern**: `import { Button, Card, ListItem } from '@/components/ui';`
 - **Create new components**: If you notice a UI pattern being repeated 2+ times across different screens, extract it into a new reusable component in `components/ui/`
 - **Component standards**: All new UI components should:

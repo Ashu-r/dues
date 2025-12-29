@@ -7,11 +7,11 @@ import logger from '@/utils/logger';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import React, { useCallback, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Keyboard, Platform, Pressable, TextInput } from 'react-native';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
+import { Keyboard, Pressable, TextInput } from 'react-native';
 import Button from './Button';
 import CurrencyInputController from './controllers/CurrencyInputController';
 import InputController from './controllers/InputController';
+import FormContainer from './FormContainer';
 import { useToast } from './Toast';
 import { TextMuted, TextPrimary, TextSecondary } from './Typography';
 import UserAvatar from './UserAvatar';
@@ -149,15 +149,7 @@ export default function DueForm({
   };
 
   return (
-    <KeyboardAwareScrollView
-      style={{ flex: 1 }}
-      contentContainerStyle={{ padding: 16, paddingBottom: 32 }}
-      enableOnAndroid={true}
-      enableAutomaticScroll={true}
-      extraScrollHeight={Platform.OS === 'ios' ? 120 : 80}
-      keyboardShouldPersistTaps="handled"
-      showsVerticalScrollIndicator={false}
-    >
+    <FormContainer>
       <View
         className="mb-4 flex-row items-center rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800"
         style={{ minHeight: 64 }}
@@ -291,6 +283,6 @@ export default function DueForm({
         onPress={handleSubmit(onSubmit)}
         disabled={isSubmitting}
       />
-    </KeyboardAwareScrollView>
+    </FormContainer>
   );
 }
