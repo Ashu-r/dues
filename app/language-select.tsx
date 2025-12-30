@@ -9,7 +9,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { getLocales } from 'expo-localization';
 import { router } from 'expo-router';
 import React, { useMemo, useState } from 'react';
-import { Pressable, SafeAreaView, ScrollView } from 'react-native';
+import { Pressable, ScrollView } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 function getDeviceLanguage(): SupportedLocale {
   const deviceLocales = getLocales();
@@ -26,6 +27,7 @@ function getDeviceLanguage(): SupportedLocale {
 
 export default function LanguageSelectScreen() {
   const colors = useThemeColors();
+  const insets = useSafeAreaInsets();
   const { setLanguage } = useLanguage();
 
   // Detect device language and use it as initial selection
@@ -49,12 +51,17 @@ export default function LanguageSelectScreen() {
   const t = (key: string) => i18n.t(key);
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.screenBackground }}>
+    <View
+      className="flex-1"
+      style={{ backgroundColor: colors.screenBackground }}
+    >
       <ScrollView
         contentContainerStyle={{
           flexGrow: 1,
           justifyContent: 'center',
           padding: 24,
+          paddingTop: 24 + insets.top,
+          paddingBottom: 24 + insets.bottom,
         }}
       >
         <View className="mb-8 items-center bg-transparent">
@@ -116,6 +123,6 @@ export default function LanguageSelectScreen() {
           />
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }

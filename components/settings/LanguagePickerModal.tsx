@@ -7,7 +7,14 @@ import { SUPPORTED_LANGUAGES, SupportedLocale } from '@/i18n';
 import { Ionicons } from '@expo/vector-icons';
 import { getLocales } from 'expo-localization';
 import React, { useMemo } from 'react';
-import { Modal, Pressable, SafeAreaView, ScrollView, Text } from 'react-native';
+import {
+  Modal,
+  Pressable,
+  View as RNView,
+  ScrollView,
+  Text,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 interface LanguagePickerModalProps {
   visible: boolean;
@@ -93,6 +100,7 @@ export default function LanguagePickerModal({
   onClose,
 }: LanguagePickerModalProps) {
   const colors = useThemeColors();
+  const insets = useSafeAreaInsets();
   const { t } = useTranslation();
 
   const deviceLanguage = useMemo(() => getDeviceLanguage(), []);
@@ -115,8 +123,12 @@ export default function LanguagePickerModal({
       presentationStyle="pageSheet"
       onRequestClose={onClose}
     >
-      <SafeAreaView
-        style={{ flex: 1, backgroundColor: colors.screenBackground }}
+      <RNView
+        style={{
+          flex: 1,
+          backgroundColor: colors.screenBackground,
+          paddingTop: insets.top,
+        }}
       >
         <View className="flex-row items-center justify-between border-b border-gray-200 px-4 py-3 dark:border-gray-700">
           <View className="w-16 bg-transparent" />
@@ -132,7 +144,10 @@ export default function LanguagePickerModal({
           </Pressable>
         </View>
 
-        <ScrollView className="flex-1 px-4 py-4">
+        <ScrollView
+          className="flex-1 px-4 py-4"
+          contentContainerStyle={{ paddingBottom: insets.bottom + 16 }}
+        >
           {/* Recommended language section */}
           {sortedLanguages.recommended.length > 0 && (
             <Card margin="none" padding="none" shadow={false}>
@@ -180,7 +195,7 @@ export default function LanguagePickerModal({
             </View>
           )}
         </ScrollView>
-      </SafeAreaView>
+      </RNView>
     </Modal>
   );
 }

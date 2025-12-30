@@ -10,11 +10,12 @@ import React, { useMemo } from 'react';
 import {
   Modal,
   Pressable,
-  SafeAreaView,
+  View as RNView,
   ScrollView,
   Text,
   TouchableOpacity,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 interface CurrencyPickerModalProps {
   visible: boolean;
@@ -106,6 +107,7 @@ export function CurrencyPickerModal({
   onClose,
 }: CurrencyPickerModalProps) {
   const colors = useThemeColors();
+  const insets = useSafeAreaInsets();
   const { t } = useTranslation();
 
   const sortedCurrencies = useMemo(() => {
@@ -121,8 +123,12 @@ export function CurrencyPickerModal({
       presentationStyle="pageSheet"
       onRequestClose={onClose}
     >
-      <SafeAreaView
-        style={{ flex: 1, backgroundColor: colors.screenBackground }}
+      <RNView
+        style={{
+          flex: 1,
+          backgroundColor: colors.screenBackground,
+          paddingTop: insets.top,
+        }}
       >
         <View className="flex-row items-center justify-between border-b border-gray-200 px-4 py-3 dark:border-gray-700">
           <View className="w-16 bg-transparent" />
@@ -138,7 +144,10 @@ export function CurrencyPickerModal({
           </Pressable>
         </View>
 
-        <ScrollView className="flex-1 px-4 py-4">
+        <ScrollView
+          className="flex-1 px-4 py-4"
+          contentContainerStyle={{ paddingBottom: insets.bottom + 16 }}
+        >
           {/* Recommended currency section */}
           {sortedCurrencies.recommended.length > 0 && (
             <Card margin="none" padding="none" shadow={false}>
@@ -179,7 +188,7 @@ export function CurrencyPickerModal({
             </View>
           )}
         </ScrollView>
-      </SafeAreaView>
+      </RNView>
     </Modal>
   );
 }

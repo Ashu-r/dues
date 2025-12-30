@@ -13,7 +13,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { getLocales } from 'expo-localization';
 import { router } from 'expo-router';
 import React, { useCallback, useMemo, useState } from 'react';
-import { Pressable, SafeAreaView, ScrollView, Text } from 'react-native';
+import { Pressable, ScrollView, Text } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type SetupStep = 'language' | 'currency';
 
@@ -94,6 +95,7 @@ function SelectionItem({
 
 export default function SetupScreen() {
   const colors = useThemeColors();
+  const insets = useSafeAreaInsets();
   const { setLanguage } = useLanguage();
   const { setCurrency } = useCurrency();
 
@@ -268,11 +270,15 @@ export default function SetupScreen() {
   );
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.screenBackground }}>
+    <View
+      className="flex-1"
+      style={{ backgroundColor: colors.screenBackground }}
+    >
       <ScrollView
         contentContainerStyle={{
           flexGrow: 1,
           padding: 24,
+          paddingTop: 24 + insets.top,
           paddingBottom: 8,
         }}
         showsVerticalScrollIndicator={false}
@@ -282,8 +288,11 @@ export default function SetupScreen() {
 
       {/* Fixed bottom buttons */}
       <View
-        className="bg-transparent px-6 pb-4 pt-2"
-        style={{ backgroundColor: colors.screenBackground }}
+        className="bg-transparent px-6 pt-2"
+        style={{
+          backgroundColor: colors.screenBackground,
+          paddingBottom: Math.max(insets.bottom, 16),
+        }}
       >
         <Button
           title={step === 'currency' ? t('setup.getStarted') : t('setup.next')}
@@ -301,6 +310,6 @@ export default function SetupScreen() {
           </TextSecondary>
         </Pressable>
       </View>
-    </SafeAreaView>
+    </View>
   );
 }
