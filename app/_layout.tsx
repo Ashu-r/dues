@@ -103,7 +103,7 @@ export default function RootLayout() {
 function RootLayoutNav() {
   const colorScheme = useColorScheme();
   const colors = useThemeColors();
-  const { isLoading } = useSettings();
+  const { isLoading, hasLanguageBeenSelected } = useSettings();
 
   // Custom theme with proper background colors to prevent white flash during navigation
   const navigationTheme = useMemo(
@@ -147,7 +147,14 @@ function RootLayoutNav() {
             contentStyle: { backgroundColor: colors.screenBackground },
             animation: 'slide_from_right',
           }}
+          initialRouteName={
+            hasLanguageBeenSelected ? '(drawer)' : 'language-select'
+          }
         >
+          <Stack.Screen
+            name="language-select"
+            options={{ headerShown: false }}
+          />
           <Stack.Screen name="(drawer)" options={{ headerShown: false }} />
           <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
           <Stack.Screen

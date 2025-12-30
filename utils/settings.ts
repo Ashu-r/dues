@@ -84,3 +84,43 @@ export const setTheme = async (theme: ThemePreference): Promise<void> => {
     logger.warn('Failed to save theme preference:', error);
   }
 };
+
+// Language preferences
+export type LanguageCode = 'en' | 'hi' | 'mr';
+
+const LANGUAGE_KEY = '@dues_language';
+const LANGUAGE_SELECTED_KEY = '@dues_language_selected';
+
+export const DEFAULT_LANGUAGE: LanguageCode = 'en';
+
+export const getLanguage = async (): Promise<LanguageCode> => {
+  try {
+    const stored = await AsyncStorage.getItem(LANGUAGE_KEY);
+    if (stored && ['en', 'hi', 'mr'].includes(stored)) {
+      return stored as LanguageCode;
+    }
+    return DEFAULT_LANGUAGE;
+  } catch (error) {
+    logger.warn('Failed to load language preference:', error);
+    return DEFAULT_LANGUAGE;
+  }
+};
+
+export const setLanguage = async (language: LanguageCode): Promise<void> => {
+  try {
+    await AsyncStorage.setItem(LANGUAGE_KEY, language);
+    await AsyncStorage.setItem(LANGUAGE_SELECTED_KEY, 'true');
+  } catch (error) {
+    logger.warn('Failed to save language preference:', error);
+  }
+};
+
+export const hasSelectedLanguage = async (): Promise<boolean> => {
+  try {
+    const selected = await AsyncStorage.getItem(LANGUAGE_SELECTED_KEY);
+    return selected === 'true';
+  } catch (error) {
+    logger.warn('Failed to check language selection:', error);
+    return false;
+  }
+};
