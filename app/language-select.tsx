@@ -6,15 +6,35 @@ import { useThemeColors } from '@/components/useThemeColor';
 import { SUPPORTED_LANGUAGES, SupportedLocale, i18n } from '@/i18n';
 import { LanguageCode } from '@/utils/settings';
 import { Ionicons } from '@expo/vector-icons';
+import { getLocales } from 'expo-localization';
 import { router } from 'expo-router';
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Pressable, SafeAreaView, ScrollView } from 'react-native';
+
+function getDeviceLanguage(): SupportedLocale {
+  const deviceLocales = getLocales();
+  if (deviceLocales.length > 0) {
+    const deviceLang = deviceLocales[0].languageCode;
+    // Check if device language is one of our supported languages
+    const supportedCodes = SUPPORTED_LANGUAGES.map((l) => l.code);
+    if (deviceLang && supportedCodes.includes(deviceLang as SupportedLocale)) {
+      return deviceLang as SupportedLocale;
+    }
+  }
+  return 'en'; // Default to English
+}
 
 export default function LanguageSelectScreen() {
   const colors = useThemeColors();
-  const { language, setLanguage } = useLanguage();
+  const { setLanguage } = useLanguage();
+
+  // Detect device language and use it as initial selection
+  const deviceLanguage = useMemo(() => getDeviceLanguage(), []);
   const [selectedLanguage, setSelectedLanguage] =
-    useState<SupportedLocale>(language);
+    useState<SupportedLocale>(deviceLanguage);
+
+  // Set i18n locale to device language immediately for preview
+  i18n.locale = selectedLanguage;
 
   const handleContinue = async () => {
     await setLanguage(selectedLanguage as LanguageCode);
