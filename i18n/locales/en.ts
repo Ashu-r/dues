@@ -31,8 +31,8 @@ export default {
   },
   form: {
     amount: 'Amount',
-    description: 'Description (Optional)',
-    descriptionPlaceholder: 'What is this for?',
+    description: 'Reason (Optional)',
+    descriptionPlaceholder: 'What was this money for?',
     date: 'Date and Time',
     createTransaction: 'Create Transaction',
     updateTransaction: 'Update Transaction',
