@@ -86,6 +86,18 @@ export default {
     title: 'भाषा निवडा',
     subtitle: 'नंतर Settings मधून बदलू शकता',
     continue: 'पुढे जा',
+    otherLanguages: 'इतर भाषा',
+  },
+  currencySelect: {
+    title: 'करन्सी निवडा',
+    subtitle: 'तुमची आवडती करन्सी निवडा',
+    recommended: 'सुचवलेली',
+    otherCurrencies: 'इतर करन्सी',
+  },
+  setup: {
+    skip: 'सोडा',
+    next: 'पुढे',
+    getStarted: 'सुरू करा',
   },
   toast: {
     transactionCreated: 'सेव्ह झालं!',

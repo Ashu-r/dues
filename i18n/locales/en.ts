@@ -87,6 +87,18 @@ export default {
     title: 'Choose Your Language',
     subtitle: 'You can change this later in Settings',
     continue: 'Continue',
+    otherLanguages: 'Other Languages',
+  },
+  currencySelect: {
+    title: 'Choose Your Currency',
+    subtitle: 'Select your preferred currency',
+    recommended: 'Recommended',
+    otherCurrencies: 'Other Currencies',
+  },
+  setup: {
+    skip: 'Skip',
+    next: 'Next',
+    getStarted: 'Get Started',
   },
   toast: {
     transactionCreated: 'Transaction created successfully!',

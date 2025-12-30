@@ -6,6 +6,7 @@ import {
   getCurrency,
   getLanguage,
   getTheme,
+  hasSelectedCurrency,
   hasSelectedLanguage,
   LanguageCode,
   setCurrency as saveCurrency,
@@ -26,6 +27,7 @@ import { Appearance } from 'react-native';
 interface SettingsContextType {
   currency: CurrencyConfig;
   setCurrency: (currency: CurrencyConfig) => Promise<void>;
+  hasCurrencyBeenSelected: boolean;
   theme: ThemePreference;
   setTheme: (theme: ThemePreference) => Promise<void>;
   language: LanguageCode;
@@ -47,21 +49,29 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     useState<CurrencyConfig>(DEFAULT_CURRENCY);
   const [theme, setThemeState] = useState<ThemePreference>(DEFAULT_THEME);
   const [language, setLanguageState] = useState<LanguageCode>(DEFAULT_LANGUAGE);
+  const [hasCurrencyBeenSelected, setHasCurrencyBeenSelected] = useState(false);
   const [hasLanguageBeenSelected, setHasLanguageBeenSelected] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     const loadSettings = async () => {
-      const [savedCurrency, savedTheme, savedLanguage, languageSelected] =
-        await Promise.all([
-          getCurrency(),
-          getTheme(),
-          getLanguage(),
-          hasSelectedLanguage(),
-        ]);
+      const [
+        savedCurrency,
+        savedTheme,
+        savedLanguage,
+        currencySelected,
+        languageSelected,
+      ] = await Promise.all([
+        getCurrency(),
+        getTheme(),
+        getLanguage(),
+        hasSelectedCurrency(),
+        hasSelectedLanguage(),
+      ]);
       setCurrencyState(savedCurrency);
       setThemeState(savedTheme);
       setLanguageState(savedLanguage);
+      setHasCurrencyBeenSelected(currencySelected);
       setHasLanguageBeenSelected(languageSelected);
 
       applyTheme(savedTheme);
@@ -74,6 +84,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   const setCurrency = useCallback(async (newCurrency: CurrencyConfig) => {
     await saveCurrency(newCurrency);
     setCurrencyState(newCurrency);
+    setHasCurrencyBeenSelected(true);
   }, []);
 
   const setTheme = useCallback(async (newTheme: ThemePreference) => {
@@ -93,6 +104,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       value={{
         currency,
         setCurrency,
+        hasCurrencyBeenSelected,
         theme,
         setTheme,
         language,
@@ -115,8 +127,9 @@ export function useSettings(): SettingsContextType {
 }
 
 export function useCurrency() {
-  const { currency, setCurrency, isLoading } = useSettings();
-  return { currency, setCurrency, isLoading };
+  const { currency, setCurrency, hasCurrencyBeenSelected, isLoading } =
+    useSettings();
+  return { currency, setCurrency, hasCurrencyBeenSelected, isLoading };
 }
 
 export function useTheme() {
