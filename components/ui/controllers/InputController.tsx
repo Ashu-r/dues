@@ -1,7 +1,7 @@
 import { Text, View } from '@/components/Themed';
 import { useThemeColors } from '@/components/useThemeColor';
 import { styled } from 'nativewind';
-import React from 'react';
+import React, { forwardRef } from 'react';
 import {
   FieldValues,
   UseControllerProps,
@@ -20,14 +20,17 @@ interface InputControllerProps<T extends FieldValues>
   label?: string;
 }
 
-function InputController<T extends FieldValues>({
-  name,
-  control,
-  rules,
-  defaultValue,
-  label,
-  ...props
-}: InputControllerProps<T>): React.ReactElement {
+function InputControllerInner<T extends FieldValues>(
+  {
+    name,
+    control,
+    rules,
+    defaultValue,
+    label,
+    ...props
+  }: InputControllerProps<T>,
+  ref: React.ForwardedRef<TextInput>,
+): React.ReactElement {
   const colors = useThemeColors();
   const {
     field,
@@ -45,6 +48,7 @@ function InputController<T extends FieldValues>({
         <StyledText className="mb-1 text-base font-bold">{label}</StyledText>
       )}
       <StyledTextInput
+        ref={ref}
         className="rounded-md border p-2 text-base"
         style={{
           borderColor: error ? colors.balanceNegative : colors.listItemBorder,
@@ -68,5 +72,11 @@ function InputController<T extends FieldValues>({
     </StyledView>
   );
 }
+
+const InputController = forwardRef(InputControllerInner) as <
+  T extends FieldValues,
+>(
+  props: InputControllerProps<T> & { ref?: React.ForwardedRef<TextInput> },
+) => React.ReactElement;
 
 export default InputController;

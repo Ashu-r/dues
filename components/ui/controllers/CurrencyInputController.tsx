@@ -3,7 +3,7 @@ import { Text, View } from '@/components/Themed';
 import { useThemeColors } from '@/components/useThemeColor';
 import { formatAmount, parseAmount } from '@/utils/data/dues';
 import { styled } from 'nativewind';
-import React, { useCallback, useState } from 'react';
+import React, { forwardRef, useCallback, useState } from 'react';
 import {
   FieldValues,
   UseControllerProps,
@@ -22,14 +22,17 @@ interface CurrencyInputControllerProps<T extends FieldValues>
   label?: string;
 }
 
-function CurrencyInputController<T extends FieldValues>({
-  name,
-  control,
-  rules,
-  defaultValue,
-  label,
-  ...props
-}: CurrencyInputControllerProps<T>): React.ReactElement {
+function CurrencyInputControllerInner<T extends FieldValues>(
+  {
+    name,
+    control,
+    rules,
+    defaultValue,
+    label,
+    ...props
+  }: CurrencyInputControllerProps<T>,
+  ref: React.ForwardedRef<TextInput>,
+): React.ReactElement {
   const colors = useThemeColors();
   const { currency } = useCurrency();
   const [displayValue, setDisplayValue] = useState('');
@@ -121,6 +124,7 @@ function CurrencyInputController<T extends FieldValues>({
         </View>
 
         <StyledTextInput
+          ref={ref}
           className="flex-1 rounded-r-md"
           style={{
             backgroundColor: colors.listItemBackground,
@@ -146,5 +150,13 @@ function CurrencyInputController<T extends FieldValues>({
     </StyledView>
   );
 }
+
+const CurrencyInputController = forwardRef(CurrencyInputControllerInner) as <
+  T extends FieldValues,
+>(
+  props: CurrencyInputControllerProps<T> & {
+    ref?: React.ForwardedRef<TextInput>;
+  },
+) => React.ReactElement;
 
 export default CurrencyInputController;

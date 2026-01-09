@@ -7,6 +7,7 @@ import { TextSecondary } from '@/components/ui/Typography';
 import { useDebounce } from '@/components/useDebounce';
 import { usePaginatedData } from '@/components/usePaginatedData';
 import { useThemeColor } from '@/components/useThemeColor';
+import { useTranslation } from '@/hooks/useTranslation';
 import {
   getTransactionsWithUsers,
   TransactionWithUsers,
@@ -19,6 +20,7 @@ import { ActivityIndicator, ScrollView, SectionList } from 'react-native';
 const TransactionsScreen: React.FC = () => {
   const { userId: userIdParam } = useLocalSearchParams<{ userId?: string }>();
   const filterUserId = userIdParam ? parseInt(userIdParam) : undefined;
+  const { t } = useTranslation();
 
   const backgroundColor = useThemeColor({}, 'screenBackground');
   const mutedColor = useThemeColor({}, 'textMuted');
@@ -29,7 +31,6 @@ const TransactionsScreen: React.FC = () => {
   const [endDate, setEndDate] = useState<Date | null>(null);
   const debouncedSearch = useDebounce(search, 500);
 
-  // Fetch filter user details when userId param is present
   useEffect(() => {
     if (filterUserId) {
       getUser(filterUserId).then((user) => {
@@ -40,7 +41,6 @@ const TransactionsScreen: React.FC = () => {
     }
   }, [filterUserId]);
 
-  // Handle user filter change - update URL params
   const handleUserSelect = useCallback((user: User | null) => {
     setFilterUser(user);
     if (user) {
@@ -86,7 +86,6 @@ const TransactionsScreen: React.FC = () => {
     }, [refresh]),
   );
 
-  // Group by date
   const sections = useMemo(() => {
     const groups: { [key: string]: TransactionWithUsers[] } = {};
     transactions.forEach((tx) => {
@@ -108,14 +107,18 @@ const TransactionsScreen: React.FC = () => {
   const getEmptyMessage = () => {
     const hasFilters = filterUser || startDate || endDate;
     if (hasFilters) {
-      return 'No transactions match your filters. Try adjusting them.';
+      return t('empty.noTransactionsFiltered');
     }
-    return 'No transactions found.';
+    return t('empty.noTransactionsFound');
   };
 
   const renderHeader = () => (
     <View className="bg-white pb-2 dark:bg-gray-900">
-      <SearchBar value={search} onChange={setSearch} placeholder="Search..." />
+      <SearchBar
+        value={search}
+        onChange={setSearch}
+        placeholder={t('common.search')}
+      />
 
       <TransactionFilterPanel
         selectedUser={filterUser}
@@ -129,7 +132,6 @@ const TransactionsScreen: React.FC = () => {
     </View>
   );
 
-  // For empty or loading states, use ScrollView to allow filter panel to expand
   if (loading && transactions.length === 0) {
     return (
       <View style={{ flex: 1, backgroundColor }}>
@@ -148,7 +150,10 @@ const TransactionsScreen: React.FC = () => {
       <View style={{ flex: 1, backgroundColor }}>
         <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
           {renderHeader()}
-          <EmptyState title="No Transactions" message={getEmptyMessage()} />
+          <EmptyState
+            title={t('empty.noTransactions')}
+            message={getEmptyMessage()}
+          />
         </ScrollView>
       </View>
     );
