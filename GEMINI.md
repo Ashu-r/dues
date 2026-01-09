@@ -159,3 +159,6 @@
 - The database schema is defined in `db/schema.ts`.
 - After modifying the schema, **always** run `npm run db:generate` to create migration files.
 - The `app/_layout.tsx` file handles running migrations on app startup.
+
+### DOCS
+- If you are working on an item on TODO.md, update the TODO.md file with the changes you have made. 
