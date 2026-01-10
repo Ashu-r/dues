@@ -46,6 +46,7 @@ export default {
     phonePlaceholder: 'Enter phone number',
     notes: 'Notes (Optional)',
     notesPlaceholder: 'Any notes about this person',
+    category: 'Category',
   },
   validation: {
     amountRequired: 'Please enter an amount',
@@ -127,5 +128,19 @@ export default {
     startDate: 'Start Date',
     endDate: 'End Date',
     clearAll: 'Clear All',
+  },
+  guidedForm: {
+    stepAmount: 'Amount',
+    stepType: 'Type',
+    stepCategory: 'Category',
+    stepDescription: 'Note',
+    stepDate: 'When',
+    next: 'Next',
+    skip: 'Skip',
+    enterAmount: 'How much?',
+    selectCategory: 'What was it for?',
+    addNote: 'Add a note (optional)',
+    whenWasThis: 'When was this?',
+    stepOf: '{{current}} of {{total}}',
   },
 };
