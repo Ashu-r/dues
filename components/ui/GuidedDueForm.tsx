@@ -2,7 +2,7 @@ import { useCurrency } from '@/components/SettingsContext';
 import { View } from '@/components/Themed';
 import { useThemeColors } from '@/components/useThemeColor';
 import { CATEGORIES, CategoryId } from '@/constants/Categories';
-import { addDueWithValidation } from '@/utils/data/dues';
+import { addDueWithValidation, parseAmount } from '@/utils/data/dues';
 import { getUser, User } from '@/utils/data/user';
 import logger from '@/utils/logger';
 import * as Haptics from 'expo-haptics';
@@ -64,8 +64,8 @@ export default function GuidedDueForm({
 
   // Parse amount as a normal decimal value
   const numericAmount = useMemo(() => {
-    const parsed = parseFloat(amount);
-    return isNaN(parsed) ? 0 : parsed;
+    const val = parseAmount(amount);
+    return isNaN(val) ? 0 : val;
   }, [amount]);
 
   const formattedAmount = useMemo(() => {
