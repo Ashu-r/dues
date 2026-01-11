@@ -27,7 +27,7 @@
       },
       "package": "dev.ashur.dues",
       "allowBackup": true,
-      "softwareKeyboardLayoutMode": "pan"
+      "softwareKeyboardLayoutMode": "resize"
     },
     "web": {
       "bundler": "metro",
