@@ -5,6 +5,7 @@ import { CATEGORIES, CategoryId } from '@/constants/Categories';
 import { addDueWithValidation, parseAmount } from '@/utils/data/dues';
 import { getUser, User } from '@/utils/data/user';
 import logger from '@/utils/logger';
+import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
@@ -18,18 +19,17 @@ import Button from './Button';
 import {
   AccordionItem,
   AmountStep,
-  CategoryStep,
   DateStep,
   DescriptionStep,
-  TypeStep,
+  TypeCategoryStep,
 } from './GuidedDueFormSteps';
 import { useToast } from './Toast';
 
 type TransactionType = 'paid' | 'received';
 
-type FormStep = 'amount' | 'type' | 'category' | 'description' | 'date';
+type FormStep = 'amount' | 'typeCategory' | 'description' | 'date';
 
-const STEPS: FormStep[] = ['amount', 'type', 'category', 'description', 'date'];
+const STEPS: FormStep[] = ['amount', 'typeCategory', 'description', 'date'];
 
 interface GuidedDueFormProps {
   appUserId: number;
@@ -126,28 +126,23 @@ export default function GuidedDueForm({
   const handleAmountComplete = useCallback(() => {
     if (numericAmount > 0) {
       markStepComplete('amount');
-      setActiveStep('type');
+      setActiveStep('typeCategory');
       scrollToTop();
     }
   }, [numericAmount, markStepComplete, scrollToTop]);
 
-  const handleTypeSelect = useCallback(
-    (type: TransactionType) => {
-      setTransactionType(type);
-      markStepComplete('type');
-      setActiveStep('category');
-    },
-    [markStepComplete],
-  );
+  const handleTypeSelect = useCallback((type: TransactionType) => {
+    setTransactionType(type);
+  }, []);
 
-  const handleCategorySelect = useCallback(
-    (cat: CategoryId) => {
-      setCategory(cat);
-      markStepComplete('category');
-      setActiveStep('description');
-    },
-    [markStepComplete],
-  );
+  const handleCategorySelect = useCallback((cat: CategoryId) => {
+    setCategory(cat);
+  }, []);
+
+  const handleTypeCategoryComplete = useCallback(() => {
+    markStepComplete('typeCategory');
+    setActiveStep('description');
+  }, [markStepComplete]);
 
   const handleDescriptionComplete = useCallback(() => {
     Keyboard.dismiss();
@@ -224,13 +219,13 @@ export default function GuidedDueForm({
       switch (step) {
         case 'amount':
           return `${currency.symbol}${formattedAmount}`;
-        case 'type':
-          return transactionType === 'paid'
-            ? `Paid to ${paidToUser?.name || 'User'}`
-            : `Received from ${paidToUser?.name || 'User'}`;
-        case 'category': {
+        case 'typeCategory': {
+          const typeName =
+            transactionType === 'paid'
+              ? `Paid to ${paidToUser?.name || 'User'}`
+              : `Received from ${paidToUser?.name || 'User'}`;
           const cat = CATEGORIES.find((c) => c.id === category);
-          return `${cat?.icon} ${cat?.label}`;
+          return `${typeName} • ${cat?.icon} ${cat?.label}`;
         }
         case 'description':
           return description || 'No description';
@@ -251,9 +246,6 @@ export default function GuidedDueForm({
     ],
   );
 
-  // Check if description step needs keyboard
-  const needsKeyboard = activeStep === 'description';
-
   // Get current step index
   const activeStepIndex = STEPS.indexOf(activeStep);
 
@@ -273,9 +265,9 @@ export default function GuidedDueForm({
 
   return (
     <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       style={{ flex: 1, backgroundColor: colors.background }}
-      keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0}
     >
       <View style={{ flex: 1 }}>
         <ScrollView
@@ -283,7 +275,8 @@ export default function GuidedDueForm({
           style={{ flex: 1 }}
           contentContainerStyle={{
             padding: 16,
-            paddingBottom: needsKeyboard ? 100 : 16,
+            paddingBottom: 16,
+            flexGrow: 1,
           }}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
@@ -308,56 +301,30 @@ export default function GuidedDueForm({
                 onBackspace={handleBackspace}
                 onDecimalPress={handleDecimalPress}
               />
-              <View className="px-4 pb-4">
-                <Button
-                  title="Next"
-                  variant="primary"
-                  fullWidth
-                  onPress={handleAmountComplete}
-                  disabled={numericAmount <= 0}
-                />
-              </View>
             </AccordionItem>
           )}
 
-          {/* Type Step */}
-          {shouldShowStep('type') && (
+          {/* Type & Category Step */}
+          {shouldShowStep('typeCategory') && (
             <AccordionItem
-              title="Transaction Type"
-              isActive={activeStep === 'type'}
-              isCompleted={completedSteps.has('type')}
+              title="Type & Category"
+              isActive={activeStep === 'typeCategory'}
+              isCompleted={completedSteps.has('typeCategory')}
               summary={
-                completedSteps.has('type') ? getStepSummary('type') : undefined
-              }
-              onPress={() =>
-                completedSteps.has('type') && setActiveStep('type')
-              }
-            >
-              <TypeStep
-                type={transactionType}
-                otherUser={paidToUser}
-                onTypeSelect={handleTypeSelect}
-              />
-            </AccordionItem>
-          )}
-
-          {/* Category Step */}
-          {shouldShowStep('category') && (
-            <AccordionItem
-              title="Category"
-              isActive={activeStep === 'category'}
-              isCompleted={completedSteps.has('category')}
-              summary={
-                completedSteps.has('category')
-                  ? getStepSummary('category')
+                completedSteps.has('typeCategory')
+                  ? getStepSummary('typeCategory')
                   : undefined
               }
               onPress={() =>
-                completedSteps.has('category') && setActiveStep('category')
+                completedSteps.has('typeCategory') &&
+                setActiveStep('typeCategory')
               }
             >
-              <CategoryStep
+              <TypeCategoryStep
+                type={transactionType}
+                otherUser={paidToUser}
                 selectedCategory={category}
+                onTypeSelect={handleTypeSelect}
                 onCategorySelect={handleCategorySelect}
               />
             </AccordionItem>
@@ -384,14 +351,6 @@ export default function GuidedDueForm({
                 onDescriptionChange={setDescription}
                 isActive={activeStep === 'description'}
               />
-              <View className="px-4 pb-4">
-                <Button
-                  title="Next"
-                  variant="primary"
-                  fullWidth
-                  onPress={handleDescriptionComplete}
-                />
-              </View>
             </AccordionItem>
           )}
 
@@ -421,7 +380,7 @@ export default function GuidedDueForm({
           )}
         </ScrollView>
 
-        {/* Sticky footer with Save button */}
+        {/* Sticky footer with Continue and Save buttons */}
         <View
           className="px-4 pb-6 pt-4"
           style={{
@@ -430,13 +389,47 @@ export default function GuidedDueForm({
             borderTopColor: colors.listItemBorder,
           }}
         >
-          <Button
-            title={isSubmitting ? 'Saving...' : 'Save Transaction'}
-            variant="primary"
-            fullWidth
-            onPress={handleFormSubmit}
-            disabled={!canSave || isSubmitting}
-          />
+          {activeStep === 'date' ? (
+            <Button
+              title={isSubmitting ? 'Saving...' : 'Save Transaction'}
+              leftIcon={<Ionicons name="save" size={20} color="#fff" />}
+              variant="success"
+              fullWidth
+              onPress={handleFormSubmit}
+              disabled={!canSave || isSubmitting}
+            />
+          ) : (
+            <View className="flex-row gap-3">
+              <View style={{ flex: 1 }}>
+                <Button
+                  title={isSubmitting ? '...' : 'Save'}
+                  leftIcon={<Ionicons name="save" size={18} color="#fff" />}
+                  variant="success"
+                  fullWidth
+                  onPress={handleFormSubmit}
+                  disabled={!canSave || isSubmitting}
+                />
+              </View>
+              <View style={{ flex: 2 }}>
+                <Button
+                  title="Next"
+                  rightIcon={
+                    <Ionicons name="arrow-forward" size={18} color="#fff" />
+                  }
+                  variant="primary"
+                  fullWidth
+                  onPress={
+                    activeStep === 'amount'
+                      ? handleAmountComplete
+                      : activeStep === 'typeCategory'
+                        ? handleTypeCategoryComplete
+                        : handleDescriptionComplete
+                  }
+                  disabled={activeStep === 'amount' && numericAmount <= 0}
+                />
+              </View>
+            </View>
+          )}
         </View>
       </View>
     </KeyboardAvoidingView>
