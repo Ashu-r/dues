@@ -1,9 +1,10 @@
-import { useCurrency } from '@/components/SettingsContext';
+import { useCurrency, useLanguage } from '@/components/SettingsContext';
 import { View } from '@/components/Themed';
 import {
   CurrencyPickerModal,
   ExportOptionsModal,
   IconBox,
+  LanguagePickerModal,
   SettingsItem,
   ThemeToggle,
 } from '@/components/settings';
@@ -11,31 +12,51 @@ import { Card, TextSecondary, useToast } from '@/components/ui';
 import { H1 } from '@/components/ui/Typography';
 import { useThemeColors } from '@/components/useThemeColor';
 import { DEVELOPER_EMAIL } from '@/constants/AppConfig';
+import { useTranslation } from '@/hooks/useTranslation';
+import { SUPPORTED_LANGUAGES, SupportedLocale } from '@/i18n';
 import {
   exportAllData,
   exportTransactionsCSV,
   saveToDevice,
 } from '@/utils/exportData';
-import { CurrencyConfig } from '@/utils/settings';
+import { CurrencyConfig, LanguageCode } from '@/utils/settings';
 import * as Linking from 'expo-linking';
 import { useCallback, useState } from 'react';
 import { Image, ScrollView } from 'react-native';
 
 export default function SettingsScreen() {
   const colors = useThemeColors();
+  const { t } = useTranslation();
   const { currency: selectedCurrency, setCurrency } = useCurrency();
+  const { language: selectedLanguage, setLanguage } = useLanguage();
   const [showCurrencyPicker, setShowCurrencyPicker] = useState(false);
+  const [showLanguagePicker, setShowLanguagePicker] = useState(false);
   const [showExportOptions, setShowExportOptions] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
   const { showToast } = useToast();
+
+  const currentLanguageDisplay =
+    SUPPORTED_LANGUAGES.find((l) => l.code === selectedLanguage)?.nativeName ??
+    'English';
 
   const handleCurrencySelect = useCallback(
     async (currency: CurrencyConfig) => {
       await setCurrency(currency);
       setShowCurrencyPicker(false);
-      showToast(`Currency set to ${currency.name}`, 'success');
+      showToast(t('toast.currencySet', { name: currency.name }), 'success');
     },
-    [setCurrency, showToast],
+    [setCurrency, showToast, t],
+  );
+
+  const handleLanguageSelect = useCallback(
+    async (language: SupportedLocale) => {
+      await setLanguage(language as LanguageCode);
+      setShowLanguagePicker(false);
+      const langName =
+        SUPPORTED_LANGUAGES.find((l) => l.code === language)?.name ?? language;
+      showToast(t('toast.languageSet', { name: langName }), 'success');
+    },
+    [setLanguage, showToast, t],
   );
 
   const handleExport = async (
@@ -53,7 +74,7 @@ export default function SettingsScreen() {
           : await exportTransactionsCSV(shouldShare);
 
       if (!result.success || !result.filePath || !result.fileName) {
-        showToast('Failed to generate export file', 'error');
+        showToast(t('toast.exportGenerateFailed'), 'error');
         return;
       }
 
@@ -66,17 +87,17 @@ export default function SettingsScreen() {
         );
 
         if (saveResult.success) {
-          showToast('File saved successfully', 'success');
+          showToast(t('toast.fileSaved'), 'success');
         } else {
-          showToast(saveResult.error || 'Failed to save file', 'error');
+          showToast(saveResult.error || t('toast.fileSaveFailed'), 'error');
         }
       } else {
         if (result.success) {
-          showToast('Export successful', 'success');
+          showToast(t('toast.exportSuccess'), 'success');
         }
       }
     } catch {
-      showToast('An error occurred while exporting', 'error');
+      showToast(t('toast.exportError'), 'error');
     } finally {
       setIsExporting(false);
     }
@@ -95,7 +116,7 @@ export default function SettingsScreen() {
         {/* Appearance Section */}
         <View className="mx-4 mt-4 bg-transparent">
           <TextSecondary className="mb-2 px-2 text-xs font-semibold uppercase tracking-wider">
-            Appearance
+            {t('settings.appearance')}
           </TextSecondary>
           <Card margin="none" padding="medium" shadow={false}>
             <ThemeToggle />
@@ -105,11 +126,11 @@ export default function SettingsScreen() {
         {/* Preferences Section */}
         <View className="mx-4 mt-6 bg-transparent">
           <TextSecondary className="mb-2 px-2 text-xs font-semibold uppercase tracking-wider">
-            Preferences
+            {t('settings.preferences')}
           </TextSecondary>
           <Card margin="none" padding="none" shadow={false}>
             <SettingsItem
-              title="Currency"
+              title={t('settings.currency')}
               subtitle={`${selectedCurrency.symbol} ${selectedCurrency.name}`}
               leftIcon={
                 <IconBox
@@ -122,6 +143,21 @@ export default function SettingsScreen() {
               }
               showChevron
               onPress={() => setShowCurrencyPicker(true)}
+            />
+            <SettingsItem
+              title={t('settings.language')}
+              subtitle={currentLanguageDisplay}
+              leftIcon={
+                <IconBox
+                  name="language-outline"
+                  bgLight="#dbeafe"
+                  bgDark="#1e3a5f"
+                  iconLight="#3b82f6"
+                  iconDark="#60a5fa"
+                />
+              }
+              showChevron
+              onPress={() => setShowLanguagePicker(true)}
               isLast
             />
           </Card>
@@ -130,12 +166,12 @@ export default function SettingsScreen() {
         {/* Data Management Section */}
         <View className="mx-4 mt-6 bg-transparent">
           <TextSecondary className="mb-2 px-2 text-xs font-semibold uppercase tracking-wider">
-            Data
+            {t('settings.data')}
           </TextSecondary>
           <Card margin="none" padding="none" shadow={false}>
             <SettingsItem
-              title="Export Data"
-              subtitle="Save or share your data"
+              title={t('settings.exportData')}
+              subtitle={t('settings.exportSubtitle')}
               leftIcon={
                 <IconBox
                   name="download-outline"
@@ -156,12 +192,12 @@ export default function SettingsScreen() {
         {/* Support Section */}
         <View className="mx-4 mt-6 bg-transparent">
           <TextSecondary className="mb-2 px-2 text-xs font-semibold uppercase tracking-wider">
-            Support
+            {t('settings.support')}
           </TextSecondary>
           <Card margin="none" padding="none" shadow={false}>
             <SettingsItem
-              title="Contact Developer"
-              subtitle="Send feedback or report issues"
+              title={t('settings.contact')}
+              subtitle={t('settings.contactSubtitle')}
               leftIcon={
                 <IconBox
                   name="mail-outline"
@@ -181,7 +217,7 @@ export default function SettingsScreen() {
         {/* About Section */}
         <View className="mx-4 mb-8 mt-6 bg-transparent">
           <TextSecondary className="mb-2 px-2 text-xs font-semibold uppercase tracking-wider">
-            About
+            {t('settings.about')}
           </TextSecondary>
           <Card margin="none" padding="medium" shadow={false}>
             <View className="items-center bg-transparent py-4">
@@ -192,14 +228,15 @@ export default function SettingsScreen() {
               />
               <H1>Dues</H1>
               <TextSecondary className="mt-4 text-center text-sm">
-                Track your dues with ease..{'\n'}Made with ❤️ by Ashur
+                {t('settings.aboutTagline')}
+                {'\n'}
+                {t('settings.madeWith')}
               </TextSecondary>
             </View>
           </Card>
         </View>
       </ScrollView>
 
-      {/* Currency Picker Modal */}
       <CurrencyPickerModal
         visible={showCurrencyPicker}
         selectedCurrency={selectedCurrency}
@@ -207,7 +244,13 @@ export default function SettingsScreen() {
         onClose={() => setShowCurrencyPicker(false)}
       />
 
-      {/* Export Options Modal */}
+      <LanguagePickerModal
+        visible={showLanguagePicker}
+        selectedLanguage={selectedLanguage as SupportedLocale}
+        onSelect={handleLanguageSelect}
+        onClose={() => setShowLanguagePicker(false)}
+      />
+
       <ExportOptionsModal
         visible={showExportOptions}
         onExport={handleExport}

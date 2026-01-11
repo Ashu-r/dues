@@ -1,5 +1,6 @@
 import { Text, View } from '@/components/Themed';
 import { useThemeColors } from '@/components/useThemeColor';
+import { CategoryId, getCategory } from '@/constants/Categories';
 import { User } from '@/utils/data/user';
 import { formatDateShort } from '@/utils/formatDate';
 import AntDesign from '@expo/vector-icons/AntDesign';
@@ -14,6 +15,7 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
+import CategoryPicker from './CategoryPicker';
 import UserFilterPicker from './UserFilterPicker';
 
 const AnimatedView = Animated.createAnimatedComponent(View);
@@ -25,12 +27,14 @@ interface TransactionFilterPanelProps {
   endDate: Date | null;
   onStartDateChange: (date: Date | null) => void;
   onEndDateChange: (date: Date | null) => void;
+  selectedCategory: CategoryId | null;
+  onCategorySelect: (category: CategoryId | null) => void;
   onClearAll: () => void;
 }
 
 // Animation configuration
 const ANIMATION_DURATION_MS = 300;
-const EXPANDED_PANEL_HEIGHT = 280;
+const EXPANDED_PANEL_HEIGHT = 450; // Increased to accommodate category picker
 const CHIPS_MAX_HEIGHT = 50;
 const CHIPS_MARGIN_BOTTOM = 8;
 
@@ -41,6 +45,8 @@ const TransactionFilterPanel: React.FC<TransactionFilterPanelProps> = ({
   endDate,
   onStartDateChange,
   onEndDateChange,
+  selectedCategory,
+  onCategorySelect,
   onClearAll,
 }) => {
   const colors = useThemeColors();
@@ -48,8 +54,10 @@ const TransactionFilterPanel: React.FC<TransactionFilterPanelProps> = ({
   const [isExpanded, setIsExpanded] = React.useState(false);
 
   const activeFilterCount = useMemo(
-    () => [selectedUser, startDate, endDate].filter(Boolean).length,
-    [selectedUser, startDate, endDate],
+    () =>
+      [selectedUser, startDate, endDate, selectedCategory].filter(Boolean)
+        .length,
+    [selectedUser, startDate, endDate, selectedCategory],
   );
   const hasActiveFilters = activeFilterCount > 0;
 
@@ -200,6 +208,20 @@ const TransactionFilterPanel: React.FC<TransactionFilterPanelProps> = ({
               selectedUser={selectedUser}
               onSelect={onUserSelect}
               placeholder="All users"
+            />
+          </View>
+
+          {/* Category Filter */}
+          <View className="mb-3">
+            <Text
+              className="mb-1.5 text-xs font-semibold uppercase tracking-wide"
+              style={{ color: colors.textMuted }}
+            >
+              Category
+            </Text>
+            <CategoryPicker
+              selectedCategory={selectedCategory || ''}
+              onSelect={onCategorySelect}
             />
           </View>
 
@@ -403,6 +425,23 @@ const TransactionFilterPanel: React.FC<TransactionFilterPanelProps> = ({
                   }}
                   hitSlop={6}
                 >
+                  <AntDesign name="close" size={12} color={colors.textLink} />
+                </Pressable>
+              </View>
+            )}
+            {selectedCategory && (
+              <View
+                className="mb-1 mr-2 flex-row items-center rounded-full px-2.5 py-1"
+                style={{ backgroundColor: colors.textLink + '15' }}
+              >
+                <Text
+                  className="mr-1.5 text-xs font-medium"
+                  style={{ color: colors.textLink }}
+                >
+                  {getCategory(selectedCategory).icon}{' '}
+                  {getCategory(selectedCategory).label}
+                </Text>
+                <Pressable onPress={() => onCategorySelect(null)} hitSlop={6}>
                   <AntDesign name="close" size={12} color={colors.textLink} />
                 </Pressable>
               </View>
