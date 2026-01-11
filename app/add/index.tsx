@@ -2,6 +2,7 @@ import {
   Button,
   DueForm,
   FormContainer,
+  GuidedDueForm,
   InputController,
 } from '@/components/ui';
 import { usersTable } from '@/db/schema';
@@ -48,20 +49,34 @@ export default function Add() {
   const userId = params.userId
     ? parseInt(params.userId as string, 10)
     : undefined;
+  const editId = params.editId as string | undefined;
 
   // Determine what to render based on type parameter
   const content = useMemo(() => {
     switch (type) {
       case 'due': {
+        // Edit mode: full form
+        if (editId) {
+          return (
+            <DueForm
+              appUserId={CURRENT_USER_ID}
+              preFilledOtherUserId={userId}
+            />
+          );
+        }
+        // Create mode: Use guided accordion wizard
         return (
-          <DueForm appUserId={CURRENT_USER_ID} preFilledOtherUserId={userId} />
+          <GuidedDueForm
+            appUserId={CURRENT_USER_ID}
+            preFilledOtherUserId={userId}
+          />
         );
       }
       case 'user':
       default:
         return <UserForm />;
     }
-  }, [type, userId]);
+  }, [type, userId, editId]);
 
   return content;
 }

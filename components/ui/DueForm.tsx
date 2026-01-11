@@ -10,6 +10,7 @@ import React, { useCallback, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Keyboard, Pressable, TextInput } from 'react-native';
 import Button from './Button';
+import CategoryPicker from './CategoryPicker';
 import CurrencyInputController from './controllers/CurrencyInputController';
 import InputController from './controllers/InputController';
 import FormContainer from './FormContainer';
@@ -24,6 +25,7 @@ interface DueFormData {
   transactionType: TransactionType;
   amount: number;
   description: string;
+  category: string;
   date: Date;
 }
 
@@ -53,6 +55,7 @@ export default function DueForm({
       transactionType: 'paid',
       amount: 0,
       description: '',
+      category: 'general',
       date: new Date(),
     },
   });
@@ -76,6 +79,7 @@ export default function DueForm({
         setValue('transactionType', transactionType);
         setValue('amount', due.amount);
         setValue('description', due.description || '');
+        setValue('category', due.category || 'general');
         setValue('date', new Date(due.createdAt));
 
         const otherUserId =
@@ -108,6 +112,7 @@ export default function DueForm({
           receiver,
           amount: data.amount,
           description: data.description || undefined,
+          category: data.category,
           createdAt: data.date.toISOString(),
         });
 
@@ -123,6 +128,7 @@ export default function DueForm({
           receiver,
           data.amount,
           data.description || undefined,
+          data.category,
           data.date,
         );
 
@@ -254,6 +260,16 @@ export default function DueForm({
         onSubmitEditing={() => Keyboard.dismiss()}
         blurOnSubmit={true}
       />
+
+      <View className="mb-4">
+        <TextSecondary className="mb-2 text-sm font-medium">
+          {t('form.category')}
+        </TextSecondary>
+        <CategoryPicker
+          selectedCategory={watch('category')}
+          onSelect={(cat) => setValue('category', cat)}
+        />
+      </View>
 
       <DateTimePickerController
         label={t('form.date')}

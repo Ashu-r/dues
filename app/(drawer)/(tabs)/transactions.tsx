@@ -7,6 +7,7 @@ import { TextSecondary } from '@/components/ui/Typography';
 import { useDebounce } from '@/components/useDebounce';
 import { usePaginatedData } from '@/components/usePaginatedData';
 import { useThemeColor } from '@/components/useThemeColor';
+import { CategoryId } from '@/constants/Categories';
 import { useTranslation } from '@/hooks/useTranslation';
 import {
   getTransactionsWithUsers,
@@ -27,6 +28,7 @@ const TransactionsScreen: React.FC = () => {
 
   const [search, setSearch] = useState('');
   const [filterUser, setFilterUser] = useState<User | null>(null);
+  const [filterCategory, setFilterCategory] = useState<CategoryId | null>(null);
   const [startDate, setStartDate] = useState<Date | null>(null);
   const [endDate, setEndDate] = useState<Date | null>(null);
   const debouncedSearch = useDebounce(search, 500);
@@ -52,6 +54,7 @@ const TransactionsScreen: React.FC = () => {
 
   const handleClearAllFilters = useCallback(() => {
     setFilterUser(null);
+    setFilterCategory(null);
     setStartDate(null);
     setEndDate(null);
     router.setParams({ userId: undefined });
@@ -68,8 +71,9 @@ const TransactionsScreen: React.FC = () => {
         filterUser?.id,
         startDate,
         endDate,
+        filterCategory,
       ),
-    [debouncedSearch, filterUser?.id, startDate, endDate],
+    [debouncedSearch, filterUser?.id, startDate, endDate, filterCategory],
   );
 
   const {
@@ -105,7 +109,7 @@ const TransactionsScreen: React.FC = () => {
   }, [transactions]);
 
   const getEmptyMessage = () => {
-    const hasFilters = filterUser || startDate || endDate;
+    const hasFilters = filterUser || startDate || endDate || filterCategory;
     if (hasFilters) {
       return t('empty.noTransactionsFiltered');
     }
@@ -127,6 +131,8 @@ const TransactionsScreen: React.FC = () => {
         endDate={endDate}
         onStartDateChange={setStartDate}
         onEndDateChange={setEndDate}
+        selectedCategory={filterCategory}
+        onCategorySelect={setFilterCategory}
         onClearAll={handleClearAllFilters}
       />
     </View>

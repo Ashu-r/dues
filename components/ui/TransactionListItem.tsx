@@ -1,5 +1,6 @@
 import { View } from '@/components/Themed';
 import { useThemeColors } from '@/components/useThemeColor';
+import { getCategory } from '@/constants/Categories';
 import { Transaction } from '@/utils/data/dues';
 import { CURRENT_USER_ID } from '@/utils/data/user';
 import { formatTransactionDate } from '@/utils/formatDate';
@@ -22,7 +23,8 @@ const TransactionListItem: React.FC<TransactionListItemProps> = ({
   receiverName: propReceiverName,
 }) => {
   const colors = useThemeColors();
-  const { id, amount, description, createdAt, payer, receiver } = transaction;
+  const { id, amount, description, createdAt, payer, receiver, category } =
+    transaction;
   const dateTime = createdAt ? formatTransactionDate(createdAt) : '';
 
   const displayPayerName =
@@ -87,6 +89,11 @@ const TransactionListItem: React.FC<TransactionListItemProps> = ({
           <TextSecondary className="mr-1 text-xs">
             {counterpartyText}
           </TextSecondary>
+          {category && (
+            <TextSecondary className="mr-1 text-xs">
+              • {getCategory(category).icon}
+            </TextSecondary>
+          )}
           <TextMuted className="text-[10px]">• {dateTime}</TextMuted>
         </View>
       </View>
