@@ -1,13 +1,15 @@
-import { Text } from '@/components/Themed';
-import React from 'react';
+import { Text, View } from '@/components/Themed';
+import React, { ReactNode } from 'react';
 import { Pressable, PressableProps } from 'react-native';
 
 interface ButtonProps extends PressableProps {
-  title: string;
+  title: string | ReactNode;
   variant?: 'primary' | 'secondary' | 'success' | 'danger' | 'warning';
   size?: 'small' | 'medium' | 'large';
   fullWidth?: boolean;
   textColor?: string;
+  leftIcon?: ReactNode;
+  rightIcon?: ReactNode;
 }
 
 const Button = ({
@@ -16,6 +18,8 @@ const Button = ({
   size = 'medium',
   fullWidth = false,
   textColor = '#fff',
+  leftIcon,
+  rightIcon,
   className,
   ...props
 }: ButtonProps) => {
@@ -70,18 +74,35 @@ const Button = ({
   const combinedClassName =
     `${baseStyles} ${variantStyles} ${sizeStyles} ${widthStyles} ${className || ''}`.trim();
 
-  return (
-    <Pressable
-      className={combinedClassName}
-      android_ripple={{ color: 'rgba(255, 255, 255, 0.2)' }}
-      {...props}
-    >
+  const hasIcon = leftIcon || rightIcon;
+
+  const titleContent =
+    typeof title === 'string' ? (
       <Text
         className={`text-center font-semibold ${getTextSizeStyles()}`}
         style={{ color: textColor }}
       >
         {title}
       </Text>
+    ) : (
+      title
+    );
+
+  return (
+    <Pressable
+      className={combinedClassName}
+      android_ripple={{ color: 'rgba(255, 255, 255, 0.2)' }}
+      {...props}
+    >
+      {hasIcon ? (
+        <View className="flex-row items-center gap-2 bg-transparent">
+          {leftIcon}
+          {titleContent}
+          {rightIcon}
+        </View>
+      ) : (
+        titleContent
+      )}
     </Pressable>
   );
 };
