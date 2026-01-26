@@ -4,10 +4,10 @@ import { getCategory } from '@/constants/Categories';
 import { Transaction } from '@/utils/data/dues';
 import { CURRENT_USER_ID } from '@/utils/data/user';
 import { formatTransactionDate } from '@/utils/formatDate';
-import FontAwesome5 from '@expo/vector-icons/FontAwesome5';
+import AntDesign from '@expo/vector-icons/AntDesign';
 import { router } from 'expo-router';
 import React from 'react';
-import { Pressable } from 'react-native';
+import { Pressable, StyleProp, ViewStyle } from 'react-native';
 import BalanceDisplay from './BalanceDisplay';
 import { TextMuted, TextPrimary, TextSecondary } from './Typography';
 
@@ -15,12 +15,16 @@ interface TransactionListItemProps {
   transaction: Transaction;
   payerName?: string;
   receiverName?: string;
+  onPress?: () => void;
+  style?: StyleProp<ViewStyle>;
 }
 
 const TransactionListItem: React.FC<TransactionListItemProps> = ({
   transaction,
   payerName: propPayerName,
   receiverName: propReceiverName,
+  onPress,
+  style,
 }) => {
   const colors = useThemeColors();
   const { id, amount, description, createdAt, payer, receiver, category } =
@@ -41,65 +45,72 @@ const TransactionListItem: React.FC<TransactionListItemProps> = ({
 
   const isPayerMe = payer === CURRENT_USER_ID;
 
-  // Title: Use description if available, otherwise generic "Payment"
-  // This ensures the Title role is consistent (The "What")
+  // Title: "What" (Description)
   const hasDesc = !!description && description !== '-';
   const mainTitle = hasDesc ? description : 'Payment';
 
-  // Subtitle info: Always show who it's to/from (The "Who")
+  // Subtitle: "Who" + Date
   const counterpartyText = isPayerMe
     ? `To ${displayReceiverName}`
     : `From ${displayPayerName}`;
 
-  // Color & Icon Logic - use theme colors
-  const iconName = isPayerMe ? 'arrow-up' : 'arrow-down';
-  const iconColor = isPayerMe ? colors.balanceNegative : colors.balancePositive;
+  // Icon Logic
+  const categoryItem = category
+    ? getCategory(category)
+    : getCategory('general');
   const iconBgClass = isPayerMe
-    ? 'bg-red-50 dark:bg-red-900/30'
-    : 'bg-green-50 dark:bg-green-900/30';
+    ? 'bg-red-50 dark:bg-red-900/20'
+    : 'bg-green-50 dark:bg-green-900/20';
 
-  const badgeText = isPayerMe ? 'SENT' : 'RECEIVED';
+  const handlePress = () => {
+    if (onPress) {
+      onPress();
+    } else {
+      router.push(`/add?type=due&editId=${id}`);
+    }
+  };
 
   return (
     <Pressable
-      onPress={() => router.push(`/add?type=due&editId=${id}`)}
-      className="mx-3 my-1.5 flex-row items-center rounded-lg border border-gray-100 bg-white p-3 shadow-sm dark:border-gray-800 dark:bg-gray-900"
+      onPress={handlePress}
+      className="mx-3 my-1.5 flex-row items-center rounded-2xl border border-gray-100 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900"
       android_ripple={{ color: 'rgba(0,0,0,0.05)' }}
+      style={style}
     >
-      {/* Left Icon Circle */}
-      <View className={`mr-3`}>
-        <View
-          className={`h-10 w-10 items-center justify-center rounded-full ${iconBgClass}`}
-        >
-          <FontAwesome5 name={iconName} size={16} color={iconColor} />
-        </View>
+      {/* Category Icon */}
+      <View
+        className={`mr-3 h-12 w-12 items-center justify-center rounded-full ${iconBgClass}`}
+      >
+        <TextPrimary className="text-xl">{categoryItem.icon}</TextPrimary>
       </View>
 
       {/* Middle Content */}
-      <View className="flex-1">
-        <TextPrimary className="mb-1 text-sm font-semibold" numberOfLines={1}>
+      <View className="flex-1 justify-center space-y-0.5">
+        <TextPrimary className="text-base font-semibold" numberOfLines={1}>
           {mainTitle}
         </TextPrimary>
-        <View className="flex-row flex-wrap items-center">
-          <View className="mr-2 rounded bg-gray-100 px-1.5 py-0.5 dark:bg-gray-800">
-            <TextSecondary className="text-[10px] font-medium">
-              {badgeText}
-            </TextSecondary>
-          </View>
-          <TextSecondary className="mr-1 text-xs">
+        <View className="flex-row items-center">
+          <TextSecondary className="text-xs" numberOfLines={1}>
             {counterpartyText}
           </TextSecondary>
-          {category && (
-            <TextSecondary className="mr-1 text-xs">
-              • {getCategory(category).icon}
-            </TextSecondary>
-          )}
-          <TextMuted className="text-[10px]">• {dateTime}</TextMuted>
+          <TextMuted className="mx-1 text-[10px]">•</TextMuted>
+          <TextMuted className="text-xs">{dateTime}</TextMuted>
         </View>
       </View>
 
-      {/* Right Balance */}
-      <BalanceDisplay amount={amount} isPositive={!isPayerMe} size="medium" />
+      {/* Right Content */}
+      <View className="items-end space-y-1">
+        <View className="flex-row items-center">
+          <BalanceDisplay
+            amount={amount}
+            isPositive={!isPayerMe}
+            size="medium"
+          />
+          <View className="ml-2">
+            <AntDesign name="right" size={14} color={colors.textMuted} />
+          </View>
+        </View>
+      </View>
     </Pressable>
   );
 };

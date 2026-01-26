@@ -2,7 +2,12 @@ import { View } from '@/components/Themed';
 import DateTimePickerController from '@/components/ui/controllers/DateTimePickerController';
 import { useThemeColors } from '@/components/useThemeColor';
 import { useTranslation } from '@/hooks/useTranslation';
-import { addDueWithValidation, getDueById, updateDue } from '@/utils/data/dues';
+import {
+  addDueWithValidation,
+  deleteDue,
+  getDueById,
+  updateDue,
+} from '@/utils/data/dues';
 import { getUser, User } from '@/utils/data/user';
 import logger from '@/utils/logger';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
@@ -11,6 +16,7 @@ import { useForm } from 'react-hook-form';
 import { Keyboard, Pressable, TextInput } from 'react-native';
 import Button from './Button';
 import CategoryPicker from './CategoryPicker';
+import { ConfirmationDialog } from './ConfirmationDialog';
 import CurrencyInputController from './controllers/CurrencyInputController';
 import InputController from './controllers/InputController';
 import FormContainer from './FormContainer';
@@ -39,6 +45,7 @@ export default function DueForm({
   preFilledOtherUserId,
 }: DueFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [paidToUser, setPaidToUser] = useState<User | null>(null);
   const colors = useThemeColors();
   const { t } = useTranslation();
@@ -147,6 +154,25 @@ export default function DueForm({
       );
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!editId) return;
+    setIsSubmitting(true);
+    try {
+      const deleted = await deleteDue(parseInt(editId as string));
+      if (deleted) {
+        showToast(t('toast.transactionDeleted'), 'success');
+        router.back();
+      } else {
+        showToast(t('toast.transactionDeletionFailed'), 'error');
+      }
+    } catch {
+      showToast(t('toast.transactionDeletionFailed'), 'error');
+    } finally {
+      setIsSubmitting(false);
+      setShowDeleteDialog(false);
     }
   };
 
@@ -280,20 +306,43 @@ export default function DueForm({
         }}
       />
 
-      <Button
-        title={
-          isSubmitting
-            ? editId
-              ? t('form.updatingTransaction')
-              : t('form.creatingTransaction')
-            : editId
-              ? t('form.updateTransaction')
-              : t('form.createTransaction')
-        }
-        variant="primary"
-        fullWidth
-        onPress={handleSubmit(onSubmit)}
-        disabled={isSubmitting}
+      <View className="space-y-3">
+        <Button
+          title={
+            isSubmitting
+              ? editId
+                ? t('form.updatingTransaction')
+                : t('form.creatingTransaction')
+              : editId
+                ? t('form.updateTransaction')
+                : t('form.createTransaction')
+          }
+          variant="primary"
+          fullWidth
+          onPress={handleSubmit(onSubmit)}
+          disabled={isSubmitting}
+        />
+
+        {editId && (
+          <Button
+            title={t('form.deleteTransaction')}
+            variant="danger"
+            fullWidth
+            onPress={() => setShowDeleteDialog(true)}
+            disabled={isSubmitting}
+          />
+        )}
+      </View>
+
+      <ConfirmationDialog
+        visible={showDeleteDialog}
+        title={t('dialog.deleteTransactionTitle')}
+        message={t('dialog.deleteTransactionMessage')}
+        confirmText={t('common.delete')}
+        cancelText={t('common.cancel')}
+        onConfirm={handleDelete}
+        onClose={() => setShowDeleteDialog(false)}
+        variant="destructive"
       />
     </FormContainer>
   );

@@ -7,7 +7,7 @@ export { default as CurrencyInputController } from './controllers/CurrencyInputC
 export { default as InputController } from './controllers/InputController';
 export { default as UserPickerController } from './controllers/UserPickerController';
 export { default as DueForm } from './DueForm';
-export { default as DueItem } from './DueItem';
+
 export { default as EmptyState } from './EmptyState';
 export { default as FloatingButton } from './FloatingButton';
 export { default as FormContainer } from './FormContainer';
