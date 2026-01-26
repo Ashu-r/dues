@@ -2,23 +2,13 @@ import { useCurrency } from '@/components/SettingsContext';
 import { View } from '@/components/Themed';
 import { useThemeColors } from '@/components/useThemeColor';
 import React, { useMemo } from 'react';
-import NumericKeypad from '../NumericKeypad';
 import { H1, TextPrimary, TextSecondary } from '../Typography';
 
 interface AmountStepProps {
   amount: string;
-  onAmountChange: (amount: string) => void;
-  onDigitPress: (digit: string) => void;
-  onBackspace: () => void;
-  onDecimalPress: () => void;
 }
 
-export default function AmountStep({
-  amount,
-  onDigitPress,
-  onBackspace,
-  onDecimalPress,
-}: AmountStepProps) {
+export default function AmountStep({ amount }: AmountStepProps) {
   const colors = useThemeColors();
   const { currency } = useCurrency();
 
@@ -36,8 +26,11 @@ export default function AmountStep({
       </TextSecondary>
 
       <View className="my-6 items-center">
-        <View className="flex-row items-baseline">
-          <TextPrimary className="text-2xl font-medium opacity-60">
+        <View className="flex-row items-center justify-center">
+          <TextPrimary
+            className="mr-1 text-5xl font-bold"
+            style={{ color: colors.textPrimary }}
+          >
             {currency.symbol}
           </TextPrimary>
           <H1
@@ -48,12 +41,6 @@ export default function AmountStep({
           </H1>
         </View>
       </View>
-
-      <NumericKeypad
-        onDigitPress={onDigitPress}
-        onBackspace={onBackspace}
-        onDecimalPress={onDecimalPress}
-      />
     </View>
   );
 }
