@@ -36,6 +36,7 @@ export default {
     date: 'Date and Time',
     createTransaction: 'Create Transaction',
     updateTransaction: 'Update Transaction',
+    deleteTransaction: 'Delete Transaction',
     creatingTransaction: 'Creating Transaction...',
     updatingTransaction: 'Updating Transaction...',
     addPerson: 'Add Person',

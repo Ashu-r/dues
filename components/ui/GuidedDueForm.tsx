@@ -23,6 +23,7 @@ import {
   DescriptionStep,
   TypeCategoryStep,
 } from './GuidedDueFormSteps';
+import NumericKeypad from './NumericKeypad';
 import { useToast } from './Toast';
 
 type TransactionType = 'paid' | 'received';
@@ -294,13 +295,7 @@ export default function GuidedDueForm({
               }
               onPress={() => setActiveStep('amount')}
             >
-              <AmountStep
-                amount={amount}
-                onAmountChange={setAmount}
-                onDigitPress={handleDigitPress}
-                onBackspace={handleBackspace}
-                onDecimalPress={handleDecimalPress}
-              />
+              <AmountStep amount={amount} />
             </AccordionItem>
           )}
 
@@ -431,6 +426,23 @@ export default function GuidedDueForm({
             </View>
           )}
         </View>
+
+        {activeStep === 'amount' && (
+          <View
+            style={{
+              backgroundColor: colors.cardBackground,
+              paddingBottom: Platform.OS === 'ios' ? 20 : 0,
+              borderTopWidth: 1,
+              borderTopColor: colors.listItemBorder,
+            }}
+          >
+            <NumericKeypad
+              onDigitPress={handleDigitPress}
+              onBackspace={handleBackspace}
+              onDecimalPress={handleDecimalPress}
+            />
+          </View>
+        )}
       </View>
     </KeyboardAvoidingView>
   );
