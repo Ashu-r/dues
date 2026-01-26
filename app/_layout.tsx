@@ -34,7 +34,7 @@ export {
 
 export const unstable_settings = {
   // Ensure that reloading on `/modal` keeps a back button present.
-  initialRouteName: '(drawer)',
+  // initialRouteName: '(drawer)',
 };
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
@@ -150,7 +150,7 @@ function RootLayoutNav() {
             contentStyle: { backgroundColor: colors.screenBackground },
             animation: 'slide_from_right',
           }}
-          initialRouteName={needsSetup ? 'setup' : '(drawer)'}
+          initialRouteName={!needsSetup ? 'setup' : '(drawer)'}
         >
           <Stack.Screen name="setup" options={{ headerShown: false }} />
           <Stack.Screen
