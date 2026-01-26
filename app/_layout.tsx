@@ -150,7 +150,7 @@ function RootLayoutNav() {
             contentStyle: { backgroundColor: colors.screenBackground },
             animation: 'slide_from_right',
           }}
-          initialRouteName={!needsSetup ? 'setup' : '(drawer)'}
+          initialRouteName={needsSetup ? 'setup' : '(drawer)'}
         >
           <Stack.Screen name="setup" options={{ headerShown: false }} />
           <Stack.Screen

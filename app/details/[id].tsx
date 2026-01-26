@@ -68,6 +68,7 @@ export default function DetailsScreen() {
   const [showMenu, setShowMenu] = useState(false);
   const [showRenameDialog, setShowRenameDialog] = useState(false);
   const [showDeleteUserDialog, setShowDeleteUserDialog] = useState(false);
+  const [expandedId, setExpandedId] = useState<number | null>(null);
 
   // Layout tracking for scroll trigger
   const isNavigating = useSharedValue(false);
@@ -352,7 +353,11 @@ export default function DetailsScreen() {
                 transaction={due}
                 payerName={user.name}
                 receiverName={user.name}
-                onPress={() => router.push(`/add?type=due&editId=${due.id}`)}
+                onDataChange={loadData}
+                isExpanded={expandedId === due.id}
+                onToggle={() =>
+                  setExpandedId(expandedId === due.id ? null : due.id)
+                }
               />
             ))
           )}

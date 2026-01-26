@@ -176,6 +176,7 @@ const TransactionsScreen: React.FC = () => {
             transaction={item}
             payerName={item.payerName}
             receiverName={item.receiverName}
+            onDataChange={refresh}
           />
         )}
         renderSectionHeader={({ section: { title } }) => (
