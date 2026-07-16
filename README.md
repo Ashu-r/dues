@@ -98,7 +98,6 @@ dues/
 |----------|-------------|
 | [Development Guide](docs/DEVELOPMENT.md) | Setup, workflow, and coding standards |
 | [Deployment Guide](docs/DEPLOYMENT.md) | Building and publishing to app stores |
-| [Feature Analysis](docs/FEATURE_ANALYSIS.md) | Detailed feature analysis and priorities |
 | [Roadmap](ROADMAP.md) | High-level project roadmap |
 | [Privacy Policy](PRIVACY_POLICY.md) | App privacy policy |
 

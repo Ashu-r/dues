@@ -74,5 +74,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-_For detailed feature planning, see [FEATURE_ANALYSIS.md](FEATURE_ANALYSIS.md)_
 _For project roadmap, see [ROADMAP.md](ROADMAP.md)_

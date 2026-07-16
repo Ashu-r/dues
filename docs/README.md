@@ -8,7 +8,6 @@ Welcome to the Dues documentation!
 |----------|-------------|
 | [DEVELOPMENT.md](DEVELOPMENT.md) | Development setup, workflow, and coding standards |
 | [DEPLOYMENT.md](DEPLOYMENT.md) | Building and publishing to app stores |
-| [FEATURE_ANALYSIS.md](FEATURE_ANALYSIS.md) | Detailed feature analysis with priorities |
 
 ## 📁 Root-Level Documentation
 
@@ -40,11 +39,6 @@ These files are in the project root:
 - [Play Store Setup](DEPLOYMENT.md#-google-play-console-setup)
 - [Release Checklist](DEPLOYMENT.md#-release-checklist)
 
-### Features
-- [Current Features](FEATURE_ANALYSIS.md#current-app-capabilities-summary)
-- [Planned Features](FEATURE_ANALYSIS.md#-priority-1-high-demand-high-impact-features)
-- [Priority Matrix](FEATURE_ANALYSIS.md#-feature-priority-matrix)
-
 ---
 
-*Last Updated: December 2024*
+*Last Updated: July 2026*

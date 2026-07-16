@@ -119,6 +119,4 @@ High-level planning for upcoming features and improvements.
 
 _This roadmap is a living document. Priorities may shift based on user feedback._
 
-_For detailed feature analysis, see [FEATURE_ANALYSIS.md](FEATURE_ANALYSIS.md)_
-
 _Last Updated: December 2024_
