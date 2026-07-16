@@ -21,7 +21,7 @@ These files are in the project root:
 | [CHANGELOG.md](../CHANGELOG.md) | Version history and release notes |
 | [ROADMAP.md](../ROADMAP.md) | High-level project roadmap |
 | [PRIVACY_POLICY.md](../PRIVACY_POLICY.md) | App privacy policy |
-| [GEMINI.md](../GEMINI.md) | AI assistant context file |
+| [CLAUDE.md](../CLAUDE.md) | AI assistant context file |
 
 ## 🏗️ Quick Links
 
