@@ -196,6 +196,7 @@ transactionsTable {
   receiver: int (FK → users.id)
   amount: int (in smallest currency unit)
   description: text (optional)
+  category: text (default: 'general')
   type: text (default: 'due')
   createdAt: text (ISO timestamp)
   settled: int (0 or 1)
