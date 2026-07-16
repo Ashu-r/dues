@@ -67,6 +67,7 @@ pids
 .vscode/settings.json
 .idea/
 .roo/
+.claude/settings.local.json
 *.swp
 *.swo
 *~
