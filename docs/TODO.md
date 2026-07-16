@@ -1,18 +1,12 @@
 # Dues App - TODO
 
-> Last updated: Dec 21, 2024
+> Last updated: Jul 16, 2026
 
 ---
 
 ## 🔨 In Progress
 
 <!-- Max 2 items here! -->
-
-- [ ] **Categories** - Add expense categories to transactions
-  - [ ] Schema + migration
-  - [ ] CategoryPicker component
-  - [ ] Integrate in DueForm
-  - [ ] Filter by category
 
 ---
 
@@ -48,6 +42,7 @@
 - [x] Transaction filtering (user, date, search)
 - [x] Pull-to-refresh
 - [x] Home screen balance summary
+- [x] Expense categories (schema, CategoryPicker, DueForm integration, filter by category)
 
 ---
 
