@@ -12,6 +12,7 @@ export { default as FloatingButton } from './FloatingButton';
 export { default as ListItem } from './ListItem';
 export { default as LoadingState } from './LoadingState';
 export { default as SearchBar } from './SearchBar';
+export { default as SplitForm } from './SplitForm';
 export * from './Toast';
 export { default as TransactionFilterPanel } from './TransactionFilterPanel';
 export { default as TransactionList } from './TransactionList';

@@ -1,5 +1,5 @@
 import { View } from '@/components/Themed';
-import { Button, DueForm, InputController } from '@/components/ui';
+import { Button, DueForm, InputController, SplitForm } from '@/components/ui';
 import { usersTable } from '@/db/schema';
 import { addUser, CURRENT_USER_ID } from '@/utils/data/user';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -51,6 +51,9 @@ export default function Add() {
         return (
           <DueForm appUserId={CURRENT_USER_ID} preFilledOtherUserId={userId} />
         );
+      }
+      case 'split': {
+        return <SplitForm appUserId={CURRENT_USER_ID} />;
       }
       case 'user':
       default:
