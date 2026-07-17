@@ -4,6 +4,7 @@ import { eq } from 'drizzle-orm';
 import { Directory, File, Paths } from 'expo-file-system';
 import { isAvailableAsync, shareAsync } from 'expo-sharing';
 import { Platform } from 'react-native';
+import { buildTransactionsCsv, CsvTransactionRow } from './csv';
 import logger from './logger';
 
 export interface ExportData {
@@ -160,34 +161,22 @@ export const exportTransactionsCSV = async (
     // Fetch all transactions
     const transactions = await db.select().from(transactionsTable);
 
-    // Create CSV content
-    const headers = [
-      'ID',
-      'Payer',
-      'Receiver',
-      'Amount',
-      'Description',
-      'Category',
-      'Type',
-      'Status',
-      'Date',
-    ];
-    const rows = transactions.map((t) => [
-      t.id.toString(),
-      t.payer ? userMap.get(t.payer) || 'Unknown' : 'Unknown',
-      t.receiver ? userMap.get(t.receiver) || 'Unknown' : 'Unknown',
-      (t.amount / 100).toFixed(2),
-      `"${(t.description || '').replace(/"/g, '""')}"`,
-      t.category || '',
-      t.type,
-      t.settled ? 'Settled' : 'Pending',
-      t.createdAt,
-    ]);
+    // Resolve payer/receiver names and build CSV content
+    const rows: CsvTransactionRow[] = transactions.map((t) => ({
+      id: t.id,
+      payerName: t.payer ? userMap.get(t.payer) || 'Unknown' : 'Unknown',
+      receiverName: t.receiver
+        ? userMap.get(t.receiver) || 'Unknown'
+        : 'Unknown',
+      amount: t.amount,
+      description: t.description,
+      category: t.category,
+      type: t.type,
+      settled: t.settled,
+      createdAt: t.createdAt,
+    }));
 
-    const csvContent = [
-      headers.join(','),
-      ...rows.map((r) => r.join(',')),
-    ].join('\n');
+    const csvContent = buildTransactionsCsv(rows);
 
     // Generate filename with date and time
     const now = new Date();
