@@ -9,6 +9,7 @@ import React, { useCallback, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Pressable } from 'react-native';
 import Button from './Button';
+import CategoryPickerController from './controllers/CategoryPickerController';
 import CurrencyInputController from './controllers/CurrencyInputController';
 import InputController from './controllers/InputController';
 import { useToast } from './Toast';
@@ -23,6 +24,7 @@ interface DueFormData {
   amount: number;
   description: string;
   date: Date;
+  category?: string;
 }
 
 interface DueFormProps {
@@ -48,6 +50,7 @@ export default function DueForm({
       amount: 0,
       description: '',
       date: new Date(),
+      category: undefined,
     },
   });
 
@@ -73,6 +76,7 @@ export default function DueForm({
         setValue('amount', due.amount);
         setValue('description', due.description || '');
         setValue('date', new Date(due.createdAt));
+        setValue('category', due.category || undefined);
 
         // Also set paidToUser for avatar header
         const otherUserId =
@@ -108,6 +112,7 @@ export default function DueForm({
           amount: data.amount,
           description: data.description || undefined,
           createdAt: data.date.toISOString(),
+          category: data.category || undefined,
         });
 
         if (updated) {
@@ -123,6 +128,7 @@ export default function DueForm({
           data.amount,
           data.description || undefined,
           data.date,
+          data.category || undefined,
         );
 
         if (result) {
@@ -235,6 +241,12 @@ export default function DueForm({
           },
         }}
         placeholder="0.00"
+      />
+
+      <CategoryPickerController
+        label="Category (Optional)"
+        name="category"
+        control={control}
       />
 
       <InputController

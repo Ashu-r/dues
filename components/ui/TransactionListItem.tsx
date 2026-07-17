@@ -1,9 +1,11 @@
 import { View } from '@/components/Themed';
 import { useThemeColors } from '@/components/useThemeColor';
+import { getCategory } from '@/constants/Categories';
 import { Transaction } from '@/utils/data/dues';
 import { CURRENT_USER_ID } from '@/utils/data/user';
 import { formatTransactionDate } from '@/utils/formatDate';
 import FontAwesome5 from '@expo/vector-icons/FontAwesome5';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import React from 'react';
 import { Pressable } from 'react-native';
@@ -58,6 +60,11 @@ const TransactionListItem: React.FC<TransactionListItemProps> = ({
 
   const badgeText = isPayerMe ? 'SENT' : 'RECEIVED';
 
+  // Category icon (additive) - swaps the arrow icon for a category-specific one
+  // when the transaction has a matching category, without touching the
+  // SENT/RECEIVED badge or counterparty text below.
+  const category = getCategory(transaction.category);
+
   return (
     <Pressable
       onPress={() => router.push(`/add?type=due&editId=${id}`)}
@@ -66,11 +73,24 @@ const TransactionListItem: React.FC<TransactionListItemProps> = ({
     >
       {/* Left Icon Circle */}
       <View className={`mr-3`}>
-        <View
-          className={`h-10 w-10 items-center justify-center rounded-full ${iconBgClass}`}
-        >
-          <FontAwesome5 name={iconName} size={16} color={iconColor} />
-        </View>
+        {category ? (
+          <View
+            className="h-10 w-10 items-center justify-center rounded-full"
+            style={{ backgroundColor: category.color + '20' }}
+          >
+            <Ionicons
+              name={category.icon as keyof typeof Ionicons.glyphMap}
+              size={18}
+              color={category.color}
+            />
+          </View>
+        ) : (
+          <View
+            className={`h-10 w-10 items-center justify-center rounded-full ${iconBgClass}`}
+          >
+            <FontAwesome5 name={iconName} size={16} color={iconColor} />
+          </View>
+        )}
       </View>
 
       {/* Middle Content */}

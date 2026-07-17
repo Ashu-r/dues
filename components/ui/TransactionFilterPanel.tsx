@@ -1,5 +1,6 @@
 import { Text, View } from '@/components/Themed';
 import { useThemeColors } from '@/components/useThemeColor';
+import { CATEGORIES, getCategory } from '@/constants/Categories';
 import { User } from '@/utils/data/user';
 import { formatDateShort } from '@/utils/formatDate';
 import AntDesign from '@expo/vector-icons/AntDesign';
@@ -25,12 +26,14 @@ interface TransactionFilterPanelProps {
   endDate: Date | null;
   onStartDateChange: (date: Date | null) => void;
   onEndDateChange: (date: Date | null) => void;
+  selectedCategory: string | null;
+  onCategorySelect: (category: string | null) => void;
   onClearAll: () => void;
 }
 
 // Animation configuration
 const ANIMATION_DURATION_MS = 300;
-const EXPANDED_PANEL_HEIGHT = 280;
+const EXPANDED_PANEL_HEIGHT = 360;
 const CHIPS_MAX_HEIGHT = 50;
 const CHIPS_MARGIN_BOTTOM = 8;
 
@@ -41,6 +44,8 @@ const TransactionFilterPanel: React.FC<TransactionFilterPanelProps> = ({
   endDate,
   onStartDateChange,
   onEndDateChange,
+  selectedCategory,
+  onCategorySelect,
   onClearAll,
 }) => {
   const colors = useThemeColors();
@@ -48,8 +53,10 @@ const TransactionFilterPanel: React.FC<TransactionFilterPanelProps> = ({
   const [isExpanded, setIsExpanded] = React.useState(false);
 
   const activeFilterCount = useMemo(
-    () => [selectedUser, startDate, endDate].filter(Boolean).length,
-    [selectedUser, startDate, endDate],
+    () =>
+      [selectedUser, startDate, endDate, selectedCategory].filter(Boolean)
+        .length,
+    [selectedUser, startDate, endDate, selectedCategory],
   );
   const hasActiveFilters = activeFilterCount > 0;
 
@@ -305,6 +312,54 @@ const TransactionFilterPanel: React.FC<TransactionFilterPanelProps> = ({
             </View>
           </View>
 
+          {/* Category Filter */}
+          <View className="mb-3">
+            <Text
+              className="mb-1.5 text-xs font-semibold uppercase tracking-wide"
+              style={{ color: colors.textMuted }}
+            >
+              Category
+            </Text>
+            <View className="flex-row flex-wrap bg-transparent">
+              {CATEGORIES.map((category) => {
+                const isSelected = selectedCategory === category.key;
+                return (
+                  <Pressable
+                    key={category.key}
+                    className="mb-2 mr-2 flex-row items-center rounded-full px-2.5 py-1.5"
+                    style={{
+                      backgroundColor: isSelected
+                        ? category.color + '20'
+                        : colors.listItemBackground,
+                      borderWidth: 1,
+                      borderColor: isSelected
+                        ? category.color
+                        : colors.listItemBorder,
+                    }}
+                    onPress={() =>
+                      onCategorySelect(isSelected ? null : category.key)
+                    }
+                  >
+                    <Ionicons
+                      name={category.icon as keyof typeof Ionicons.glyphMap}
+                      size={14}
+                      color={isSelected ? category.color : colors.textMuted}
+                      style={{ marginRight: 4 }}
+                    />
+                    <Text
+                      className="text-xs font-medium"
+                      style={{
+                        color: isSelected ? category.color : colors.textMuted,
+                      }}
+                    >
+                      {category.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+
           {/* Action Buttons Row */}
           <View className="mt-2 flex-row items-center justify-between">
             {/* Clear All - only when filters active */}
@@ -375,6 +430,43 @@ const TransactionFilterPanel: React.FC<TransactionFilterPanelProps> = ({
                 </Pressable>
               </View>
             )}
+            {selectedCategory &&
+              (() => {
+                const category = getCategory(selectedCategory);
+                return (
+                  <View
+                    className="mb-1 mr-2 flex-row items-center rounded-full px-2.5 py-1"
+                    style={{ backgroundColor: colors.textLink + '15' }}
+                  >
+                    <Ionicons
+                      name={
+                        (category?.icon ??
+                          'pricetag-outline') as keyof typeof Ionicons.glyphMap
+                      }
+                      size={12}
+                      color={colors.textLink}
+                      style={{ marginRight: 4 }}
+                    />
+                    <Text
+                      className="mr-1.5 text-xs font-medium"
+                      style={{ color: colors.textLink }}
+                      numberOfLines={1}
+                    >
+                      {category?.label ?? selectedCategory}
+                    </Text>
+                    <Pressable
+                      onPress={() => onCategorySelect(null)}
+                      hitSlop={6}
+                    >
+                      <AntDesign
+                        name="close"
+                        size={12}
+                        color={colors.textLink}
+                      />
+                    </Pressable>
+                  </View>
+                );
+              })()}
             {(startDate || endDate) && (
               <View
                 className="mb-1 mr-2 flex-row items-center rounded-full px-2.5 py-1"

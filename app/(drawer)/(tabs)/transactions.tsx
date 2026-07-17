@@ -27,6 +27,7 @@ const TransactionsScreen: React.FC = () => {
   const [filterUser, setFilterUser] = useState<User | null>(null);
   const [startDate, setStartDate] = useState<Date | null>(null);
   const [endDate, setEndDate] = useState<Date | null>(null);
+  const [filterCategory, setFilterCategory] = useState<string | null>(null);
   const debouncedSearch = useDebounce(search, 500);
 
   // Fetch filter user details when userId param is present
@@ -54,6 +55,7 @@ const TransactionsScreen: React.FC = () => {
     setFilterUser(null);
     setStartDate(null);
     setEndDate(null);
+    setFilterCategory(null);
     router.setParams({ userId: undefined });
   }, []);
 
@@ -68,8 +70,9 @@ const TransactionsScreen: React.FC = () => {
         filterUser?.id,
         startDate,
         endDate,
+        filterCategory ?? undefined,
       ),
-    [debouncedSearch, filterUser?.id, startDate, endDate],
+    [debouncedSearch, filterUser?.id, startDate, endDate, filterCategory],
   );
 
   const {
@@ -106,7 +109,7 @@ const TransactionsScreen: React.FC = () => {
   }, [transactions]);
 
   const getEmptyMessage = () => {
-    const hasFilters = filterUser || startDate || endDate;
+    const hasFilters = filterUser || startDate || endDate || filterCategory;
     if (hasFilters) {
       return 'No transactions match your filters. Try adjusting them.';
     }
@@ -124,6 +127,8 @@ const TransactionsScreen: React.FC = () => {
         endDate={endDate}
         onStartDateChange={setStartDate}
         onEndDateChange={setEndDate}
+        selectedCategory={filterCategory}
+        onCategorySelect={setFilterCategory}
         onClearAll={handleClearAllFilters}
       />
     </View>

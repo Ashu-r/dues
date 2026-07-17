@@ -1,6 +1,7 @@
 export { default as BalanceDisplay } from './BalanceDisplay';
 export { default as Button } from './Button';
 export { default as Card } from './Card';
+export { default as CategoryPickerController } from './controllers/CategoryPickerController';
 export { default as CurrencyInputController } from './controllers/CurrencyInputController';
 export { default as InputController } from './controllers/InputController';
 export { default as UserPickerController } from './controllers/UserPickerController';
