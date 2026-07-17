@@ -22,6 +22,7 @@ Simple task tracking for day-to-day work.
 - [x] Due categories - predefined categories with picker, list display, and filter
 - [x] Dark mode support
 - [x] Split a bill - even split across selected people, home screen speed-dial entry
+- [x] Unit tests + coverage reporting - Jest now runs against a real in-memory sqlite double instead of failing to load; 46 tests, ~50% overall coverage (dues.ts 80%)
 
 ---
 
@@ -29,8 +30,6 @@ Simple task tracking for day-to-day work.
 
 ### Backlog
 
-- [ ] Add unit tests for core functions
-- [ ] Set up test coverage reporting
 - [ ] Add integration tests
 - [ ] Improve form validation
 - [ ] Add confirmation dialogs
