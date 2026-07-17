@@ -11,8 +11,11 @@ Simple planning for upcoming features and improvements.
 ### Soon (Next Month)
 
 - [ ] **Improve UI/UX** - Better user experience and navigation
-- [ ] **Add data export** - Export dues to CSV
-- [ ] **Add due categories** - Basic predefined categories (Food, Transport, etc.)
+
+### Done
+
+- [x] **Add data export** - Export dues to CSV and JSON (with category)
+- [x] **Add due categories** - Predefined categories (Food, Transport, Entertainment, Shopping, Bills, Health, Travel, Other) with picker, list display, and filter
 
 ### Future Ideas
 
@@ -23,9 +26,6 @@ Simple planning for upcoming features and improvements.
 ---
 
 _Keep it simple, add more as the project grows._
-
-- Backup and restore functionality
-- Data sharing capabilities
 
 #### Technical Improvements
 
