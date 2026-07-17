@@ -6,16 +6,18 @@ Simple planning for upcoming features and improvements.
 
 ### Immediate (This Month)
 
-- [ ] **Implement split** - Splitting and groups
+- [ ] **Groups** - Named recurring groups (e.g. "Roommates", "Goa Trip") instead of picking participants fresh each time
 
 ### Soon (Next Month)
 
 - [ ] **Improve UI/UX** - Better user experience and navigation
+- [ ] **Custom split ratios** - Uneven splits (exact amounts / percentages), beyond the current even split
 
 ### Done
 
 - [x] **Add data export** - Export dues to CSV and JSON (with category)
 - [x] **Add due categories** - Predefined categories (Food, Transport, Entertainment, Shopping, Bills, Health, Travel, Other) with picker, list display, and filter
+- [x] **Implement split** - Even-split a bill across selected people from the home screen's speed-dial FAB; `splitId` links the dues created from one bill
 
 ### Future Ideas
 
