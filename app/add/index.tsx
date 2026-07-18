@@ -4,6 +4,7 @@ import {
   FormContainer,
   GuidedDueForm,
   InputController,
+  SplitForm,
 } from '@/components/ui';
 import { usersTable } from '@/db/schema';
 import { addUser, CURRENT_USER_ID } from '@/utils/data/user';
@@ -71,6 +72,9 @@ export default function Add() {
             preFilledOtherUserId={userId}
           />
         );
+      }
+      case 'split': {
+        return <SplitForm appUserId={CURRENT_USER_ID} />;
       }
       case 'user':
       default:

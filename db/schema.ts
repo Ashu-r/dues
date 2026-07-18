@@ -16,6 +16,7 @@ export const transactionsTable = sqliteTable('transactions', {
   amount: int().notNull(),
   description: text(),
   category: text().notNull().default('general'),
+  splitId: text(),
   type: text().notNull().default('due'),
   createdAt: text()
     .notNull()

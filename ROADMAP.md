@@ -18,6 +18,7 @@ High-level planning for upcoming features and improvements.
 - ✅ Multiple currencies
 - ✅ Data export (JSON/CSV, with category)
 - ✅ Expense categories (picker, list display, filter)
+- ✅ Bill splitting (even split across selected people, linked via `splitId`)
 
 ---
 
@@ -27,10 +28,11 @@ High-level planning for upcoming features and improvements.
 
 ### Priority Features
 
-| Feature                   | Priority   | Status     |
+| Feature                    | Priority   | Status     |
 | -------------------------- | ---------- | ---------- |
 | Settlement UI              | ⭐⭐⭐⭐⭐ | 📋 Planned |
-| Splitting & Groups         | ⭐⭐⭐⭐⭐ | 📋 Planned |
+| Groups                     | ⭐⭐⭐⭐⭐ | 📋 Planned |
+| Custom split ratios        | ⭐⭐⭐⭐   | 📋 Planned |
 | Recurring Transactions     | ⭐⭐⭐⭐⭐ | 📋 Planned |
 | Receipt Photo Attachments  | ⭐⭐⭐⭐   | 📋 Planned |
 

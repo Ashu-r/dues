@@ -8,7 +8,8 @@
 
 <!-- Max 2 items here! -->
 
-- [ ] **Implement splitting and groups** - Splitting transaction between groups
+- [ ] **Groups** - Named recurring groups so splits don't require re-picking people each time
+- [ ] **Custom split ratios** - Exact amounts / percentages instead of even-only splits
 
 ---
 
@@ -25,7 +26,6 @@
 - [ ] Partial payments (₹300 of ₹500 paid)
 - [ ] Payment reminders (notifications)
 - [ ] Receipt photo attachments
-- [ ] Group expense splitting
 - [ ] Analytics dashboard with charts
 - [ ] Cloud backup (Google Drive)
 - [ ] Multi-currency per transaction
@@ -45,6 +45,7 @@
 - [x] Pull-to-refresh
 - [x] Home screen balance summary
 - [x] Due categories - predefined categories with picker, list display, and filter
+- [x] Split a bill - even split across selected people, home screen speed-dial entry
 
 ---
 

@@ -210,7 +210,21 @@ export default function Tab() {
           />
         </View>
         <LoadingState message={t('common.loading')} />
-        <FloatingButton onPress={() => router.push('/add')} />
+        <FloatingButton
+          onPress={() => router.push('/add')}
+          actions={[
+            {
+              icon: 'person-add-outline',
+              label: 'Add person',
+              onPress: () => router.push('/add'),
+            },
+            {
+              icon: 'receipt-outline',
+              label: 'Split a bill',
+              onPress: () => router.push('/add?type=split'),
+            },
+          ]}
+        />
       </View>
     );
   }
@@ -271,7 +285,21 @@ export default function Tab() {
           ) : null
         }
       />
-      <FloatingButton onPress={() => router.push('/add')} />
+      <FloatingButton
+        onPress={() => router.push('/add')}
+        actions={[
+          {
+            icon: 'person-add-outline',
+            label: 'Add person',
+            onPress: () => router.push('/add'),
+          },
+          {
+            icon: 'receipt-outline',
+            label: 'Split a bill',
+            onPress: () => router.push('/add?type=split'),
+          },
+        ]}
+      />
     </View>
   );
 }

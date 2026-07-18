@@ -17,6 +17,7 @@ export { default as ListItem } from './ListItem';
 export { default as LoadingState } from './LoadingState';
 export { default as NumericKeypad } from './NumericKeypad';
 export { default as SearchBar } from './SearchBar';
+export { default as SplitForm } from './SplitForm';
 export { default as StepIndicator } from './StepIndicator';
 export * from './Toast';
 export { default as TransactionFilterPanel } from './TransactionFilterPanel';

@@ -2,6 +2,7 @@ import { transactionsTable, usersTable } from '@/db/schema';
 import db from '@/drizzle/db';
 import logger from '@/utils/logger';
 import { and, desc, eq, gte, inArray, like, lte, or } from 'drizzle-orm';
+import uuid from 'react-native-uuid';
 
 export type Transaction = typeof transactionsTable.$inferSelect;
 export type TransactionInsert = typeof transactionsTable.$inferInsert;
@@ -412,6 +413,105 @@ export const addDueWithValidation = async (
     return result || null;
   } catch (error) {
     logger.error('Error adding due with validation:', error);
+    return null;
+  }
+};
+
+export interface SplitDueInput {
+  paidByUserId: number;
+  participantIds: number[];
+  totalAmount: number; // cents
+  includePayerShare: boolean;
+  description?: string;
+  category?: string;
+  createdAt?: Date;
+}
+
+// Split a bill's total across participants in whole cents (no rounding drift):
+// each share is floor(total / divisor), and the first `remainder` participants
+// get one extra cent so the shares sum exactly to totalAmount.
+export const computeSplitShares = (
+  totalAmount: number,
+  participantCount: number,
+  includePayerShare: boolean,
+): number[] => {
+  const divisor = participantCount + (includePayerShare ? 1 : 0);
+  const base = Math.floor(totalAmount / divisor);
+  const remainder = totalAmount - base * divisor;
+
+  return Array.from({ length: participantCount }, (_, i) =>
+    i < remainder ? base + 1 : base,
+  );
+};
+
+// Create a due per participant for their share of a shared bill. Payer is the
+// person who fronted the money (receiver on each row); participants are the
+// people who owe their share (payer on each row). All rows share a splitId.
+export const createSplitDues = async (
+  input: SplitDueInput,
+): Promise<Transaction[] | null> => {
+  try {
+    const {
+      paidByUserId,
+      participantIds,
+      totalAmount,
+      includePayerShare,
+      description,
+      category,
+      createdAt,
+    } = input;
+
+    if (participantIds.length === 0) {
+      throw new Error('Select at least one person to split with');
+    }
+
+    if (new Set(participantIds).size !== participantIds.length) {
+      throw new Error('Duplicate participants are not allowed');
+    }
+
+    if (participantIds.includes(paidByUserId)) {
+      throw new Error('Payer cannot also be a participant');
+    }
+
+    if (totalAmount <= 0) {
+      throw new Error('Amount must be greater than 0');
+    }
+
+    const shares = computeSplitShares(
+      totalAmount,
+      participantIds.length,
+      includePayerShare,
+    );
+
+    const payerShare = includePayerShare
+      ? totalAmount - shares.reduce((sum, s) => sum + s, 0)
+      : 0;
+
+    if (shares.reduce((sum, s) => sum + s, 0) + payerShare !== totalAmount) {
+      throw new Error('Split shares do not sum to the total amount');
+    }
+
+    const splitId = uuid.v4() as string;
+    const isoCreatedAt = (createdAt || new Date()).toISOString();
+
+    const rows: TransactionInsert[] = participantIds.map(
+      (participantId, i) => ({
+        payer: participantId,
+        receiver: paidByUserId,
+        amount: shares[i],
+        description,
+        category,
+        type: 'due',
+        settled: 0,
+        splitId,
+        createdAt: isoCreatedAt,
+      }),
+    );
+
+    const result = await db.insert(transactionsTable).values(rows).returning();
+    return result;
+  } catch (error) {
+    logger.error('Error creating split dues:', error);
     return null;
   }
 };
