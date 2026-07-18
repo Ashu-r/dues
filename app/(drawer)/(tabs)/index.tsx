@@ -13,6 +13,7 @@ import UserAvatar from '@/components/ui/UserAvatar';
 import { useDebounce } from '@/components/useDebounce';
 import { usePaginatedData } from '@/components/usePaginatedData';
 import { useThemeColors } from '@/components/useThemeColor';
+import { useTranslation } from '@/hooks/useTranslation';
 import { formatAmount } from '@/utils/data/dues';
 import {
   BalanceFilter,
@@ -36,6 +37,7 @@ type TabType = BalanceFilter;
 export default function Tab() {
   const colors = useThemeColors();
   const { currency } = useCurrency();
+  const { t } = useTranslation();
   const [search, setSearch] = useState('');
   const [activeTab, setActiveTab] = useState<TabType>('all');
   const [totalBalance, setTotalBalance] = useState<TotalBalanceSummary | null>(
@@ -117,11 +119,11 @@ export default function Tab() {
   const getEmptyMessage = () => {
     switch (activeTab) {
       case 'you_owe':
-        return 'No pending payments';
+        return t('empty.noPayments');
       case 'owed_to_you':
-        return 'No pending receivables';
+        return t('empty.noReceivables');
       default:
-        return 'Add your first person to start tracking';
+        return t('empty.addFirst');
     }
   };
 
@@ -147,7 +149,6 @@ export default function Tab() {
     );
   };
 
-  // Compact inline balance summary
   const renderBalanceSummary = () => {
     if (!totalBalance) return null;
 
@@ -155,14 +156,16 @@ export default function Tab() {
       totalBalance.totalOwed > 0 || totalBalance.totalOwing > 0;
 
     if (!hasAnyBalance) {
-      return null; // Don't show anything if all settled
+      return null;
     }
 
     return (
       <View className="mx-4 mt-2 flex-row items-center justify-center rounded-lg bg-gray-50 px-3 py-2 dark:bg-gray-800/50">
         {totalBalance.totalOwing > 0 && (
           <View className="flex-row items-center bg-transparent">
-            <TextSecondary className="mr-1 text-xs">Get back</TextSecondary>
+            <TextSecondary className="mr-1 text-xs">
+              {t('balance.toCollect')}
+            </TextSecondary>
             <TextPrimary
               className="text-sm font-semibold"
               style={{ color: colors.balancePositive }}
@@ -177,7 +180,9 @@ export default function Tab() {
         )}
         {totalBalance.totalOwed > 0 && (
           <View className="flex-row items-center bg-transparent">
-            <TextSecondary className="mr-1 text-xs">Pay</TextSecondary>
+            <TextSecondary className="mr-1 text-xs">
+              {t('balance.toPay')}
+            </TextSecondary>
             <TextPrimary
               className="text-sm font-semibold"
               style={{ color: colors.balanceNegative }}
@@ -191,7 +196,6 @@ export default function Tab() {
     );
   };
 
-  // Show loading state on initial load
   if (loading && users.length === 0) {
     return (
       <View
@@ -202,10 +206,10 @@ export default function Tab() {
           <SearchBar
             value={search}
             onChange={setSearch}
-            placeholder="Search people..."
+            placeholder={t('common.searchPeople')}
           />
         </View>
-        <LoadingState message="Loading..." />
+        <LoadingState message={t('common.loading')} />
         <FloatingButton
           onPress={() => router.push('/add')}
           actions={[
@@ -234,15 +238,19 @@ export default function Tab() {
         <SearchBar
           value={search}
           onChange={setSearch}
-          placeholder="Search people..."
+          placeholder={t('common.searchPeople')}
         />
 
         {renderBalanceSummary()}
 
         <View className="flex-row border-b border-gray-100 px-2 dark:border-gray-800">
-          {renderTab('all', 'Everyone', totalBalance?.totalPeople)}
-          {renderTab('you_owe', 'You Owe', totalBalance?.peopleYouOwe)}
-          {renderTab('owed_to_you', 'Owed', totalBalance?.peopleOweYou)}
+          {renderTab('all', t('tabs.everyone'), totalBalance?.totalPeople)}
+          {renderTab('you_owe', t('tabs.toPay'), totalBalance?.peopleYouOwe)}
+          {renderTab(
+            'owed_to_you',
+            t('tabs.toReceive'),
+            totalBalance?.peopleOweYou,
+          )}
         </View>
       </View>
 
@@ -261,7 +269,10 @@ export default function Tab() {
         }
         ListEmptyComponent={
           !loading ? (
-            <EmptyState title="No People" message={getEmptyMessage()} />
+            <EmptyState
+              title={t('empty.noPeople')}
+              message={getEmptyMessage()}
+            />
           ) : null
         }
         onEndReached={loadMore}

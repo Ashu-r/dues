@@ -386,8 +386,8 @@ export const addDueWithValidation = async (
   receiverUserId: number,
   amount: number,
   description?: string,
+  category: string = 'general',
   createdAt?: Date,
-  category?: string,
 ): Promise<Transaction | null> => {
   try {
     // Validation
@@ -404,7 +404,7 @@ export const addDueWithValidation = async (
       receiver: receiverUserId,
       amount,
       description: description,
-      category: category,
+      category,
       type: 'due',
       settled: 0,
       createdAt: (createdAt || new Date()).toISOString(),
@@ -548,7 +548,7 @@ export const getTransactionsWithUsers = async (
   filterUserId?: number,
   startDate?: Date | null,
   endDate?: Date | null,
-  filterCategory?: string,
+  category?: string | null,
 ): Promise<TransactionWithUsers[]> => {
   try {
     const filters = [eq(transactionsTable.type, 'due')];
@@ -599,8 +599,8 @@ export const getTransactionsWithUsers = async (
       filters.push(lte(transactionsTable.createdAt, endOfDay.toISOString()));
     }
 
-    if (filterCategory) {
-      filters.push(eq(transactionsTable.category, filterCategory));
+    if (category) {
+      filters.push(eq(transactionsTable.category, category));
     }
 
     // 1. Fetch transactions (ordered by date DESC in DB for correct pagination)

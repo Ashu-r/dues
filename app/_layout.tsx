@@ -34,7 +34,7 @@ export {
 
 export const unstable_settings = {
   // Ensure that reloading on `/modal` keeps a back button present.
-  initialRouteName: '(drawer)',
+  // initialRouteName: '(drawer)',
 };
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
@@ -103,7 +103,10 @@ export default function RootLayout() {
 function RootLayoutNav() {
   const colorScheme = useColorScheme();
   const colors = useThemeColors();
-  const { isLoading } = useSettings();
+  const { isLoading, hasLanguageBeenSelected, hasCurrencyBeenSelected } =
+    useSettings();
+
+  const needsSetup = !hasLanguageBeenSelected || !hasCurrencyBeenSelected;
 
   // Custom theme with proper background colors to prevent white flash during navigation
   const navigationTheme = useMemo(
@@ -147,7 +150,13 @@ function RootLayoutNav() {
             contentStyle: { backgroundColor: colors.screenBackground },
             animation: 'slide_from_right',
           }}
+          initialRouteName={needsSetup ? 'setup' : '(drawer)'}
         >
+          <Stack.Screen name="setup" options={{ headerShown: false }} />
+          <Stack.Screen
+            name="language-select"
+            options={{ headerShown: false }}
+          />
           <Stack.Screen name="(drawer)" options={{ headerShown: false }} />
           <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
           <Stack.Screen

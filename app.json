@@ -26,14 +26,21 @@
         "backgroundColor": "#111827"
       },
       "package": "dev.ashur.dues",
-      "allowBackup": true
+      "allowBackup": true,
+      "softwareKeyboardLayoutMode": "resize"
     },
     "web": {
       "bundler": "metro",
       "output": "static",
       "favicon": "./assets/images/icon.png"
     },
-    "plugins": ["expo-router", "expo-sqlite", "expo-font", "expo-web-browser"],
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      "expo-font",
+      "expo-web-browser",
+      "expo-localization"
+    ],
     "experiments": {
       "typedRoutes": true
     },

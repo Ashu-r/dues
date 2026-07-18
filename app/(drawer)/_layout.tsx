@@ -3,8 +3,19 @@ import { Ionicons } from '@expo/vector-icons';
 import { Drawer } from 'expo-router/drawer';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { useSettings } from '@/components/SettingsContext';
+import { Redirect } from 'expo-router';
+
 export default function DrawerLayout() {
   const colors = useThemeColors();
+
+  const { hasLanguageBeenSelected, hasCurrencyBeenSelected, isLoading } =
+    useSettings();
+
+  if (!isLoading && (!hasLanguageBeenSelected || !hasCurrencyBeenSelected)) {
+    return <Redirect href="/setup" />;
+  }
+
   return (
     <GestureHandlerRootView
       style={{ flex: 1, backgroundColor: colors.screenBackground }}

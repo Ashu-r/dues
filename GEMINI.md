@@ -57,6 +57,7 @@
   - Use `BalanceDisplay` for monetary amounts with proper formatting
   - Use `DueItem` for transaction/due item displays
   - Use `InputController` for form inputs with validation
+  - Use `FormContainer` for wrapping forms with keyboard-aware scrolling
 - **Import pattern**: `import { Button, Card, ListItem } from '@/components/ui';`
 - **Create new components**: If you notice a UI pattern being repeated 2+ times across different screens, extract it into a new reusable component in `components/ui/`
 - **Component standards**: All new UI components should:
@@ -159,3 +160,6 @@
 - The database schema is defined in `db/schema.ts`.
 - After modifying the schema, **always** run `npm run db:generate` to create migration files.
 - The `app/_layout.tsx` file handles running migrations on app startup.
+
+### DOCS
+- If you are working on an item on TODO.md, update the TODO.md file with the changes you have made. 

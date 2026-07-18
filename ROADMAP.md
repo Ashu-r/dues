@@ -1,169 +1,127 @@
-# dues Roadmap
+# Dues Roadmap
 
-Simple planning for upcoming features and improvements.
-
-## 🎯 Next Steps
-
-### Immediate (This Month)
-
-- [ ] **Groups** - Named recurring groups (e.g. "Roommates", "Goa Trip") instead of picking participants fresh each time
-
-### Soon (Next Month)
-
-- [ ] **Improve UI/UX** - Better user experience and navigation
-- [ ] **Custom split ratios** - Uneven splits (exact amounts / percentages), beyond the current even split
-
-### Done
-
-- [x] **Add data export** - Export dues to CSV and JSON (with category)
-- [x] **Add due categories** - Predefined categories (Food, Transport, Entertainment, Shopping, Bills, Health, Travel, Other) with picker, list display, and filter
-- [x] **Implement split** - Even-split a bill across selected people from the home screen's speed-dial FAB; `splitId` links the dues created from one bill
-
-### Future Ideas
-
-- Multi-user support
-- Payment integration
-- Better analytics
+High-level planning for upcoming features and improvements.
 
 ---
 
-_Keep it simple, add more as the project grows._
+## 🎯 Current Version: 1.0.0
 
-#### Technical Improvements
+**Released: (Alpha)** December 2024
 
-- [ ] **Performance Optimization**
+### What's Included
 
-  - Database query optimization
-  - Lazy loading for large datasets
-  - Memory usage improvements
+- ✅ User management
+- ✅ Transaction tracking (dues/credits)
+- ✅ Balance calculation
+- ✅ Search & filtering
+- ✅ Dark mode
+- ✅ Multiple currencies
+- ✅ Data export (JSON/CSV, with category)
+- ✅ Expense categories (picker, list display, filter)
+- ✅ Bill splitting (even split across selected people, linked via `splitId`)
 
-- [ ] **Testing & Quality**
-  - Increase test coverage to 80%+
-  - Add integration tests
-  - Automated UI testing
+---
 
-### Version 1.2.0 - Social Features (Future)
+## 🚀 Next Release: v1.1.0
 
-**Target: Q4 2025**
+**Target:** Q1 2025
 
-#### Features
+### Priority Features
 
-- [ ] **Multi-User Support**
+| Feature                    | Priority   | Status     |
+| -------------------------- | ---------- | ---------- |
+| Settlement UI              | ⭐⭐⭐⭐⭐ | 📋 Planned |
+| Groups                     | ⭐⭐⭐⭐⭐ | 📋 Planned |
+| Custom split ratios        | ⭐⭐⭐⭐   | 📋 Planned |
+| Recurring Transactions     | ⭐⭐⭐⭐⭐ | 📋 Planned |
+| Receipt Photo Attachments  | ⭐⭐⭐⭐   | 📋 Planned |
 
-  - User profiles and authentication
-  - Friend/contact management
-  - Shared dues groups
+### Technical Improvements
 
-- [ ] **Notifications & Reminders**
+- [ ] Database query optimization
+- [ ] Increased test coverage (target: 70%+)
+- [ ] Performance improvements
 
-  - Push notifications for due amounts
-  - Payment reminders
-  - Settlement notifications
+---
 
-- [ ] **Payment Integration**
-  - Venmo/PayPal integration
-  - QR code payments
-  - Payment tracking
+## 🔮 Future Versions
 
-### Version 1.3.0 - Advanced Features (Future)
+### v1.2.0 - Group Features (Q2 2025)
 
-**Target: Q1 2026**
+| Feature             | Description                                 |
+| -------------------- | -------------------------------------------- |
+| **Group Splitting** | Create groups, split expenses among members |
+| **Split Types**     | Equal, percentage, exact amount splits      |
+| **Group Balances**  | Per-group balance summaries                 |
 
-#### Features
+### v1.3.0 - Analytics & Insights (Q3 2025)
 
-- [ ] **Smart Dues Management**
+| Feature                 | Description               |
+| ------------------------ | -------------------------- |
+| **Analytics Dashboard** | Charts, spending patterns |
+| **Category Breakdown**  | Pie charts by category    |
+| **Monthly Reports**     | Spending trends over time |
 
-  - AI-powered dues categorization
-  - Smart bill scanning (OCR)
-  - Automatic dues detection
+### v1.4.0 - Notifications & Sync (Q4 2025)
 
-- [ ] **Analytics & Insights**
+| Feature                | Description           |
+| ------------------------ | ---------------------- |
+| **Push Notifications** | Payment reminders     |
+| **Cloud Backup**        | Google Drive sync     |
+| **Data Import**         | Import from Splitwise |
 
-  - Spending pattern analysis
-  - Monthly/yearly reports
-  - Budget tracking and alerts
+---
 
-- [ ] **Multi-Currency Support**
-  - Currency conversion
-  - Travel dues management
-  - Regional payment methods
-
-## 🔄 Ongoing Initiatives
-
-### Developer Experience
-
-- [ ] Improve development workflow
-- [ ] Add comprehensive documentation
-- [ ] Set up automated deployments
-- [ ] Implement feature flags
-
-### Performance & Reliability
-
-- [ ] Monitor app performance
-- [ ] Error tracking and reporting
-- [ ] Crash analytics
-- [ ] Load testing
-
-### User Feedback
-
-- [ ] In-app feedback system
-- [ ] User analytics
-- [ ] A/B testing framework
-- [ ] Regular user surveys
-
-## 🎪 Feature Backlog
+## 💡 Feature Backlog
 
 ### High Priority
 
-- [ ] Dues receipt photo attachment
-- [ ] Recurring dues support
-- [ ] Group dues templates
-- [ ] Offline mode support
+- [ ] Recurring transactions
+- [ ] Receipt photo attachments
+- [ ] Payment reminders
+- [ ] Cloud backup
 
 ### Medium Priority
 
-- [ ] Web dashboard
-- [ ] Dark mode support
+- [ ] Multi-currency per transaction
+- [ ] Home screen widget
 - [ ] Accessibility improvements
-- [ ] Widget support
+- [ ] Better onboarding
 
 ### Low Priority
 
-- [ ] Apple Watch app
-- [ ] Desktop application
-- [ ] Browser extension
-- [ ] API for third-party integrations
+- [ ] iOS support
+- [ ] Web dashboard
+- [ ] API for integrations
+
+---
 
 ## 📊 Success Metrics
 
 ### User Engagement
 
-- Daily/Monthly active users
+- Daily active users
 - Session duration
 - Feature adoption rates
-- User retention
 
-### Quality Metrics
+### Quality
 
-- App store ratings
-- Crash rate < 1%
-- Bug resolution time
-- User satisfaction scores
-
-### Business Metrics
-
-- User growth rate
-- Feature usage analytics
-- Performance benchmarks
-- Development velocity
-
-## 🤝 Community & Feedback
-
-- Regular community updates
-- Feature request voting system
-- Beta testing program
-- Open source contributions
+- App store rating: Target 4.5+
+- Crash rate: < 1%
+- User satisfaction
 
 ---
 
-_This roadmap is a living document and may change based on user feedback, technical constraints, and business priorities._
+## 🤝 Community
+
+- Feature requests welcome via GitHub Issues
+- Beta testing program (coming soon)
+- Open source contributions welcome
+
+---
+
+_This roadmap is a living document. Priorities may shift based on user feedback._
+
+_For detailed feature analysis, see [FEATURE_ANALYSIS.md](FEATURE_ANALYSIS.md)_
+
+_Last Updated: July 2026_

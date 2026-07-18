@@ -14,7 +14,7 @@ import React, { useCallback, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Pressable, ScrollView } from 'react-native';
 import Button from './Button';
-import CategoryPickerController from './controllers/CategoryPickerController';
+import CategoryPicker from './CategoryPicker';
 import CurrencyInputController from './controllers/CurrencyInputController';
 import DateTimePickerController from './controllers/DateTimePickerController';
 import InputController from './controllers/InputController';
@@ -25,7 +25,7 @@ import UserAvatar from './UserAvatar';
 interface SplitFormData {
   totalAmount: number;
   description: string;
-  category?: string;
+  category: string;
   date: Date;
 }
 
@@ -46,12 +46,12 @@ export default function SplitForm({ appUserId }: SplitFormProps) {
   const { currency } = useCurrency();
   const { showToast } = useToast();
 
-  const { control, handleSubmit, watch } = useForm<SplitFormData>({
+  const { control, handleSubmit, watch, setValue } = useForm<SplitFormData>({
     defaultValues: {
       totalAmount: 0,
       description: '',
       date: new Date(),
-      category: undefined,
+      category: 'general',
     },
   });
 
@@ -112,7 +112,7 @@ export default function SplitForm({ appUserId }: SplitFormProps) {
         totalAmount: data.totalAmount,
         includePayerShare,
         description: data.description || undefined,
-        category: data.category || undefined,
+        category: data.category,
         createdAt: data.date,
       });
 
@@ -231,11 +231,15 @@ export default function SplitForm({ appUserId }: SplitFormProps) {
         />
       </Pressable>
 
-      <CategoryPickerController
-        label="Category (Optional)"
-        name="category"
-        control={control}
-      />
+      <View className="mb-4">
+        <TextSecondary className="mb-2 text-sm font-medium">
+          Category
+        </TextSecondary>
+        <CategoryPicker
+          selectedCategory={watch('category')}
+          onSelect={(cat) => setValue('category', cat)}
+        />
+      </View>
 
       <InputController
         label="Description (Optional)"
