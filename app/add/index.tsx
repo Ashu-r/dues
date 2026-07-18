@@ -1,5 +1,10 @@
-import { View } from '@/components/Themed';
-import { Button, DueForm, InputController } from '@/components/ui';
+import {
+  Button,
+  DueForm,
+  FormContainer,
+  GuidedDueForm,
+  InputController,
+} from '@/components/ui';
 import { usersTable } from '@/db/schema';
 import { addUser, CURRENT_USER_ID } from '@/utils/data/user';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -18,12 +23,13 @@ function UserForm() {
   };
 
   return (
-    <View className="h-full p-4">
+    <FormContainer>
       <InputController
         label="Display Name"
         name="name"
         control={control}
         rules={{ required: 'Please enter a name' }}
+        returnKeyType="done"
       />
       <Button
         title="Add User"
@@ -31,7 +37,7 @@ function UserForm() {
         fullWidth
         onPress={handleSubmit(onSubmit)}
       />
-    </View>
+    </FormContainer>
   );
 }
 
@@ -43,20 +49,34 @@ export default function Add() {
   const userId = params.userId
     ? parseInt(params.userId as string, 10)
     : undefined;
+  const editId = params.editId as string | undefined;
 
   // Determine what to render based on type parameter
   const content = useMemo(() => {
     switch (type) {
       case 'due': {
+        // Edit mode: full form
+        if (editId) {
+          return (
+            <DueForm
+              appUserId={CURRENT_USER_ID}
+              preFilledOtherUserId={userId}
+            />
+          );
+        }
+        // Create mode: Use guided accordion wizard
         return (
-          <DueForm appUserId={CURRENT_USER_ID} preFilledOtherUserId={userId} />
+          <GuidedDueForm
+            appUserId={CURRENT_USER_ID}
+            preFilledOtherUserId={userId}
+          />
         );
       }
       case 'user':
       default:
         return <UserForm />;
     }
-  }, [type, userId]);
+  }, [type, userId, editId]);
 
   return content;
 }

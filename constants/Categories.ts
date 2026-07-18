@@ -1,46 +1,35 @@
+export type CategoryId =
+  | 'general'
+  | 'food'
+  | 'transport'
+  | 'entertainment'
+  | 'shopping'
+  | 'bills'
+  | 'travel'
+  | 'health'
+  | 'education';
+
 export interface Category {
-  key: string;
+  id: CategoryId;
   label: string;
-  icon: string;
-  color: string;
+  icon: string; // Using emojis for now as they are simplest to implement and cross-platform
 }
 
 export const CATEGORIES: Category[] = [
-  { key: 'food', label: 'Food', icon: 'fast-food-outline', color: '#F59E0B' },
-  {
-    key: 'transport',
-    label: 'Transport',
-    icon: 'car-outline',
-    color: '#3B82F6',
-  },
-  {
-    key: 'entertainment',
-    label: 'Entertainment',
-    icon: 'film-outline',
-    color: '#A855F7',
-  },
-  {
-    key: 'shopping',
-    label: 'Shopping',
-    icon: 'cart-outline',
-    color: '#EC4899',
-  },
-  { key: 'bills', label: 'Bills', icon: 'receipt-outline', color: '#EF4444' },
-  { key: 'health', label: 'Health', icon: 'medkit-outline', color: '#10B981' },
-  {
-    key: 'travel',
-    label: 'Travel',
-    icon: 'airplane-outline',
-    color: '#06B6D4',
-  },
-  {
-    key: 'other',
-    label: 'Other',
-    icon: 'ellipsis-horizontal-outline',
-    color: '#6B7280',
-  },
+  { id: 'general', label: 'General', icon: '📝' },
+  { id: 'food', label: 'Food', icon: '🍔' },
+  { id: 'transport', label: 'Transport', icon: '🚗' },
+  { id: 'entertainment', label: 'Fun', icon: '🎬' },
+  { id: 'shopping', label: 'Shopping', icon: '🛍️' },
+  { id: 'bills', label: 'Bills', icon: '🧾' },
+  { id: 'travel', label: 'Travel', icon: '✈️' },
+  { id: 'health', label: 'Health', icon: '💊' },
+  { id: 'education', label: 'Education', icon: '📚' },
 ];
 
-export const getCategory = (
-  key: string | null | undefined,
-): Category | undefined => CATEGORIES.find((c) => c.key === key);
+export const getCategory = (id: string): Category => {
+  return (
+    CATEGORIES.find((c) => c.id === id) ||
+    CATEGORIES.find((c) => c.id === 'general')!
+  );
+};

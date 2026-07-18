@@ -15,7 +15,7 @@ export const transactionsTable = sqliteTable('transactions', {
   receiver: int().references(() => usersTable.id),
   amount: int().notNull(),
   description: text(),
-  category: text(),
+  category: text().notNull().default('general'),
   type: text().notNull().default('due'),
   createdAt: text()
     .notNull()

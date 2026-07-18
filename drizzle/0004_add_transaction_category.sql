@@ -1,1 +1,1 @@
-ALTER TABLE `transactions` ADD `category` text;
+ALTER TABLE `transactions` ADD `category` text DEFAULT 'general' NOT NULL;
