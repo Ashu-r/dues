@@ -26,8 +26,15 @@
     {
       "idx": 3,
       "version": "6",
-      "when": 1767984453574,
-      "tag": "0003_melted_shockwave",
+      "when": 1784307910034,
+      "tag": "0003_fix_createdat_default",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1784384193976,
+      "tag": "0004_add_transaction_category",
       "breakpoints": true
     }
   ]

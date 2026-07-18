@@ -1,6 +1,6 @@
 # Dues App - TODO
 
-> Last updated: Dec 21, 2024
+> Last updated: Jul 18, 2026
 
 ---
 
@@ -8,11 +8,7 @@
 
 <!-- Max 2 items here! -->
 
-- [ ] **Categories** - Add expense categories to transactions
-  - [ ] Schema + migration
-  - [ ] CategoryPicker component
-  - [ ] Integrate in DueForm
-  - [ ] Filter by category
+- [ ] **Implement splitting and groups** - Splitting transaction between groups
 
 ---
 
@@ -44,10 +40,11 @@
 - [x] Balance calculation
 - [x] Dark mode
 - [x] Currency selection
-- [x] Data export (JSON/CSV)
-- [x] Transaction filtering (user, date, search)
+- [x] Data export (JSON/CSV, with category)
+- [x] Transaction filtering (user, date, search, category)
 - [x] Pull-to-refresh
 - [x] Home screen balance summary
+- [x] Due categories - predefined categories with picker, list display, and filter
 
 ---
 

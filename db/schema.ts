@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm';
 import { int, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 
 export const usersTable = sqliteTable('users', {
@@ -16,6 +17,8 @@ export const transactionsTable = sqliteTable('transactions', {
   description: text(),
   category: text().notNull().default('general'),
   type: text().notNull().default('due'),
-  createdAt: text().notNull().default(new Date().toISOString()),
+  createdAt: text()
+    .notNull()
+    .default(sql`(strftime('%Y-%m-%dT%H:%M:%fZ','now'))`),
   settled: int().notNull().default(0),
 });

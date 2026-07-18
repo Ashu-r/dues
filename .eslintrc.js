@@ -38,7 +38,7 @@ module.exports = {
       },
     },
     {
-      files: ['metro.config.ts'],
+      files: ['metro.config.js'],
       rules: {
         '@typescript-eslint/no-require-imports': 'off',
       },

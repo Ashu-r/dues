@@ -23,6 +23,7 @@ export interface ExportData {
     receiverName: string;
     amount: number;
     description: string | null;
+    category: string | null;
     type: string;
     settled: number;
     createdAt: string;
@@ -84,6 +85,7 @@ export const exportAllData = async (
           : 'Unknown',
         amount: t.amount,
         description: t.description,
+        category: t.category,
         type: t.type,
         settled: t.settled,
         createdAt: t.createdAt,
@@ -165,6 +167,7 @@ export const exportTransactionsCSV = async (
       'Receiver',
       'Amount',
       'Description',
+      'Category',
       'Type',
       'Status',
       'Date',
@@ -175,6 +178,7 @@ export const exportTransactionsCSV = async (
       t.receiver ? userMap.get(t.receiver) || 'Unknown' : 'Unknown',
       (t.amount / 100).toFixed(2),
       `"${(t.description || '').replace(/"/g, '""')}"`,
+      t.category || '',
       t.type,
       t.settled ? 'Settled' : 'Pending',
       t.createdAt,

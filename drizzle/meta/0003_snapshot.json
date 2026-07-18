@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "d6a2553b-a41a-42e1-97bc-9efa4f8b7b79",
+  "id": "a807545c-121c-4598-ba17-e69c44574bab",
   "prevId": "9aab71a6-313f-4a6a-b14a-3de92aaf85e8",
   "tables": {
     "transactions": {
@@ -42,14 +42,6 @@
           "notNull": false,
           "autoincrement": false
         },
-        "category": {
-          "name": "category",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "'general'"
-        },
         "type": {
           "name": "type",
           "type": "text",
@@ -64,7 +56,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "'2026-01-09T18:47:33.564Z'"
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ','now'))"
         },
         "settled": {
           "name": "settled",

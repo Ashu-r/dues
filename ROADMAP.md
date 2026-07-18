@@ -16,7 +16,8 @@ High-level planning for upcoming features and improvements.
 - ✅ Search & filtering
 - ✅ Dark mode
 - ✅ Multiple currencies
-- ✅ Data export (JSON/CSV)
+- ✅ Data export (JSON/CSV, with category)
+- ✅ Expense categories (picker, list display, filter)
 
 ---
 
@@ -27,11 +28,11 @@ High-level planning for upcoming features and improvements.
 ### Priority Features
 
 | Feature                   | Priority   | Status     |
-| ------------------------- | ---------- | ---------- |
-| Expense Categories        | ⭐⭐⭐⭐⭐ | 📋 Planned |
-| Settlement UI             | ⭐⭐⭐⭐⭐ | 📋 Planned |
-| Recurring Transactions    | ⭐⭐⭐⭐⭐ | 📋 Planned |
-| Receipt Photo Attachments | ⭐⭐⭐⭐   | 📋 Planned |
+| -------------------------- | ---------- | ---------- |
+| Settlement UI              | ⭐⭐⭐⭐⭐ | 📋 Planned |
+| Splitting & Groups         | ⭐⭐⭐⭐⭐ | 📋 Planned |
+| Recurring Transactions     | ⭐⭐⭐⭐⭐ | 📋 Planned |
+| Receipt Photo Attachments  | ⭐⭐⭐⭐   | 📋 Planned |
 
 ### Technical Improvements
 
@@ -46,7 +47,7 @@ High-level planning for upcoming features and improvements.
 ### v1.2.0 - Group Features (Q2 2025)
 
 | Feature             | Description                                 |
-| ------------------- | ------------------------------------------- |
+| -------------------- | -------------------------------------------- |
 | **Group Splitting** | Create groups, split expenses among members |
 | **Split Types**     | Equal, percentage, exact amount splits      |
 | **Group Balances**  | Per-group balance summaries                 |
@@ -54,7 +55,7 @@ High-level planning for upcoming features and improvements.
 ### v1.3.0 - Analytics & Insights (Q3 2025)
 
 | Feature                 | Description               |
-| ----------------------- | ------------------------- |
+| ------------------------ | -------------------------- |
 | **Analytics Dashboard** | Charts, spending patterns |
 | **Category Breakdown**  | Pie charts by category    |
 | **Monthly Reports**     | Spending trends over time |
@@ -62,10 +63,10 @@ High-level planning for upcoming features and improvements.
 ### v1.4.0 - Notifications & Sync (Q4 2025)
 
 | Feature                | Description           |
-| ---------------------- | --------------------- |
+| ------------------------ | ---------------------- |
 | **Push Notifications** | Payment reminders     |
-| **Cloud Backup**       | Google Drive sync     |
-| **Data Import**        | Import from Splitwise |
+| **Cloud Backup**        | Google Drive sync     |
+| **Data Import**         | Import from Splitwise |
 
 ---
 
@@ -121,4 +122,4 @@ _This roadmap is a living document. Priorities may shift based on user feedback.
 
 _For detailed feature analysis, see [FEATURE_ANALYSIS.md](FEATURE_ANALYSIS.md)_
 
-_Last Updated: December 2024_
+_Last Updated: July 2026_
